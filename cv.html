@@ -3,95 +3,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bahar Javadnia, CV</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<title>Bahar Javadnia, Resume</title>
+<meta name="description" content="Resume of Bahar Javadnia, product manager and designer based in Tehran, working remotely.">
+<meta name="author" content="Bahar Javadnia">
+<link rel="canonical" href="https://baharjavadnia.github.io/cv.html">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "mainEntity": {
+    "@type": "Person",
+    "name": "Bahar Javadnia",
+    "jobTitle": "Product Manager and Designer",
+    "email": "mailto:baharjavadniauix@gmail.com",
+    "url": "https://baharjavadnia.github.io/",
+    "sameAs": ["https://www.linkedin.com/in/baharjavadniauix", "https://www.behance.net/baharjavadniauix", "https://dribbble.com/baharjavadnia"],
+    "address": { "@type": "PostalAddress", "addressLocality": "Tehran", "addressCountry": "IR" },
+    "worksFor": { "@type": "Organization", "name": "Treescribe" },
+    "alumniOf": [
+      { "@type": "CollegeOrUniversity", "name": "University of Tehran" },
+      { "@type": "CollegeOrUniversity", "name": "Kharazmi University" }
+    ],
+    "knowsLanguage": ["fa", "en", "tr", "ko"],
+    "knowsAbout": ["Product management", "Product design", "User research", "Design systems", "AI agent experiences", "Usability testing"]
+  }
+}
+</script>
 <style>
-@page { size: A4; margin: 16mm 18mm; }
+/* One column, one page, real text in reading order. Nothing here is an image, a table or a text box. */
+@page { size: A4; margin: 14mm 16mm; }
 * { box-sizing: border-box; }
-html { background: #fff; }
-body { margin: 0; color: #000; font: 9.5pt/1.45 "Inter", Arial, Helvetica, sans-serif; }
-.sheet { max-width: 210mm; margin: 0 auto; padding: 16mm 18mm; }
-@media print { .sheet { padding: 0; max-width: none; } }
-@media (max-width: 640px) { .sheet { padding: 20px 16px; } .row { flex-direction: column; } .when { white-space: normal; } }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #E9E6DF; color: #000; font: 10.5pt/1.32 "Times New Roman", Times, Tinos, "Liberation Serif", serif; }
 a { color: inherit; text-decoration: none; }
-h1 { font-size: 19pt; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
-.role-title { margin: 2px 0 4px; font-size: 10.5pt; }
-.contact { margin: 0; }
-h2 { font-size: 9pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin: 14px 0 6px; padding-bottom: 2px; border-bottom: .75pt solid #000; }
+.bar { max-width: 210mm; margin: 0 auto; padding: 14px 16px 0; display: flex; justify-content: space-between; gap: 12px; font: 600 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.bar a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1.5px solid #1F1C19; border-radius: 4px; background: #fff; }
+.bar a.main { background: #1F1C19; color: #fff; }
+.page { max-width: 210mm; min-height: 297mm; margin: 14px auto 32px; padding: 14mm 16mm; background: #fff; box-shadow: 0 2px 18px rgba(0,0,0,.14); }
+h1 { margin: 0; text-align: center; font-size: 19pt; font-weight: 700; letter-spacing: .01em; }
+.contact { margin: 2pt 0 0; text-align: center; }
+h2 { margin: 9pt 0 4pt; padding-bottom: 1.5pt; border-bottom: .9pt solid #000; font-size: 10.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
 p { margin: 0; }
-b { font-weight: 600; }
-.row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-.when { white-space: nowrap; }
-.item + .item { margin-top: 7px; }
-ul { margin: 2px 0 0; padding-left: 14px; }
-li { margin: 1px 0; }
-.lines p + p { margin-top: 2px; }
+.entry { margin-top: 5pt; break-inside: avoid; }
+h2 + .entry { margin-top: 0; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12pt; }
+.row > :last-child { flex: none; text-align: right; }
+h3 { margin: 0; font-size: 10.5pt; font-weight: 700; }
+.title { font-style: italic; }
+ul { margin: 1.5pt 0 0; padding-left: 14pt; }
+li { margin: 0; padding-left: 1pt; }
+.plain { margin-top: 0; padding: 0; list-style: none; }
+.plain li { padding: 0; }
+.plain li + li { margin-top: 1pt; }
+@media (max-width: 640px) { .page { padding: 24px 18px; margin-top: 10px; } .row { flex-wrap: wrap; gap: 0 12pt; } }
+@media print { body { background: #fff; } .bar { display: none; } .page { max-width: none; min-height: 0; margin: 0; padding: 0; box-shadow: none; } }
 </style>
 </head>
 <body>
-<div class="sheet">
+<nav class="bar" aria-label="Resume actions"><a href="./">Back to portfolio</a><a class="main" href="cv.pdf" download>Download PDF</a></nav>
+<main class="page">
+  <header>
+    <h1>Bahar Javadnia</h1>
+    <p class="contact">Tehran, Iran • <a href="mailto:baharjavadniauix@gmail.com">baharjavadniauix@gmail.com</a> • <a href="https://www.linkedin.com/in/baharjavadniauix">linkedin.com/in/baharjavadniauix</a> • <a href="https://baharjavadnia.github.io">baharjavadnia.github.io</a></p>
+  </header>
 
-<header>
-  <h1>Bahar Javadnia</h1>
-  <p class="role-title">Product Manager and Designer</p>
-  <p class="contact">Tehran, Iran · <a href="mailto:baharjavadniauix@gmail.com">baharjavadniauix@gmail.com</a> · <a href="https://baharjavadnia.github.io">baharjavadnia.github.io</a> · <a href="https://www.linkedin.com/in/baharjavadniauix">linkedin.com/in/baharjavadniauix</a></p>
-</header>
+  <section>
+    <h2>Summary</h2>
+    <p>Product manager and designer with a background in graphic design and content creation. Brings business, marketing, design and product together to build simple, human digital products, currently an AI product. Also codes, and writes skills for AI agents such as Claude Code and Codex.</p>
+  </section>
 
-<h2>Profile</h2>
-<p>Product manager and designer with a background in graphic design and content creation. I bring business, marketing, design and product together to build simple, human digital products, currently an AI product. I also code, and write skills for AI agents such as Claude Code and Codex.</p>
+  <section>
+    <h2>Education</h2>
+    <div class="entry">
+      <div class="row"><h3>University of Tehran</h3><span>Tehran, Iran</span></div>
+      <div class="row"><span class="title">Master's in Business Design</span><span>2026 – Present</span></div>
+    </div>
+    <div class="entry">
+      <div class="row"><h3>Kharazmi University</h3><span>Tehran, Iran</span></div>
+      <div class="row"><span class="title">B.Sc. in Multimedia</span><span>2021 – 2025</span></div>
+    </div>
+    <div class="entry">
+      <div class="row"><h3>Melina Design School</h3><span></span></div>
+      <div class="row"><span class="title">Certificate in User Interface Design</span><span>Sep 2025</span></div>
+      <div class="row"><span class="title">Certificate in User Experience Design</span><span>Jul 2025</span></div>
+    </div>
+  </section>
 
-<h2>Experience</h2>
-<div class="item">
-  <div class="row"><p><b>Treescribe</b>, Product Designer, then Product Manager · remote</p><p class="when">Dec 2025 – present</p></div>
-  <ul>
-    <li>Scope features with the founder and engineers, from the problem to shippable tasks, and set the measures for each.</li>
-    <li>Design the product's interfaces, onboarding, and how its AI agents work with people.</li>
-    <li>Built the design system, brand identity and launch pages.</li>
-    <li>Write agent skills and build with Claude Code and Codex; run design QA, usability reviews and product analytics.</li>
-  </ul>
-</div>
-<div class="item">
-  <div class="row"><p><b>Kara Digital Marketing</b>, UI/UX Designer</p><p class="when">Sep 2024 – Mar 2025</p></div>
-  <ul>
-    <li>Led responsive redesigns of client websites, from wireframes to high-fidelity prototypes in Figma.</li>
-    <li>Ran workshops to agree problem framing, KPIs and scope; delivered componentised UI and developer specs.</li>
-  </ul>
-</div>
-<div class="item">
-  <div class="row"><p><b>Bazimoon</b>, Content Manager and Graphic Designer</p><p class="when">Sep 2023 – Feb 2024</p></div>
-  <ul><li>Planned and produced social content: photography, video, posters and catalogues.</li></ul>
-</div>
-<div class="item">
-  <div class="row"><p><b>Safir Digital Marketing</b>, Graphic Designer</p><p class="when">Mar 2023 – Apr 2023</p></div>
-  <ul><li>Designed campaign visuals and social media content.</li></ul>
-</div>
+  <section>
+    <h2>Experience</h2>
+    <div class="entry">
+      <div class="row"><h3>Treescribe</h3><span>Remote</span></div>
+      <div class="row"><span class="title">Product Manager (joined as Product Designer)</span><span>Dec 2025 – Present</span></div>
+      <ul>
+        <li>Scope features with the founder and engineers, from the problem to shippable tasks, and set the measures for each.</li>
+        <li>Design the product's interfaces, onboarding, and how its AI agents work with people.</li>
+        <li>Built the design system, brand identity and launch pages.</li>
+        <li>Write agent skills and build with Claude Code and Codex; run design QA, usability reviews and product analytics.</li>
+      </ul>
+    </div>
+    <div class="entry">
+      <div class="row"><h3>Self-employed</h3><span></span></div>
+      <div class="row"><span class="title">Freelancer</span><span>Mar 2025 – Dec 2025</span></div>
+    </div>
+    <div class="entry">
+      <div class="row"><h3>Kara Digital Marketing</h3><span></span></div>
+      <div class="row"><span class="title">UI/UX Designer</span><span>Sep 2024 – Mar 2025</span></div>
+      <ul>
+        <li>Led responsive redesigns of client websites, from wireframes to high-fidelity prototypes in Figma.</li>
+        <li>Ran workshops to agree problem framing, KPIs and scope; delivered componentised UI and developer specs.</li>
+      </ul>
+    </div>
+    <div class="entry">
+      <div class="row"><h3>Self-employed</h3><span></span></div>
+      <div class="row"><span class="title">Freelancer</span><span>Mar 2024 – Sep 2024</span></div>
+    </div>
+    <div class="entry">
+      <div class="row"><h3>Bazimoon</h3><span></span></div>
+      <div class="row"><span class="title">Content Manager and Graphic Designer</span><span>Sep 2023 – Feb 2024</span></div>
+      <ul>
+        <li>Planned and produced social content: photography, video, posters and catalogues.</li>
+      </ul>
+    </div>
+    <div class="entry">
+      <div class="row"><h3>Safir Digital Marketing</h3><span></span></div>
+      <div class="row"><span class="title">Graphic Designer</span><span>Mar 2023 – Apr 2023</span></div>
+      <ul>
+        <li>Designed campaign visuals and social media content.</li>
+      </ul>
+    </div>
+  </section>
 
-<h2>Education</h2>
-<div class="lines">
-  <div class="row"><p><b>Master's in Business Design</b>, University of Tehran</p><p class="when">2026 – present</p></div>
-  <div class="row"><p><b>B.Sc. Multimedia</b>, Kharazmi University, Tehran</p><p class="when">2021 – 2025</p></div>
-  <p>Certificates: User Experience Design (Jul 2025) and User Interface Design (Sep 2025), Melina Design School</p>
-</div>
+  <section>
+    <h2>Awards and Activities</h2>
+    <ul class="plain">
+      <li>Poster design, Faculty of Art and Architecture, Kharazmi University (2024)</li>
+      <li>Social media and content creator, Multimedia Scientific Association, Kharazmi University (2023)</li>
+    </ul>
+  </section>
 
-<h2>Skills</h2>
-<div class="lines">
-  <p><b>Product:</b> strategy, scoping and prioritisation, success metrics, user research, usability testing</p>
-  <p><b>Design:</b> interaction and visual design, design systems, prototyping, UX writing, accessibility</p>
-  <p><b>Build:</b> Claude Code, Codex, agent skills and workflows, HTML, CSS, React</p>
-  <p><b>Tools:</b> Figma, Claude Design, Framer, Adobe Creative Cloud, GA4, Maze</p>
-</div>
-
-<h2>Awards and activities</h2>
-<div class="lines">
-  <p>Poster design, Faculty of Art and Architecture, Kharazmi University (2024)</p>
-  <p>Social media and content creator, Multimedia Scientific Association, Kharazmi University (2023)</p>
-</div>
-
-<h2>Languages</h2>
-<p>Persian (native), English (advanced), Turkish (upper-intermediate), Korean (pre-intermediate)</p>
-
-</div>
+  <section>
+    <h2>Skills and Languages</h2>
+    <ul class="plain">
+      <li><b>Product:</b> strategy, scoping and prioritisation, success metrics, user research, usability testing</li>
+      <li><b>Design:</b> interaction and visual design, design systems, prototyping, UX writing, accessibility</li>
+      <li><b>Build:</b> Claude Code, Codex, agent skills and workflows, HTML, CSS, React</li>
+      <li><b>Tools:</b> Figma, Claude Design, Framer, Adobe Creative Cloud, GA4, Maze</li>
+      <li><b>Languages:</b> Persian (native), English (advanced), Turkish (upper-intermediate), Korean (pre-intermediate)</li>
+    </ul>
+  </section>
+</main>
 </body>
 </html>
