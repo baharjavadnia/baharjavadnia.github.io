@@ -357,6 +357,18 @@ html[lang="fa"] .mail-row a, html[lang="fa"] .tag, html[lang="fa"] .socials a { 
   .toc { margin-inline-start: -6%; }
   .cue { display: none; }
 }
+/* Desktop: the name leads, the table follows. Read the name first, then the image. */
+@media (min-width: 901px) {
+  .hero-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, .78fr); gap: var(--s6); padding-top: 112px; padding-bottom: 80px; }
+  .name { font-size: clamp(96px, 10.6vw, 170px); }
+  html[lang="fa"] .name { font-size: clamp(90px, 9.6vw, 152px); }
+  .rule { margin-top: var(--s6); }
+  .collage { max-width: clamp(260px, calc((100svh - 300px) * .66), 330px); margin-inline: auto 0; align-self: end; }
+  .toc { display: none; }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .js .hero .piece { animation-delay: calc(var(--i, 0) * 120ms + 750ms); }
+}
 </style>
 <div class="hero" id="top">
   <div class="wrap hero-grid">
@@ -592,7 +604,7 @@ main:focus { outline: none; }
         <p class="stop" data-stop="about"><span class="dot" aria-hidden="true"></span>درباره من</p>
         <h2 class="title">از طراحی گرافیک تا <em>طراحی محصول</em></h2>
         <p>کارم رو با طراحی گرافیک و تولید محتوا برای شبکه‌های اجتماعی شروع کردم و بعد وارد UI/UX شدم. الان طراح محصولم و روی یک محصول هوش مصنوعی کار می‌کنم.</p>
-        <p>به ساختن هم علاقه دارم: برای ایجنت‌های هوش مصنوعی مثل Claude Code و Codex اسکیل می‌نویسم و خودم هم کد می‌زنم.</p>
+        <p>به دولوپ هم علاقه دارم: برای ایجنت‌های هوش مصنوعی مثل Claude Code و Codex اسکیل می‌نویسم و خودم هم کد می‌زنم.</p>
       </div>
       <div class="bits reveal">
         <div class="who">
@@ -1360,8 +1372,8 @@ dialog.viewer::backdrop { background: var(--cream); }
   if (reduce) { render(); return; }
   /* On arrival the whole story plays once, from the pile of notes to the measured product */
   t = goal = 0; render();
-  [[900, 1], [2500, 2], [4100, 3]].forEach(function (s) { timers.push(setTimeout(function () { if (auto) go(s[1]); }, s[0])); });
-  timers.push(setTimeout(function () { auto = false; }, 5600));
+  [[1600, 1], [3200, 2], [4800, 3]].forEach(function (s) { timers.push(setTimeout(function () { if (auto) go(s[1]); }, s[0])); });
+  timers.push(setTimeout(function () { auto = false; }, 6300));
 })();
 </script>
 </body>
