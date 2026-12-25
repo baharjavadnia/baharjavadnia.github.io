@@ -492,7 +492,7 @@ main:focus { outline: none; }
           <h2>طراح محصول در تری‌اسکرایب</h2>
           <p>روی یک محصول هوش مصنوعی کار می‌کنم؛ از اینکه چی ساخته بشه و چطور کار کنه، تا اینکه چطور به دست کاربر برسه. محصول هنوز منتشر نشده و فعلاً نمی‌تونم صفحه‌هاش رو نشون بدم.</p>
           <ul class="tags"><li class="tag">استراتژی محصول</li><li class="tag">تجربه‌ی کاربری هوش مصنوعی و ایجنت‌ها</li><li class="tag">دیزاین سیستم</li><li class="tag">برند و معرفی محصول</li><li class="tag">تحلیل داده</li><li class="tag">اسکیل و ورک‌فلو برای ایجنت‌ها</li></ul>
-          <a class="btn ink" href="mailto:baharjavadniauix@gmail.com?subject=Let%27s%20talk%20about%20your%20AI%20product%20work">سؤالی دارین؟ بپرسین</a>
+          <a class="btn ink" href="mailto:baharjavadniauix@gmail.com?subject=%DB%8C%D9%87%20%D8%B3%D8%A4%D8%A7%D9%84%20%D8%AF%D8%B1%D8%A8%D8%A7%D8%B1%D9%87%E2%80%8C%DB%8C%20%DA%A9%D8%A7%D8%B1%D8%AA%D9%88%D9%86">سؤالی دارین؟ بپرسین</a>
         </div>
         <button class="secret rough" id="peek" type="button" aria-label="کیس استادی تری‌اسکرایب، تا زمان انتشار محصول محرمانه است">
           <span class="label"><span>کیس استادی</span><span>بعد از انتشار</span></span>
@@ -1112,9 +1112,9 @@ dialog.viewer::backdrop { background: var(--cream); }
     var on = topicPicks.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; });
     var topics = listOf(on.map(function (b) { return b.getAttribute('data-topic'); }));
     var line, subject;
-    if (type === 'question') { line = 'سلام بهار، نمونه‌کارهاتون رو دیدم و درباره‌ی کارتون' + (topics ? ' در زمینه‌ی ' + topics : '') + ' سؤالی داشتم.'; subject = 'سؤال درباره‌ی نمونه‌کارها'; }
-    else if (type === 'together') { line = 'سلام بهار، مایلم درباره‌ی همکاری' + (topics ? ' در زمینه‌ی ' + topics : '') + ' با شما صحبت کنم.'; subject = 'همکاری'; }
-    else { line = 'سلام بهار، نمونه‌کارهاتون رو دیدم و خواستم سلامی کرده باشم' + (topics ? '؛ خوشحال می‌شم درباره‌ی ' + topics + ' هم صحبت کنیم' : '') + '.'; subject = 'سلام و آشنایی'; }
+    if (type === 'question') { line = 'سلام بهار، وقتتون بخیر! نمونه‌کارهاتون رو دیدم و ' + (topics ? 'درباره‌ی ' + topics + ' ' : '') + 'یه سؤال داشتم.'; subject = 'یه سؤال درباره‌ی نمونه‌کارها'; }
+    else if (type === 'together') { line = 'سلام بهار، وقتتون بخیر! نمونه‌کارهاتون رو دیدم و خوشم اومد. دوست دارم ' + (topics ? 'توی زمینه‌ی ' + topics + ' ' : '') + 'با هم همکاری کنیم. کی وقت دارین یه گپ بزنیم؟'; subject = 'پیشنهاد همکاری'; }
+    else { line = 'سلام بهار! نمونه‌کارهاتون رو دیدم و خوشم اومد، گفتم یه سلامی بکنم.' + (topics ? ' اگه وقت داشتین، خوشحال می‌شم درباره‌ی ' + topics + ' هم گپ بزنیم.' : ''); subject = 'سلام و آشنایی'; }
     if (on.length) subject += ': ' + on.map(function (b) { return b.getAttribute('data-short'); }).join('، ');
     return { line: line, subject: subject };
   };
