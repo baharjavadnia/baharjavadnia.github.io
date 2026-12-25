@@ -410,6 +410,7 @@ main:focus { outline: none; }
 .cap2 i { font: 600 15px/1.35 var(--sans); font-style: normal; color: var(--soft); }
 .slip { display: block; max-width: 44ch; padding: var(--s1) 2px 0; font: 400 17px/1.55 var(--sans); color: var(--soft); }
 .more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); padding: var(--s4) clamp(24px, 3vw, 40px); }
+@media (min-width: 641px) { .more { grid-column: auto; flex-flow: column nowrap; justify-content: center; align-items: flex-start; aspect-ratio: 4 / 3; } }
 .more .row { display: flex; flex-wrap: wrap; gap: var(--s2); }
 @media (max-width: 640px) { .album { grid-template-columns: minmax(0, 1fr); } .frame { padding: 10px; } }
 @media (prefers-reduced-motion: reduce) { .shot button:hover .frame img, .shot button:hover .cap2 b::after { scale: none; translate: none; } }
@@ -429,6 +430,7 @@ main:focus { outline: none; }
       <article class="shot reveal"><button type="button" data-case="aurex"><span class="frame"><span class="corners" aria-hidden="true"></span><span class="ph"><img src="../assets/work/aurex-cover.jpg" alt="لندینگ پیج AUREX روی لپ‌تاپ" loading="lazy"></span></span><span class="cap2"><b>AUREX</b><i>لندینگ پیج · پروژه‌ی شخصی</i></span><span class="slip">لندینگی که هم حس محصول رو منتقل می‌کنه، هم مشخصاتش رو.</span></button></article>
       <article class="shot reveal"><button type="button" data-case="unpair"><span class="frame"><span class="corners" aria-hidden="true"></span><span class="ph"><img src="../assets/work/unpair-cover.jpg" alt="لندینگ پیج Unpair با دستگاه عروسک‌گیر قابل بازی" loading="lazy"></span></span><span class="cap2"><b>Unpair</b><i>کانسپت لندینگ پیج · پروژه‌ی شخصی</i></span><span class="slip">دستگاه عروسک‌گیری که کد تخفیف جایزه می‌ده.</span></button></article>
       <article class="shot reveal"><button type="button" data-case="startaker"><span class="frame"><span class="corners" aria-hidden="true"></span><span class="ph"><img src="../assets/work/startaker-cover.jpg" alt="سایت Star Taker با اسطرلاب برنجی سه‌بعدی" loading="lazy"></span></span><span class="cap2"><b>Star Taker</b><i>کانسپت سایت موزه · پروژه‌ی شخصی</i></span><span class="slip">اسطرلابی که می‌شه چرخوند، خوند و از هم باز کرد.</span></button></article>
+      <article class="shot reveal"><button type="button" data-case="doorcall"><span class="frame"><span class="corners" aria-hidden="true"></span><span class="ph"><img src="../assets/work/doorcall-cover.jpg" alt="صفحه‌ی اصلی Doorcall با برنامه‌ی تخلیه‌ی قابل استفاده" loading="lazy"></span></span><span class="cap2"><b>Doorcall</b><i>کانسپت B2B SaaS · پروژه‌ی شخصی</i></span><span class="slip">یه کامیون دیر می‌رسه، برنامه خودش رو درست می‌کنه.</span></button></article>
       <div class="more rough reveal">
         <h3 class="h3">نمونه‌کارهای بیشتر در Behance و Dribbble</h3>
         <div class="row"><a class="btn ink" href="https://www.behance.net/baharjavadniauix"><span dir="ltr">↖ Behance</span></a><a class="btn" href="https://dribbble.com/baharjavadnia"><span dir="ltr">↖ Dribbble</span></a></div>
@@ -894,7 +896,7 @@ dialog.viewer::backdrop { background: var(--cream); }
 </style>
 <dialog class="viewer" id="case" aria-labelledby="case-title">
   <div class="v-top">
-    <p class="v-count label">پروژه <b id="v-idx">۱</b> از ۸</p>
+    <p class="v-count label">پروژه <b id="v-idx">۱</b> از ۹</p>
     <button class="v-proj" id="v-prev" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="v-prev-name"></span></button>
     <button class="v-proj" id="v-next" type="button"><span id="v-next-name"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <button class="icon-btn" id="v-close" type="button" aria-label="بستن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -1017,9 +1019,13 @@ dialog.viewer::backdrop { background: var(--cream); }
     startaker: { t: 'Star Taker', one: 'کانسپت سایت نمایشگاه موزه، با یک اسطرلاب سه‌بعدی که واقعاً کار می‌کنه.', f: [['نوع', 'کانسپت سایت موزه'], ['تیم', 'پروژه‌ی شخصی'], ['تمرکز', 'تعامل سه‌بعدی، آموزش']],
       c: 'اسطرلاب یک صفحه‌ی برنجیه که هم ساعته، هم تقویم و هم نقشه‌ی آسمون. عکس و برچسب نشون نمی‌ده چطور کار می‌کنه؛ برای همین بازدیدکننده اینجا با استفاده کردن یادش می‌گیره.',
       d: ['اسطرلاب سه‌بعدی که با ساعت خود بازدیدکننده تنظیم شده: با چرخوندن صفحه، زمان جلو و عقب می‌ره و طلوع، غروب و طول روز خونده می‌شه.', 'با اسکرول، دستگاه در پنج لایه از هم باز می‌شه؛ به همون ترتیبی که سازنده سرهمش می‌کنه.', 'سه تمرین راهنما: پیدا کردن طلوع، خوندن ساعت از روی ستاره و تغییر عرض جغرافیایی، هر کدوم با مرحله‌هاش.', 'نمودار تصویر تخت، تاریخچه‌ی کوتاه و فرایند رزرو فرضی؛ همه‌ی نتیجه‌ها به شکل متن هم نوشته می‌شن.'],
-      g: ['startaker-1', 'startaker-2', 'startaker-3'], u: '../star-taker/index.html', l: 'مشاهده‌ی دموی زنده ↖' }
+      g: ['startaker-1', 'startaker-2', 'startaker-3'], u: '../star-taker/index.html', l: 'مشاهده‌ی دموی زنده ↖' },
+    doorcall: { t: 'Doorcall', one: 'وب‌سایت کامل برای یک محصول فرضی که نوبت تخلیه‌ی کامیون‌ها رو تو انبار تنظیم می‌کنه.', f: [['نوع', 'کانسپت وب‌سایت B2B SaaS'], ['تیم', 'پروژه‌ی شخصی'], ['تمرکز', 'معرفی محصول، تعامل']],
+      c: 'نرم‌افزار انبار رو سخت می‌شه با اسکرین‌شات و فهرست امکانات نشون داد. خریدار یه سؤال مهم داره: اگه کامیونی دیر برسه چی می‌شه؟ برای همین سایت می‌ذاره خودش امتحانش کنه.',
+      d: ['برنامه‌ی تخلیه‌ی واقعاً قابل استفاده در صفحه‌ی اول: هر کدوم از ۲۵ کامیون رو دیر کن و تغییر برنامه رو کنار یه برنامه‌ی ثابت ببین.', 'پنج صفحه بر اساس مسیر تصمیم‌گیری خریدار: صفحه‌ی اصلی، محصول، قیمت، امنیت و رزرو دمو.', 'بخش‌های محصول که می‌شه باهاشون کار کرد: قوانینی که نوبت‌ها رو باز و بسته می‌کنن، مراحل ورود راننده و گزارش شرکت‌های حمل.', 'محاسبه‌ی هزینه‌ی انتظار و پیدا کردن پلن مناسب با عددهای خود بازدیدکننده، بدون مشتری یا نتیجه‌ی ساختگی.'],
+      g: ['doorcall-1', 'doorcall-2', 'doorcall-3'], u: '../doorcall/index.html', l: 'مشاهده‌ی سایت زنده ↖' }
   };
-  var order = ['ilearn', 'unimind', 'tripo', 'flowpay', 'savely', 'aurex', 'unpair', 'startaker'];
+  var order = ['ilearn', 'unimind', 'tripo', 'flowpay', 'savely', 'aurex', 'unpair', 'startaker', 'doorcall'];
   var dlg = document.getElementById('case'), track = document.getElementById('v-track'), dots = document.getElementById('v-dots');
   var left = document.getElementById('v-left'), right = document.getElementById('v-right'), info = document.getElementById('v-info');
   var cur = 0, opener = null;

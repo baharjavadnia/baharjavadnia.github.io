@@ -380,6 +380,7 @@ main:focus { outline: none; }
 .cap2 i { font: 600 15px/1.35 var(--sans); font-style: normal; color: var(--soft); }
 .slip { display: block; max-width: 44ch; padding: var(--s1) 2px 0; font: 400 17px/1.55 var(--sans); color: var(--soft); }
 .more { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s5); padding: var(--s4) clamp(24px, 3vw, 40px); }
+@media (min-width: 641px) { .more { grid-column: auto; flex-flow: column nowrap; justify-content: center; align-items: flex-start; aspect-ratio: 4 / 3; } }
 .more .row { display: flex; flex-wrap: wrap; gap: var(--s2); }
 @media (max-width: 640px) { .album { grid-template-columns: minmax(0, 1fr); } .frame { padding: 10px; } }
 @media (prefers-reduced-motion: reduce) { .shot button:hover .frame img, .shot button:hover .cap2 b::after { scale: none; translate: none; } }
@@ -399,6 +400,7 @@ main:focus { outline: none; }
       <article class="shot reveal"><button type="button" data-case="aurex"><span class="frame"><span class="corners" aria-hidden="true"></span><span class="ph"><img src="assets/work/aurex-cover.jpg" alt="AUREX landing page on a laptop" loading="lazy"></span></span><span class="cap2"><b>AUREX</b><i>Landing page · Solo</i></span><span class="slip">A launch page that sells the feeling and the specs.</span></button></article>
       <article class="shot reveal"><button type="button" data-case="unpair"><span class="frame"><span class="corners" aria-hidden="true"></span><span class="ph"><img src="assets/work/unpair-cover.jpg" alt="Unpair landing page with a playable claw machine" loading="lazy"></span></span><span class="cap2"><b>Unpair</b><i>Landing page concept · Solo</i></span><span class="slip">A claw machine that hands out the promo code.</span></button></article>
       <article class="shot reveal"><button type="button" data-case="startaker"><span class="frame"><span class="corners" aria-hidden="true"></span><span class="ph"><img src="assets/work/startaker-cover.jpg" alt="Star Taker exhibit site with a 3D brass astrolabe" loading="lazy"></span></span><span class="cap2"><b>Star Taker</b><i>Exhibit site concept · Solo</i></span><span class="slip">A working astrolabe you can turn, read and take apart.</span></button></article>
+      <article class="shot reveal"><button type="button" data-case="doorcall"><span class="frame"><span class="corners" aria-hidden="true"></span><span class="ph"><img src="assets/work/doorcall-cover.jpg" alt="Doorcall home page with a working dock schedule" loading="lazy"></span></span><span class="cap2"><b>Doorcall</b><i>B2B SaaS concept · Solo</i></span><span class="slip">One late truck, and a schedule that fixes itself.</span></button></article>
       <div class="more rough reveal">
         <h3 class="h3">More work on Behance and Dribbble</h3>
         <div class="row"><a class="btn ink" href="https://www.behance.net/baharjavadniauix">Behance ↗</a><a class="btn" href="https://dribbble.com/baharjavadnia">Dribbble ↗</a></div>
@@ -864,7 +866,7 @@ dialog.viewer::backdrop { background: var(--cream); }
 </style>
 <dialog class="viewer" id="case" aria-labelledby="case-title">
   <div class="v-top">
-    <p class="v-count label">Project <b id="v-idx">1</b> of 8</p>
+    <p class="v-count label">Project <b id="v-idx">1</b> of 9</p>
     <button class="v-proj" id="v-prev" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="v-prev-name"></span></button>
     <button class="v-proj" id="v-next" type="button"><span id="v-next-name"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <button class="icon-btn" id="v-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -987,9 +989,13 @@ dialog.viewer::backdrop { background: var(--cream); }
     startaker: { t: 'Star Taker', one: 'A concept museum exhibit site built around a working 3D astrolabe.', f: [['Type', 'Exhibit site concept'], ['Team', 'Solo project'], ['Focus', '3D interaction, learning']],
       c: 'An astrolabe is a clock, a calendar and a map of the sky in one brass disc. A photo and a label cannot show how it works, so here the visitor learns it by using it.',
       d: ['A 3D astrolabe set to the visitor’s own clock: drag the dial to turn time and read sunrise, sunset and daylight.', 'Scrolling takes the instrument apart in five layers, in the order a maker would assemble it.', 'Three guided readings: find a sunrise, tell the time by a star and change latitude, each with its steps shown.', 'A projection diagram, a short history and a concept booking flow, with every reading also written out in text.'],
-      g: ['startaker-1', 'startaker-2', 'startaker-3'], u: 'star-taker/index.html', l: 'Try the live demo ↗' }
+      g: ['startaker-1', 'startaker-2', 'startaker-3'], u: 'star-taker/index.html', l: 'Try the live demo ↗' },
+    doorcall: { t: 'Doorcall', one: 'A complete website for a made-up dock scheduling product.', f: [['Type', 'B2B SaaS website concept'], ['Team', 'Solo project'], ['Focus', 'Product storytelling, interaction']],
+      c: 'Software for warehouses is hard to picture from screenshots and feature lists. Buyers want to know one thing: what happens when a truck is late? So the site lets them try it.',
+      d: ['A working dock board as the hero: make any of 25 trucks late and watch the plan change, next to a fixed schedule.', 'Five pages that follow how a buyer decides: home, product, pricing, security and booking a demo.', 'Hands-on product sections: booking rules that open and close slots, a driver’s visit step by step, and a carrier report.', 'A cost calculator and a plan finder that use the visitor’s own numbers, with no invented customers or results.'],
+      g: ['doorcall-1', 'doorcall-2', 'doorcall-3'], u: 'doorcall/index.html', l: 'Explore the live site ↗' }
   };
-  var order = ['ilearn', 'unimind', 'tripo', 'flowpay', 'savely', 'aurex', 'unpair', 'startaker'];
+  var order = ['ilearn', 'unimind', 'tripo', 'flowpay', 'savely', 'aurex', 'unpair', 'startaker', 'doorcall'];
   var dlg = document.getElementById('case'), track = document.getElementById('v-track'), dots = document.getElementById('v-dots');
   var left = document.getElementById('v-left'), right = document.getElementById('v-right'), info = document.getElementById('v-info');
   var cur = 0, opener = null;
