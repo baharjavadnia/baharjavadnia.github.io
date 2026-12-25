@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Taker</title>
+<meta name="description" content="Star Taker, a concept museum exhibit site by Bahar Javadnia, built around a working 3D astrolabe you can turn, read and take apart.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Newsreader";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/newsreader.woff2) format("woff2")}
+@font-face{font-family:"Newsreader";font-style:italic;font-weight:200 800;font-display:swap;src:url(fonts/newsreader-italic.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/hanken-grotesk.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-400.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-500.woff2) format("woff2")}
+</style>
+<style>
+/* Layout idea: a paper label column on the left, a painted gallery niche on the right holding one brass object. The object is the clock, the lesson and the way around the site. */
+:root{--paper:#f3f0e8;--ink:#1b1d22;--soft:#585c66;--line:#d4cfc2;--lapis:#1f3d7a;--btn-ink:#ffffff;--niche:#1c3769;--niche-hi:#3a5ea6;--niche-lo:#11224a;--on-niche:#eef0f6;--brass:#7d5f14;--brass-line:#dcc27e;--bad:#a3271b;--field:#fffdf8;
+--display:"Newsreader",Georgia,"Times New Roman",serif;--ui:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--bar:52px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#13151a;--ink:#ebe8df;--soft:#a4a8b1;--line:#2b2f38;--lapis:#a9c0f2;--btn-ink:#0d1426;--niche:#0c1630;--niche-hi:#223d78;--niche-lo:#050912;--brass:#d3b76e;--bad:#ff9a8c;--field:#1b1e25}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#13151a;--ink:#ebe8df;--soft:#a4a8b1;--line:#2b2f38;--lapis:#a9c0f2;--btn-ink:#0d1426;--niche:#0c1630;--niche-hi:#223d78;--niche-lo:#050912;--brass:#d3b76e;--bad:#ff9a8c;--field:#1b1e25}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.55 var(--display);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}a{color:var(--lapis)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--lapis);outline-offset:3px;border-radius:2px}
+.btn{font:600 15px/1 var(--ui);background:var(--lapis);color:var(--btn-ink);border:0;border-radius:3px;padding:13px 18px;min-height:44px;cursor:pointer;transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.12)}.btn:active{transform:translateY(1px) scale(.985)}
+.btn.quiet{background:none;color:var(--lapis);box-shadow:inset 0 0 0 1.5px var(--lapis)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:fixed;inset:0 0 auto 0;height:var(--bar);z-index:30;display:flex;align-items:center;gap:18px;padding:0 20px;background:var(--paper);border-bottom:1px solid var(--line);font:500 14px/1 var(--ui)}
+.wordmark{font:500 21px/1 var(--display);color:var(--ink);text-decoration:none;white-space:nowrap;letter-spacing:-.01em}
+.wordmark i{color:var(--brass)}
+.bar nav{position:relative;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;align-self:stretch;align-items:center}
+.bar nav::-webkit-scrollbar{display:none}
+.bar nav a{color:var(--soft);text-decoration:none;padding:10px 10px;white-space:nowrap;border-radius:3px;transition:color .15s}
+.bar nav a:hover{color:var(--ink)}
+.bar nav a[aria-current="true"]{color:var(--ink)}
+#navbead{position:absolute;bottom:7px;left:0;width:6px;height:6px;border-radius:50%;background:var(--lapis);transition:transform .35s cubic-bezier(.3,.9,.3,1);pointer-events:none}
+.lights{display:flex;align-items:center;gap:9px;background:none;border:0;padding:8px 2px;cursor:pointer;color:var(--soft);font:500 14px/1 var(--ui);white-space:nowrap;min-height:44px}
+.lights .sw{width:34px;height:20px;border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--soft);position:relative;transition:background .2s}
+.lights .sw::after{content:"";position:absolute;top:4px;left:4px;width:12px;height:12px;border-radius:50%;background:var(--soft);transition:transform .2s cubic-bezier(.3,1.4,.5,1),background .2s}
+.lights[aria-checked="true"] .sw{background:var(--lapis);box-shadow:none}
+.lights[aria-checked="true"] .sw::after{transform:translateX(14px);background:var(--btn-ink)}
+@media (max-width:520px){.bar{gap:10px;padding:0 14px}.wordmark{font-size:18px}.lights span.t{display:none}.row{grid-template-columns:5.4rem minmax(0,1fr);gap:8px}.row .v{gap:6px}#date{padding:7px 6px;font-size:14px}}
+</style>
+<header class="bar">
+  <a class="wordmark" href="#instrument">Star <i>Taker</i></a>
+  <nav aria-label="Sections" id="nav">
+    <a href="#instrument">Instrument</a>
+    <a href="#parts">Parts</a>
+    <a href="#readings">Readings</a>
+    <a href="#history">History</a>
+    <a href="#visit">Visit</a>
+    <span id="navbead" aria-hidden="true"></span>
+  </nav>
+  <button class="lights" id="lights" role="switch" aria-checked="true" title="Switch the gallery lights on or off"><span class="t">Gallery lights</span><span class="sw" aria-hidden="true"></span></button>
+</header>
+
+<main>
+<style>
+.stage{padding-top:var(--bar);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.niche{grid-column:2;grid-row:1;position:sticky;top:var(--bar);height:calc(100vh - var(--bar));height:calc(100svh - var(--bar));align-self:start;overflow:hidden;color:var(--on-niche);
+  background:radial-gradient(110% 85% at 50% 32%,var(--niche-hi),var(--niche) 56%,var(--niche-lo));transition:background .4s}
+.niche::before{content:"";position:absolute;inset:0;opacity:.22;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+#gl{display:block;width:100%;height:100%;touch-action:pan-y;position:relative}
+#gl.can{cursor:grab}#gl.grab{cursor:grabbing}
+#gl:focus-visible{outline:2px solid var(--brass-line);outline-offset:-8px}
+.caption{position:absolute;left:20px;bottom:18px;font:400 13px/1.45 var(--ui);max-width:60%;pointer-events:none}
+.caption b{font-weight:600;display:block}
+.hint{position:absolute;right:18px;bottom:18px;font:500 13px/1.3 var(--ui);background:rgba(8,14,30,.55);padding:9px 12px;border-radius:3px;transition:opacity .4s,transform .4s;max-width:38%}
+.hint.gone{opacity:0;transform:translateY(6px)}
+.tag{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .15s}
+.tag.on{opacity:1}
+.tag .ring{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1.5px var(--on-niche);animation:ping 1.6s ease-out infinite}
+@keyframes ping{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.tag .lab{position:absolute;left:0;bottom:20px;transform:translateX(-50%);width:max-content;max-width:210px;background:var(--paper);color:var(--ink);padding:8px 11px;border-radius:3px;font:400 13px/1.35 var(--ui);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.tag .lab b{font:500 17px/1.1 var(--display);display:block;margin-bottom:2px}
+.nogl{position:absolute;inset:0;display:none;place-items:center;padding:32px;text-align:center;font:400 15px/1.5 var(--ui)}
+.col{grid-column:1;grid-row:1;padding:0 clamp(20px,4.5vw,64px);min-width:0}
+.col>section{max-width:33rem;margin:0 auto;padding:64px 0;scroll-margin-top:var(--bar)}
+@media (max-width:860px){
+  .stage{display:block}
+  .niche{height:44vh;height:44svh;z-index:10}
+  .col>section{padding:40px 0;scroll-margin-top:calc(var(--bar) + 44svh)}
+  .caption{font-size:12px;left:14px;bottom:10px;max-width:46%}.caption span{display:none}.hint{right:12px;bottom:10px;font-size:12px;max-width:44%}
+}
+</style>
+<div class="stage" id="stage">
+  <div class="niche" id="niche">
+    <canvas id="gl" tabindex="0" role="slider" aria-label="Astrolabe dial. Left and right arrows turn sun time." aria-valuemin="0" aria-valuemax="1439" aria-valuenow="0"></canvas>
+    <div class="nogl" id="nogl">The 3D instrument could not start in this browser. Every reading on this page is still calculated and shown in the text.</div>
+    <div class="tag" id="tag" aria-hidden="true"><span class="ring"></span><span class="lab"><b id="tagname"></b><span id="tagtext"></span></span></div>
+    <p class="caption"><b>Planispheric astrolabe, working model</b><span>Brass, engraved. Fitted plate: <span id="capplate" style="display:inline">Toledo, 39.9° N</span></span></p>
+    <p class="hint" id="hint">Drag the dial to turn time</p>
+  </div>
+
+  <div class="col">
+<style>
+#instrument h1{font-size:clamp(42px,5.6vw,72px);font-weight:300;letter-spacing:-.025em}
+#instrument h1 em{font-style:italic;color:var(--brass)}
+.lede{font-size:20px;line-height:1.5;margin-top:22px;max-width:30rem}
+.read{margin-top:36px;border-top:1.5px solid var(--ink);font-family:var(--ui);font-size:15px}
+.row{display:grid;grid-template-columns:7.2rem minmax(0,1fr);gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);min-height:50px}
+.row .k{color:var(--soft)}
+.row .v{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.big{font:500 30px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.step{width:36px;height:36px;border-radius:50%;border:0;background:none;box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;font:500 18px/1 var(--ui);transition:box-shadow .15s,transform .1s}
+.step:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}.step:active{transform:scale(.92)}
+.step:disabled{opacity:.35;cursor:default;box-shadow:inset 0 0 0 1.5px var(--line)}
+#date{background:var(--field);border:1px solid var(--line);border-radius:3px;padding:7px 9px;font:500 15px/1.2 var(--mono);min-height:36px}
+.pill{display:inline-flex;align-items:center;gap:7px;font:600 12px/1 var(--ui);padding:6px 9px;border-radius:20px;background:color-mix(in srgb,var(--lapis) 13%,transparent);color:var(--lapis)}
+.pill.live::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.link{background:none;border:0;padding:8px 2px;color:var(--lapis);font:600 14px/1 var(--ui);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#time{width:100%;margin:14px 0 2px;accent-color:var(--lapis);height:28px}
+.scale{display:flex;justify-content:space-between;font:400 11px/1 var(--mono);color:var(--soft);padding:0 2px 10px;border-bottom:1px solid var(--line)}
+.plates{display:flex;flex-wrap:wrap;gap:6px}
+.plates label{cursor:pointer}
+.plates input{position:absolute;opacity:0;pointer-events:none}
+.plates span{display:block;padding:8px 11px;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--line);font:500 14px/1.1 var(--ui);transition:box-shadow .15s,background .15s,color .15s}
+.plates span small{display:block;font:400 11px/1.4 var(--mono);color:var(--soft)}
+.plates label:hover span{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.plates input:checked+span{background:var(--lapis);color:var(--btn-ink);box-shadow:none}
+.plates input:checked+span small{color:inherit;opacity:.8}
+.plates input:focus-visible+span{outline:2px solid var(--lapis);outline-offset:3px}
+.stars{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.stars button{font:500 13px/1 var(--ui);padding:8px 10px;border-radius:20px;border:0;background:none;box-shadow:inset 0 0 0 1.5px var(--ink);cursor:pointer;transition:background .15s,color .15s,opacity .2s}
+.stars button.down{box-shadow:inset 0 0 0 1px var(--line);color:var(--soft)}
+.stars button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.note{font:400 14px/1.5 var(--ui);color:var(--soft);margin-top:14px}
+</style>
+<section id="instrument" aria-labelledby="h-inst">
+  <h1 id="h-inst">A working <em>astrolabe</em></h1>
+  <p class="lede">For a thousand years this brass disc was a clock, a calendar and a map of the sky. This one is set to your clock right now. Turn it and it answers for any hour of any day.</p>
+
+  <div class="read" aria-live="off">
+    <div class="row"><span class="k">Date</span><span class="v">
+      <button class="step" id="dprev" aria-label="Previous day">&#8249;</button>
+      <input type="date" id="date" aria-label="Date on the instrument">
+      <button class="step" id="dnext" aria-label="Next day">&#8250;</button>
+    </span></div>
+    <div class="row"><span class="k">Sun time</span><span class="v">
+      <output class="big" id="otime" for="time">--:--</output>
+      <span class="pill live" id="livepill">Live</span>
+      <span class="pill" id="markpill" hidden></span>
+      <button class="link" id="now" hidden>Back to now</button>
+    </span></div>
+    <input type="range" id="time" min="0" max="1439" step="1" value="720" aria-label="Sun time, midnight to midnight">
+    <div class="scale" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    <div class="row"><span class="k">Sun&rsquo;s place</span><span class="v num" id="oplace">&nbsp;</span></div>
+    <div class="row"><span class="k">Sunrise, sunset</span><span class="v num" id="orise">&nbsp;</span></div>
+    <div class="row"><span class="k">Daylight</span><span class="v num" id="oday">&nbsp;</span></div>
+    <div class="row"><span class="k">Plate</span><span class="v"><span class="plates" id="plates" role="radiogroup" aria-label="Latitude plate"></span></span></div>
+  </div>
+  <p class="note" id="starcount">Stars on the rete</p>
+  <div class="stars" id="stars" aria-label="Stars on the instrument. Choose one to find it."></div>
+  <p class="note">Sun time puts noon at the moment the Sun is highest. It rarely matches your clock exactly. The blue bead marks the Sun.</p>
+</section>
+
+<style>
+#parts h2,#readings h2,.wide h2{font-size:clamp(32px,3.6vw,46px);font-weight:300;letter-spacing:-.02em}
+.sub{margin-top:14px;color:var(--soft);font:400 16px/1.5 var(--ui);max-width:30rem}
+.part{padding:34px 0 34px 22px;border-left:1.5px solid var(--line);margin-top:0;min-height:44vh;display:flex;flex-direction:column;justify-content:center;transition:border-color .3s,opacity .3s;opacity:.55}
+.part.on{border-color:var(--lapis);opacity:1}
+.part:first-of-type{margin-top:40px}
+.part .layer{font:500 12px/1 var(--mono);color:var(--brass)}
+.part h3{font-size:30px;margin:10px 0 4px}
+.part .aka{font:400 14px/1.4 var(--ui);color:var(--soft);margin-bottom:12px}
+@media (max-width:860px){.part{min-height:38svh}}
+</style>
+<section id="parts" aria-labelledby="h-parts">
+  <h2 id="h-parts">Five layers on one pin</h2>
+  <p class="sub">Keep scrolling. The instrument comes apart in the order a maker would assemble it.</p>
+  <article class="part" data-part="0"><span class="layer">Layer 1, at the back</span><h3>Mater</h3><p class="aka">Latin for mother. In Arabic, umm.</p><p>The body: a brass dish with a raised rim called the limb, marked in 24 hours and 360 degrees. Everything else sits inside it, and the ring at the top lets it hang true.</p></article>
+  <article class="part" data-part="1"><span class="layer">Layer 2</span><h3>Plate</h3><p class="aka">Also tympan. One per latitude.</p><p>A flat map of the sky as seen from one place. The nested circles are heights above the horizon in steps of 5 degrees, closing on the point overhead. Travel far enough north or south and you swap the plate.</p></article>
+  <article class="part" data-part="2"><span class="layer">Layer 3</span><h3>Rete</h3><p class="aka">Latin for net. Arabic makers called it the spider.</p><p>A star map with the metal cut away so the plate shows through. Each pointer ends on one bright star. The off-centre ring is the Sun&rsquo;s yearly path, divided into twelve signs. One full turn of the rete is one day.</p></article>
+  <article class="part" data-part="3"><span class="layer">Layer 4</span><h3>Rule</h3><p class="aka">The hand of the clock.</p><p>A straight edge that pivots at the centre. Lay it across the Sun&rsquo;s place on its ring and the far end reads the hour on the limb.</p></article>
+  <article class="part" data-part="4"><span class="layer">Layer 5, on top</span><h3>Pin and horse</h3><p class="aka">The fastening.</p><p>A pin runs through every layer and a small wedge locks it. Makers often shaped the wedge as a horse&rsquo;s head, and the name stayed.</p></article>
+</section>
+
+<style>
+.tabs{display:flex;gap:0;margin-top:28px;border-bottom:1.5px solid var(--ink);overflow-x:auto;scrollbar-width:none}
+.tabs button{font:500 14px/1.2 var(--ui);background:none;border:0;padding:12px 14px 12px 0;margin-right:14px;color:var(--soft);cursor:pointer;white-space:nowrap;position:relative;min-height:44px}
+.tabs button[aria-selected="true"]{color:var(--ink)}
+.tabs button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:14px;bottom:-1.5px;height:3px;background:var(--lapis)}
+.panel{padding-top:24px;font-family:var(--ui);font-size:15px}
+.panel>p{font:400 18px/1.5 var(--display);margin-bottom:20px}
+.fields{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.f{display:flex;flex-direction:column;gap:6px;font:500 13px/1.2 var(--ui);color:var(--soft)}
+.f select,.f input[type=number],.f input[type=text],.f input[type=email]{background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:10px 11px;min-height:44px;font:500 15px/1.2 var(--ui)}
+.f input[type=number]{width:5.2rem;font-family:var(--mono)}
+.f input:focus,.f select:focus{border-color:var(--lapis)}
+.seg{display:inline-flex;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:3px;overflow:hidden}
+.seg label{cursor:pointer}.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;padding:12px 13px;font:500 14px/1.2 var(--ui);color:var(--ink);min-height:44px}
+.seg input:checked+span{background:var(--lapis);color:var(--btn-ink)}
+.seg input:focus-visible+span{outline:2px solid var(--lapis);outline-offset:-4px}
+.steps{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:9px 0;color:var(--soft);transition:color .25s}
+.steps li::before{content:"";width:9px;height:9px;border-radius:50%;margin:7px 0 0 2px;box-shadow:inset 0 0 0 1.5px var(--line);transition:background .25s,box-shadow .25s,transform .25s}
+.steps li.doing{color:var(--ink)}.steps li.doing::before{box-shadow:inset 0 0 0 1.5px var(--lapis);transform:scale(1.25)}
+.steps li.done{color:var(--ink)}.steps li.done::before{background:var(--lapis);box-shadow:none}
+.result{margin-top:18px;padding:16px 18px;background:var(--field);border-left:3px solid var(--lapis);font:400 16px/1.5 var(--ui);min-height:58px}
+.result b{font:500 26px/1.1 var(--mono);display:block;margin-bottom:4px;letter-spacing:-.02em}
+.result.warn{border-color:var(--brass)}
+.lat{width:100%;border-collapse:collapse;margin-top:4px}
+.lat th{font:500 12px/1 var(--ui);color:var(--soft);text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line)}
+.lat td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.lat .bar{height:8px;background:var(--line);border-radius:4px;position:relative;min-width:60px}
+.lat .bar i{position:absolute;inset:0 auto 0 0;background:var(--brass);border-radius:4px;transition:width .4s}
+.lat td:last-child{text-align:right;padding-right:0;width:1%}
+.lat .btn{padding:9px 12px;min-height:36px;font-size:13px}
+.lat .fitted{font:600 13px/1 var(--ui);color:var(--lapis);padding:9px 0;display:inline-block}
+</style>
+<section id="readings" aria-labelledby="h-read">
+  <h2 id="h-read">Three readings to try</h2>
+  <p class="sub">Each one sets the instrument for you and shows its working, step by step.</p>
+  <div class="tabs" role="tablist" aria-label="Readings">
+    <button role="tab" id="tab0" aria-controls="pan0" aria-selected="true">Find a sunrise</button>
+    <button role="tab" id="tab1" aria-controls="pan1" aria-selected="false" tabindex="-1">Tell time by a star</button>
+    <button role="tab" id="tab2" aria-controls="pan2" aria-selected="false" tabindex="-1">Change latitude</button>
+  </div>
+
+  <div class="panel" role="tabpanel" id="pan0" aria-labelledby="tab0">
+    <p>Pick any day of the year. A birthday works well.</p>
+    <form class="fields" id="riseform">
+      <label class="f">Month<select id="rmonth"></select></label>
+      <label class="f">Day<input type="number" id="rday" min="1" max="31" value="21" inputmode="numeric"></label>
+      <button class="btn" type="submit">Find sunrise</button>
+    </form>
+    <ol class="steps" id="risesteps">
+      <li>Slide the bead along the Sun&rsquo;s ring to the date.</li>
+      <li>Turn the rete until the bead meets the horizon on the eastern side.</li>
+      <li>Lay the rule across the bead and read the hour on the limb.</li>
+    </ol>
+    <div class="result" id="riseout" role="status">The answer will appear here.</div>
+  </div>
+
+  <div class="panel" role="tabpanel" id="pan1" aria-labelledby="tab1" hidden>
+    <p>At night you sight a star and measure how high it stands. The instrument turns that height into the hour.</p>
+    <form class="fields" id="starform">
+      <label class="f">Star<select id="sstar"></select></label>
+      <label class="f" style="flex:1;min-width:11rem">Height above the horizon: <span class="num" id="saltout" style="color:var(--ink)">30°</span><input type="range" id="salt" min="0" max="80" value="30" style="accent-color:var(--lapis);height:44px"></label>
+      <div class="f" role="group" aria-label="Side of the sky">Side of the sky
+        <span class="seg"><label><input type="radio" name="sside" id="seast" value="-1" checked><span>East, rising</span></label><label><input type="radio" name="sside" id="swest" value="1"><span>West, setting</span></label></span>
+      </div>
+      <button class="btn" type="submit">Read the time</button>
+    </form>
+    <p class="note" id="srange" style="font-family:var(--ui);font-size:14px;margin:12px 0 0"></p>
+    <div class="result" id="starout" role="status">The answer will appear here.</div>
+  </div>
+
+  <div class="panel" role="tabpanel" id="pan2" aria-labelledby="tab2" hidden>
+    <p>The same day is longer or shorter depending on how far north you stand. Fit another plate and watch the horizon move.</p>
+    <table class="lat" id="lattable">
+      <thead><tr><th scope="col">Plate</th><th scope="col">Daylight on <span id="latdate"></span>, out of 24 h</th><th scope="col"><span style="position:absolute;clip:rect(0 0 0 0)">Fit</span></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+  </div>
+</div>
+
+<style>
+.wide{padding:88px clamp(20px,5vw,72px);scroll-margin-top:var(--bar)}
+#history{background:var(--niche);color:var(--on-niche)}
+#history .in{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px 72px;align-items:start}
+#history h2{grid-column:1/-1;max-width:16ch}
+#history .sub{color:var(--on-niche);opacity:.8}
+.proj svg{width:100%;height:auto;display:block;max-width:520px}
+.proj .ln{stroke:var(--brass-line);fill:none;stroke-width:1.4}
+.proj .thin{stroke:var(--on-niche);opacity:.45;fill:none;stroke-width:1}
+.proj text{fill:var(--on-niche);font:400 11px var(--mono)}
+.proj .ray{stroke:var(--on-niche);stroke-width:1.6;fill:none}
+.proj .dot{fill:var(--brass-line)}
+.proj .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.proj .ctl button{font:500 13px/1 var(--ui);padding:10px 12px;border-radius:3px;border:0;background:none;color:var(--on-niche);box-shadow:inset 0 0 0 1.5px rgba(238,240,246,.4);cursor:pointer;min-height:40px;transition:background .15s,color .15s}
+.proj .ctl button[aria-pressed="true"]{background:var(--on-niche);color:#11224a;box-shadow:none}
+.proj input{width:100%;max-width:520px;margin-top:14px;accent-color:#dcc27e;height:32px}
+.proj p{font:400 15px/1.5 var(--ui);margin-top:10px;max-width:30rem;min-height:3em}
+.line{list-style:none;margin:0;padding:0}
+.line li{display:grid;grid-template-columns:6.4rem minmax(0,1fr);gap:16px;padding:15px 0;border-top:1px solid rgba(238,240,246,.22);font-size:17px;line-height:1.45}
+.line li:last-child{border-bottom:1px solid rgba(238,240,246,.22)}
+.line .y{font:500 14px/1.7 var(--mono);color:var(--brass-line)}
+.src{font:400 13px/1.5 var(--ui);opacity:.75;margin-top:16px}.src a{color:inherit}
+@media (max-width:860px){.wide{padding:56px 20px}#history .in{grid-template-columns:1fr;gap:36px}}
+</style>
+<section class="wide" id="history" aria-labelledby="h-hist">
+  <div class="in">
+    <h2 id="h-hist">A sphere, pressed flat</h2>
+    <div class="proj">
+      <p class="sub" style="margin:0 0 18px">Stand at the south pole of the sky and look up through the equator. Where your line of sight crosses that flat plane, make a mark. Every circle on the plate is drawn this way.</p>
+      <svg viewBox="0 0 380 300" role="img" aria-labelledby="projdesc">
+        <desc id="projdesc">Side view of the sky as a circle. A line from its south pole through a point on the circle lands on the flat plane of the equator.</desc>
+        <circle class="thin" cx="120" cy="150" r="90"/>
+        <line class="thin" x1="120" y1="50" x2="120" y2="250"/>
+        <line class="ln" x1="20" y1="150" x2="372" y2="150"/>
+        <g id="pticks"></g>
+        <line class="ray" id="pray" x1="120" y1="240" x2="210" y2="150"/>
+        <circle class="dot" id="pstar" cx="210" cy="150" r="5"/>
+        <circle id="pland" cx="210" cy="150" r="5" fill="none" stroke="#eef0f6" stroke-width="1.6"/>
+        <circle cx="120" cy="240" r="3.5" fill="#eef0f6"/>
+        <text x="128" y="262">south pole: your eye</text>
+        <text x="128" y="44">north pole</text>
+        <text x="24" y="143">plane of the plate</text>
+      </svg>
+      <div class="ctl" id="pctl">
+        <button data-dec="-23.44" aria-pressed="false">Tropic of Capricorn</button>
+        <button data-dec="0" aria-pressed="true">Equator</button>
+        <button data-dec="23.44" aria-pressed="false">Tropic of Cancer</button>
+        <button data-dec="89" aria-pressed="false">Pole Star</button>
+      </div>
+      <input type="range" id="pdec" min="-23.44" max="89.5" step="0.1" value="0" aria-label="Height of the point above the sky's equator, in degrees">
+      <p id="pout" role="status"></p>
+    </div>
+    <div>
+      <ol class="line">
+        <li><span class="y">c. 150 BCE</span><span>Greek astronomers work out how to map the sky onto a flat disc. Hipparchus usually gets the credit.</span></li>
+        <li><span class="y">c. 550</span><span>John Philoponus writes the oldest manual on the instrument that still survives.</span></li>
+        <li><span class="y">700s</span><span>Muhammad al-Fazari is reported to be the first to build one in the Islamic world.</span></li>
+        <li><span class="y">927/8</span><span>Nastulus signs and dates an astrolabe. No older dated one has survived.</span></li>
+        <li><span class="y">900s</span><span>Al-Sufi writes 386 chapters on the astrolabe, reportedly covering more than a thousand uses.</span></li>
+        <li><span class="y">c. 1000</span><span>Two brothers in Isfahan, Ahmad and Muhammad, make the oldest Persian astrolabe known today.</span></li>
+        <li><span class="y">1391</span><span>Geoffrey Chaucer finishes a how-to for a ten-year-old named Lewis. It is often called the first technical manual in English.</span></li>
+      </ol>
+      <p class="src">Dates follow the <a href="https://www.mhs.ox.ac.uk/students/03to04/Astrolabes/Starholder_history.html">History of Science Museum, Oxford</a> and <a href="https://en.wikipedia.org/wiki/Astrolabe">Wikipedia</a>. The name comes from the Greek astrolabos, star-taker.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+#visit .in{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px 72px;align-items:start}
+#visit h2{grid-column:1/-1}
+.concept{font:500 13px/1.45 var(--ui);color:var(--brass);margin-top:12px;max-width:34rem}
+#book{display:grid;gap:22px;font-family:var(--ui)}
+#book fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+#book legend,#book .lbl{font:500 13px/1.2 var(--ui);color:var(--soft);padding:0;margin-bottom:8px;display:block}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:8px}
+.slots label{cursor:pointer}.slots input{position:absolute;opacity:0;pointer-events:none}
+.slots span{display:block;padding:12px 13px;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--line);font:500 15px/1.2 var(--ui);transition:box-shadow .15s,background .15s}
+.slots span small{display:block;font:400 12px/1.5 var(--mono);color:var(--soft)}
+.slots label:hover span{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.slots input:checked+span{box-shadow:inset 0 0 0 2px var(--lapis);background:color-mix(in srgb,var(--lapis) 9%,transparent)}
+.slots input:focus-visible+span{outline:2px solid var(--lapis);outline-offset:3px}
+.count{display:flex;align-items:center;gap:14px}
+.count output{font:500 22px/1 var(--mono);min-width:1.4ch;text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f.bad input{border-color:var(--bad)}
+.err{color:var(--bad);font:500 13px/1.35 var(--ui);min-height:1.35em}
+.f.ok label::after,.f.ok>.lbl2::after{content:" \2713";color:var(--lapis)}
+.stub{background:var(--field);color:var(--ink);border-radius:3px;position:relative;padding:26px 26px 22px;font-family:var(--ui);box-shadow:0 1px 0 var(--line),0 18px 40px -22px rgba(0,0,0,.45);transform-origin:50% 0;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.stub::before{content:"";position:absolute;left:0;right:0;top:92px;border-top:2px dotted var(--line)}
+.stub .hd{display:flex;justify-content:space-between;align-items:baseline;height:54px}
+.stub .hd b{font:400 24px/1 var(--display)}.stub .hd span{font:500 12px/1 var(--mono);color:var(--soft)}
+.stub dl{margin:34px 0 0;display:grid;grid-template-columns:auto 1fr;gap:9px 18px;font-size:15px}
+.stub dt{color:var(--soft)}.stub dd{margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere}
+.stub .stamp{position:absolute;right:20px;bottom:20px;font:600 12px/1 var(--mono);letter-spacing:.08em;color:var(--lapis);border:2px solid var(--lapis);padding:8px 10px;border-radius:3px;transform:rotate(-7deg) scale(1.6);opacity:0;transition:transform .28s cubic-bezier(.2,1.6,.4,1),opacity .15s}
+.stub.printed .stamp{opacity:1;transform:rotate(-7deg) scale(1)}
+.stub.printed{transform:rotate(-1.2deg)}
+.stub .foot{margin-top:18px;padding:14px 112px 0 0;border-top:1px solid var(--line);font:400 13px/1.45 var(--ui);color:var(--soft)}
+.flash{animation:flash .5s}
+@keyframes flash{0%{background:color-mix(in srgb,var(--lapis) 22%,transparent)}100%{background:transparent}}
+footer{padding:36px clamp(20px,5vw,72px) 48px;border-top:1px solid var(--line);font:400 14px/1.55 var(--ui);color:var(--soft)}
+footer p{max-width:1120px;margin:0 auto}
+@media (max-width:860px){#visit .in{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+</style>
+<section class="wide" id="visit" aria-labelledby="h-visit">
+  <div class="in">
+    <div style="grid-column:1/-1">
+      <h2 id="h-visit">Hold one in the Meridian Room</h2>
+      <p class="sub">Forty-minute weekend sessions with a brass replica you set yourself. Six people at most, so everyone gets a turn.</p>
+      <p class="concept">The Meridian Room and its sessions are invented for this concept site. Nothing you enter here is sent anywhere.</p>
+    </div>
+    <form id="book" novalidate>
+      <fieldset><legend>Session</legend><div class="slots" id="slots"></div></fieldset>
+      <div><span class="lbl" id="lblpeople">People</span>
+        <div class="count" role="group" aria-labelledby="lblpeople">
+          <button type="button" class="step" id="pminus" aria-label="One person fewer">&minus;</button>
+          <output id="pcount" aria-live="polite">2</output>
+          <button type="button" class="step" id="pplus" aria-label="One person more">+</button>
+          <span class="note" id="pnote" style="margin:0"></span>
+        </div>
+      </div>
+      <div class="two">
+        <div class="f" id="fname"><label for="bname">Name on the ticket</label><input type="text" id="bname" autocomplete="name" aria-describedby="ename"><span class="err" id="ename" role="alert"></span></div>
+        <div class="f" id="fmail"><label for="bmail">Email</label><input type="email" id="bmail" autocomplete="email" inputmode="email" aria-describedby="email-e"><span class="err" id="email-e" role="alert"></span></div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <button class="btn" type="submit" id="bsubmit">Print my ticket</button>
+        <button class="btn quiet" type="button" id="bedit" hidden>Change details</button>
+      </div>
+      <p id="bstatus" role="status" style="font:400 15px/1.5 var(--ui);min-height:1.5em"></p>
+    </form>
+    <aside class="stub" id="stub" aria-label="Ticket preview">
+      <div class="hd"><b>Meridian Room</b><span id="tno">No. 0000</span></div>
+      <dl>
+        <dt>Session</dt><dd id="tsession">Choose a session</dd>
+        <dt>Places</dt><dd id="tplaces">2</dd>
+        <dt>Name</dt><dd id="tname">Your name</dd>
+        <dt>Sunrise that day</dt><dd class="num" id="trise">--:--</dd>
+      </dl>
+      <span class="stamp" aria-hidden="true">ADMIT <span id="tadmit">2</span></span>
+      <p class="foot">Sunrise is read from the plate fitted above, in sun time. Concept ticket, not valid for entry.</p>
+    </aside>
+  </div>
+</section>
+</main>
+
+<footer><p>Star Taker is a concept exhibit site. Concept and design by Bahar Javadnia. The instrument is calculated live in your browser. Sun and star positions are good to a few minutes of time.</p></footer>
+
+<script src="three.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const DEG=Math.PI/180, TAU=Math.PI*2, OB=23.4393*DEG;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), mod=(v,m)=>((v%m)+m)%m, lerp=(a,b,k)=>a+(b-a)*k;
+const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const REDUCED=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- the sky ---------- */
+const RC=.84, REQ=RC/Math.tan((Math.PI/2+OB)/2), RCAN=REQ*Math.tan((Math.PI/2-OB)/2), PLATE_R=.865;
+const ECC=REQ*Math.tan(OB), ECR=REQ/Math.cos(OB), ECW=.078;
+const PLATES=[['Cairo',30],['Isfahan',32.7],['Toledo',39.9],['Paris',48.9],['London',51.5]];
+const SIGNS=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const STARS=[
+ ['Alpheratz',0.140,29.09,'From Arabic: the horse\u2019s navel'],['Diphda',0.726,-17.99,'From Arabic: the frog'],
+ ['Algol',3.136,40.96,'From Arabic: the ghoul\u2019s head'],['Aldebaran',4.599,16.51,'From Arabic: the follower'],
+ ['Rigel',5.242,-8.20,'From Arabic: the foot'],['Capella',5.278,46.00,'Latin: the little she-goat'],
+ ['Betelgeuse',5.919,7.41,'From Arabic: the hand of Orion'],['Sirius',6.752,-16.72,'From Greek: the scorcher'],
+ ['Procyon',7.655,5.22,'From Greek: before the dog'],['Pollux',7.755,28.03,'One of the twins of Gemini'],
+ ['Alphard',9.460,-8.66,'From Arabic: the solitary one'],['Regulus',10.140,11.97,'Latin: the little king'],
+ ['Spica',13.420,-11.16,'Latin: the ear of grain'],['Arcturus',14.261,19.18,'From Greek: the bear guard'],
+ ['Rasalhague',17.582,12.56,'From Arabic: the head of the snake charmer'],['Vega',18.616,38.78,'From Arabic: the swooping eagle'],
+ ['Altair',19.846,8.87,'From Arabic: the flying eagle'],['Deneb',20.690,45.28,'From Arabic: the tail of the hen'],
+ ['Markab',23.079,15.21,'From Arabic: the saddle']
+].map(s=>({name:s[0],ra:s[1]*15*DEG,dec:s[2]*DEG,note:s[3]}));
+
+function sunLon(y,m,d){const n=(Date.UTC(y,m,d,12)-Date.UTC(2000,0,1,12))/864e5,L=280.46+.9856474*n,g=(357.528+.9856003*n)*DEG;return mod((L+1.915*Math.sin(g)+.02*Math.sin(2*g))*DEG,TAU)}
+function equ(lam){return{ra:mod(Math.atan2(Math.cos(OB)*Math.sin(lam),Math.cos(lam)),TAU),dec:Math.asin(Math.sin(OB)*Math.sin(lam))}}
+function proj(ra,dec){const r=REQ*Math.tan((Math.PI/2-dec)/2);return[-r*Math.sin(ra),r*Math.cos(ra)]}
+function altOf(f,dec,H){return Math.asin(clamp(Math.sin(f)*Math.sin(dec)+Math.cos(f)*Math.cos(dec)*Math.cos(H),-1,1))}
+function halfDay(f,dec){return Math.acos(clamp(-Math.tan(f)*Math.tan(dec),-1,1))}
+const hm=m=>{m=Math.round(mod(m,1440))%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const dur=m=>{m=Math.round(m);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
+const iso=(y,m,d)=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+const nice=(y,m,d)=>d+' '+MONTHS[m];
+
+/* ---------- state ---------- */
+const now0=new Date();
+const S={y:now0.getFullYear(),m:now0.getMonth(),d:now0.getDate(),min:now0.getHours()*60+now0.getMinutes(),live:true,plate:2,tab:0,star:-1,people:2,slot:0,bname:'',bmail:'',printed:false};
+let D=null;
+function derive(){
+  const lam=sunLon(S.y,S.m,S.d), sun=equ(lam), f=PLATES[S.plate][1]*DEG, H=(S.min/60-12)*15*DEG, H0=halfDay(f,sun.dec);
+  D={lam,sun,f,H,lst:sun.ra+H,rise:720-H0/DEG*4,set:720+H0/DEG*4,sunAlt:altOf(f,sun.dec,H)};
+  D.stars=STARS.map(s=>altOf(f,s.dec,D.lst-s.ra));
+}
+
+/* ---------- text readout ---------- */
+const el={time:$('#time'),otime:$('#otime'),date:$('#date'),place:$('#oplace'),rise:$('#orise'),day:$('#oday'),live:$('#livepill'),mark:$('#markpill'),now:$('#now'),gl:$('#gl'),cap:$('#capplate'),count:$('#starcount')};
+PLATES.forEach((p,i)=>{$('#plates').insertAdjacentHTML('beforeend','<label><input type="radio" name="plate" id="plate'+i+'" value="'+i+'"><span>'+p[0]+'<small>'+p[1]+'° N</small></span></label>')});
+STARS.forEach((s,i)=>{$('#stars').insertAdjacentHTML('beforeend','<button type="button" data-star="'+i+'" aria-pressed="false">'+s.name+'</button>');$('#sstar').insertAdjacentHTML('beforeend','<option value="'+i+'">'+s.name+'</option>')});
+MONTHS.forEach((m,i)=>$('#rmonth').insertAdjacentHTML('beforeend','<option value="'+i+'">'+m+'</option>'));
+const starBtns=$$('#stars button');
+let lastMark='';
+function paint(){
+  derive();
+  el.time.value=Math.round(S.min); el.otime.textContent=hm(S.min);
+  el.gl.setAttribute('aria-valuenow',Math.round(S.min)); el.gl.setAttribute('aria-valuetext','Sun time '+hm(S.min));
+  if(document.activeElement!==el.date) el.date.value=iso(S.y,S.m,S.d);
+  const deg=D.lam/DEG, up=D.sunAlt>0;
+  el.place.textContent=Math.floor(deg%30)+'° '+SIGNS[Math.floor(deg/30)%12]+', '+(up?Math.round(D.sunAlt/DEG)+'° above the horizon':'below the horizon');
+  el.rise.textContent=hm(D.rise)+' and '+hm(D.set);
+  el.day.textContent=dur(D.set-D.rise);
+  el.live.hidden=!S.live; el.now.hidden=S.live;
+  const mk=Math.abs(S.min-D.rise)<.6?'Sunrise':Math.abs(S.min-D.set)<.6?'Sunset':Math.abs(S.min-720)<.6?'Noon':'';
+  el.mark.hidden=!mk||S.live; if(mk){el.mark.textContent=mk; if(mk!==lastMark&&!S.live){el.mark.classList.remove('flash');void el.mark.offsetWidth;el.mark.classList.add('flash')}} lastMark=mk;
+  let n=0; starBtns.forEach((b,i)=>{const u=D.stars[i]>0;n+=u;b.classList.toggle('down',!u);b.setAttribute('aria-pressed',S.star===i);b.title=u?'Above the horizon':'Below the horizon'});
+  el.count.textContent=n+' of '+STARS.length+' stars on the rete are above the horizon. Choose one to find it.';
+  $('#plate'+S.plate).checked=true; el.cap.textContent=PLATES[S.plate][0]+', '+PLATES[S.plate][1]+'° N';
+  paintLat(); paintStub(); paintTag();
+}
+function setTime(m,byUser){S.min=mod(m,1440); if(byUser){S.live=false; killTweens(); dismissHint()} paint()}
+function setDate(y,m,d){const t=new Date(y,m,d);S.y=t.getFullYear();S.m=t.getMonth();S.d=t.getDate();S.live=false;paint()}
+function goNow(){const t=new Date();S.y=t.getFullYear();S.m=t.getMonth();S.d=t.getDate();killTweens();const to=t.getHours()*60+t.getMinutes();turnTo(to,.9,()=>{S.live=true;paint()})}
+
+/* ---------- small tween engine ---------- */
+let tweens=[];
+function tween(sec,fn,done){if(REDUCED||sec<=0){fn(1);done&&done();return} tweens.push({t:0,sec,fn,done})}
+function killTweens(){tweens=[]}
+const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+function turnTo(min,sec,done){const from=S.min,delta=mod(min-from+720,1440)-720;tween(sec,k=>{S.min=mod(from+delta*k,1440);paint()},done)}
+
+/* ---------- controls ---------- */
+el.time.addEventListener('input',()=>setTime(+el.time.value,true));
+el.now.addEventListener('click',goNow);
+$('#dprev').addEventListener('click',()=>setDate(S.y,S.m,S.d-1));
+$('#dnext').addEventListener('click',()=>setDate(S.y,S.m,S.d+1));
+el.date.addEventListener('change',()=>{const v=el.date.value.split('-').map(Number);if(v.length===3&&v[0]>1000&&v[0]<3000)setDate(v[0],v[1]-1,v[2])});
+$('#plates').addEventListener('change',e=>fitPlate(+e.target.value));
+$('#stars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.star;S.star=S.star===i?-1:i;paint()});
+setInterval(()=>{if(S.live&&!tweens.length){const t=new Date();S.y=t.getFullYear();S.m=t.getMonth();S.d=t.getDate();S.min=t.getHours()*60+t.getMinutes();paint()}},15000);
+const hint=$('#hint'); if(store.get('st.turned'))hint.classList.add('gone');
+function dismissHint(){if(!hint.classList.contains('gone')){hint.classList.add('gone');store.set('st.turned','1')}}
+if(matchMedia('(pointer:coarse)').matches)hint.textContent='Swipe sideways on the dial to turn time';
+
+/* lights */
+const root=document.documentElement, lights=$('#lights');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+const savedTheme=store.get('st.theme'); if(savedTheme==='dark'||savedTheme==='light')root.dataset.theme=savedTheme;
+function paintLights(){lights.setAttribute('aria-checked',String(!isDark()))}
+lights.addEventListener('click',()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;store.set('st.theme',t);paintLights()});
+paintLights();
+
+/* nav: current section */
+const navLinks=$$('#nav a'), bead=$('#navbead'), secs=navLinks.map(a=>$(a.getAttribute('href')));
+function paintNav(){
+  const line=innerHeight*.45; let cur=0; secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<=line)cur=i});
+  navLinks.forEach((a,i)=>a.setAttribute('aria-current',i===cur?'true':'false'));
+  const a=navLinks[cur]; bead.style.transform='translateX('+(a.offsetLeft+a.offsetWidth/2-3)+'px)';
+}
+
+/* ---------- readings ---------- */
+const tabs=$$('[role=tab]'), pans=$$('[role=tabpanel]');
+function showTab(i,focus){S.tab=i;tabs.forEach((t,j)=>{t.setAttribute('aria-selected',j===i);t.tabIndex=j===i?0:-1;pans[j].hidden=j!==i});if(focus)tabs[i].focus()}
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>showTab(i));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight')showTab((i+1)%3,true);if(e.key==='ArrowLeft')showTab((i+2)%3,true)})});
+
+// 1. sunrise
+const rmonth=$('#rmonth'), rday=$('#rday'), rsteps=$$('#risesteps li'), riseout=$('#riseout');
+rmonth.value=S.m; rday.value=S.d;
+const daysIn=m=>new Date(2001,m+1,0).getDate()+(m===1?1:0);
+rmonth.addEventListener('change',()=>{rday.max=daysIn(+rmonth.value);if(+rday.value>+rday.max)rday.value=rday.max});
+function stepState(n){rsteps.forEach((li,i)=>{li.classList.toggle('done',i<n);li.classList.toggle('doing',i===n)})}
+$('#riseform').addEventListener('submit',e=>{
+  e.preventDefault(); killTweens(); dismissHint();
+  const m=+rmonth.value, d=clamp(Math.round(+rday.value)||1,1,daysIn(m)); rday.value=d;
+  riseout.className='result'; riseout.textContent='Setting the instrument\u2026'; stepState(0);
+  setDate(S.y,m,d);
+  tween(.9,()=>{},()=>{ stepState(1);
+    turnTo(D.rise,1.5,()=>{ stepState(2);
+      tween(.5,()=>{},()=>{ stepState(3);
+        riseout.innerHTML='<b>'+hm(D.rise)+'</b>On '+nice(S.y,S.m,S.d)+' at '+PLATES[S.plate][0]+' the Sun rises at '+hm(D.rise)+' and sets at '+hm(D.set)+', sun time. That is '+dur(D.set-D.rise)+' of daylight.';
+      });
+    });
+  });
+});
+
+// 2. star clock
+const sstar=$('#sstar'), salt=$('#salt'), saltout=$('#saltout'), srange=$('#srange'), starout=$('#starout');
+sstar.value=13;
+function starRange(){
+  const s=STARS[+sstar.value], f=PLATES[S.plate][1], dec=s.dec/DEG;
+  const hi=Math.floor(90-Math.abs(f-dec)), lo=Math.max(0,Math.ceil(f+dec-90));
+  salt.min=lo; salt.max=hi; if(+salt.value>hi)salt.value=hi; if(+salt.value<lo)salt.value=lo;
+  saltout.textContent=salt.value+'°';
+  srange.textContent='On the '+PLATES[S.plate][0]+' plate '+s.name+' stands between '+lo+'° and '+hi+'° when it is up.';
+}
+sstar.addEventListener('change',starRange); salt.addEventListener('input',()=>saltout.textContent=salt.value+'°');
+$('#starform').addEventListener('submit',e=>{
+  e.preventDefault(); killTweens(); dismissHint(); S.live=false;
+  const i=+sstar.value, s=STARS[i], f=D.f, a=+salt.value*DEG, side=$('#swest').checked?1:-1;
+  const cosH=clamp((Math.sin(a)-Math.sin(f)*Math.sin(s.dec))/(Math.cos(f)*Math.cos(s.dec)),-1,1);
+  const lst=s.ra+side*Math.acos(cosH), min=mod(720+mod(lst-D.sun.ra+Math.PI,TAU)/DEG*4-720,1440);
+  S.star=i; starout.className='result'; starout.textContent='Turning the rete until '+s.name+' sits on the '+salt.value+'° circle\u2026';
+  turnTo(min,1.5,()=>{
+    const day=D.sunAlt>-6*DEG;
+    starout.className='result'+(day?' warn':'');
+    starout.innerHTML='<b>'+hm(min)+'</b>'+(day
+      ?'On '+nice(S.y,S.m,S.d)+' '+s.name+' reaches that height at '+hm(min)+' sun time, but the sky is still bright then and you could not see it. Try the other side of the sky, or another star.'
+      :s.name+' at '+salt.value+'° in the '+(side>0?'west':'east')+' on '+nice(S.y,S.m,S.d)+' means it is '+hm(min)+' sun time at '+PLATES[S.plate][0]+'.');
+  });
+});
+
+// 3. latitude
+const latBody=$('#lattable tbody');
+PLATES.forEach((p,i)=>latBody.insertAdjacentHTML('beforeend','<tr><th scope="row" style="border-bottom:1px solid var(--line);font:500 15px/1.2 var(--ui);color:var(--ink)">'+p[0]+'<br><span class="num" style="font-size:12px;color:var(--soft);font-weight:400">'+p[1]+'° N</span></th><td><div style="display:grid;grid-template-columns:5.6rem 1fr;gap:10px;align-items:center"><span class="num" id="lath'+i+'"></span><div class="bar"><i id="latb'+i+'"></i></div></div></td><td id="latc'+i+'"></td></tr>'));
+latBody.addEventListener('click',e=>{const b=e.target.closest('button');if(b)fitPlate(+b.dataset.fit)});
+let latKey='';
+function paintLat(){
+  const key=S.y+'-'+S.m+'-'+S.d+'-'+S.plate; if(key===latKey)return; latKey=key;
+  $('#latdate').textContent=nice(S.y,S.m,S.d);
+  PLATES.forEach((p,i)=>{const mins=halfDay(p[1]*DEG,D.sun.dec)/DEG*8;$('#lath'+i).textContent=dur(mins);$('#latb'+i).style.width=(mins/1440*100)+'%';
+    $('#latc'+i).innerHTML=i===S.plate?'<span class="fitted" aria-current="true">Fitted</span>':'<button class="btn quiet" type="button" data-fit="'+i+'" aria-label="Fit the '+p[0]+' plate">Fit</button>'});
+  starRange();
+}
+
+/* ---------- projection diagram ---------- */
+const pdec=$('#pdec'), pout=$('#pout'), pbtns=$$('#pctl button');
+[[-23.44,'Capricorn'],[0,'Equator'],[23.44,'Cancer']].forEach(t=>{const x=120+90*Math.tan((90-t[0])/2*DEG);$('#pticks').insertAdjacentHTML('beforeend','<line class="ln" x1="'+x+'" y1="144" x2="'+x+'" y2="156"/><text x="'+x+'" y="'+(t[0]===0?188:172)+'" text-anchor="middle">'+t[1]+'</text>')});
+function paintProj(){
+  const d=+pdec.value, r=Math.tan((90-d)/2*DEG), px=120+90*Math.cos(d*DEG), py=150-90*Math.sin(d*DEG), lx=120+90*r;
+  $('#pstar').setAttribute('cx',px);$('#pstar').setAttribute('cy',py);$('#pland').setAttribute('cx',lx);
+  const far=d<0?[lx,150]:[px,py]; $('#pray').setAttribute('x2',far[0]);$('#pray').setAttribute('y2',far[1]);
+  pbtns.forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.dec-d)<.3));
+  const where=d<-23?'That is the rim of the plate: nothing further south fits on it.':d>85?'Almost dead centre. The whole sky turns around this point, and so does the rete.':Math.abs(d)<.3?'This circle sets the scale for everything else on the plate.':d<0?'South of the equator lands outside it, toward the rim.':'North of the equator lands inside it, toward the centre.';
+  pout.textContent=Math.abs(d).toFixed(1)+'° '+(d<0?'south':'north')+' lands '+r.toFixed(2)+' equator-radii from the centre. '+where;
+}
+pdec.addEventListener('input',paintProj);
+pbtns.forEach(b=>b.addEventListener('click',()=>{const from=+pdec.value,to=+b.dataset.dec;tween(.6,k=>{pdec.value=lerp(from,to,ease(k));paintProj()})}));
+paintProj();
+
+/* ---------- booking ---------- */
+const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const SLOTS=(()=>{const out=[],t=new Date();for(let i=1;out.length<4&&i<40;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),w=d.getDay();if(w===6)out.push([d,'11:00'],[d,'15:00']);else if(w===0)out.push([d,'11:00'])}return out.slice(0,4)})();
+SLOTS.forEach((s,i)=>$('#slots').insertAdjacentHTML('beforeend','<label><input type="radio" name="slot" id="slot'+i+'" value="'+i+'"'+(i===0?' checked':'')+'><span>'+WD[s[0].getDay()]+', '+s[1]+'<small>'+s[0].getDate()+' '+MONTHS[s[0].getMonth()]+'</small></span></label>'));
+const bname=$('#bname'), bmail=$('#bmail'), stub=$('#stub'), bstatus=$('#bstatus');
+function paintStub(){
+  const s=SLOTS[S.slot], d=s[0];
+  $('#tsession').textContent=WD[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MONTHS[d.getMonth()].slice(0,3)+', '+s[1];
+  $('#tplaces').textContent=S.people; $('#tadmit').textContent=S.people; $('#pcount').textContent=S.people;
+  $('#tname').textContent=S.bname.trim()||'Your name';
+  $('#tno').textContent='No. '+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+s[1].slice(0,2);
+  const sd=equ(sunLon(d.getFullYear(),d.getMonth(),d.getDate())).dec; $('#trise').textContent=hm(720-halfDay(PLATES[S.plate][1]*DEG,sd)/DEG*4)+' at '+PLATES[S.plate][0];
+  $('#pminus').disabled=S.people<=1; $('#pplus').disabled=S.people>=6;
+  $('#pnote').textContent=S.people>=6?'Six is the most one session holds.':'';
+  stub.classList.toggle('printed',S.printed); $('#bedit').hidden=!S.printed; $('#bsubmit').hidden=S.printed;
+  $$('#book input').forEach(i=>i.disabled=S.printed); if(S.printed){$('#pminus').disabled=$('#pplus').disabled=true}
+}
+$('#slots').addEventListener('change',e=>{S.slot=+e.target.value;paintStub()});
+$('#pminus').addEventListener('click',()=>{S.people=Math.max(1,S.people-1);paintStub()});
+$('#pplus').addEventListener('click',()=>{S.people=Math.min(6,S.people+1);paintStub()});
+function checkName(){const ok=bname.value.trim().length>0;$('#fname').classList.toggle('bad',!ok);$('#fname').classList.toggle('ok',ok);$('#ename').textContent=ok?'':'Add the name to print on the ticket.';return ok}
+function checkMail(){const v=bmail.value.trim(),ok=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);$('#fmail').classList.toggle('bad',!ok);$('#fmail').classList.toggle('ok',ok);$('#email-e').textContent=ok?'':v?'That address looks incomplete. It should read like name@example.com.':'Add an email so the ticket has somewhere to go.';return ok}
+bname.addEventListener('input',()=>{S.bname=bname.value;paintStub();if($('#fname').classList.contains('bad'))checkName()});
+bname.addEventListener('blur',()=>{if(bname.value)checkName()});
+bmail.addEventListener('input',()=>{S.bmail=bmail.value;if($('#fmail').classList.contains('bad'))checkMail()});
+bmail.addEventListener('blur',()=>{if(bmail.value)checkMail()});
+$('#book').addEventListener('submit',e=>{e.preventDefault();const a=checkName(),b=checkMail();if(!a){bname.focus();return}if(!b){bmail.focus();return}
+  S.printed=true;paintStub();bstatus.textContent='Ticket printed on this page. This is a concept site, so no booking was made and nothing was sent.'});
+$('#bedit').addEventListener('click',()=>{S.printed=false;paintStub();bstatus.textContent='';bname.focus()});
+
+/* ---------- star tag (2D label over the 3D tip) ---------- */
+const tag=$('#tag'); let hoverStar=-1, tagStar=-1;
+function paintTag(){
+  tagStar=hoverStar>=0?hoverStar:S.star;
+  if(tagStar<0||!G){tag.classList.remove('on');return}
+  const s=STARS[tagStar], a=D.stars[tagStar]/DEG;
+  $('#tagname').textContent=s.name; $('#tagtext').textContent=s.note+'. '+(a>0?'Now '+Math.round(a)+'° above the horizon.':'Now below the horizon.');
+  tag.classList.add('on');
+}
+
+/* =====================================================================
+   3D instrument
+   ===================================================================== */
+let G=null;
+const pose={p:0,focus:-1,px:0,py:0,swap:0,exposure:1};
+const disp={lam:null,dims:[1,1,1,1,1]};
+
+function brassCanvas(size,base){
+  const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');
+  x.fillStyle=base;x.fillRect(0,0,size,size);
+  for(let i=0;i<900;i++){const r=Math.random()*size*.72,a=Math.random()*TAU,l=.15+Math.random()*1.2;x.beginPath();x.arc(size/2,size/2,r,a,a+l);x.strokeStyle=(i%2?'rgba(255,244,214,':'rgba(60,36,6,')+(.03+Math.random()*.05)+')';x.lineWidth=size/2048*(1+Math.random()*2);x.stroke()}
+  return c;
+}
+const INK='#2e1f08';
+function drawPlate(c,latDeg,city){
+  const S2=c.width,x=c.getContext('2d'),k=S2/2/PLATE_R,X=v=>S2/2+v*k,Y=v=>S2/2-v*k,u=S2/2048;
+  x.drawImage(brassCanvas(S2,'#d2bb84'),0,0);
+  const circ=(cx,cy,r,w,dash)=>{x.beginPath();x.arc(X(cx),Y(cy),r*k,0,TAU);x.lineWidth=w*u;x.setLineDash(dash||[]);x.stroke()};
+  x.strokeStyle=INK;x.fillStyle=INK;x.lineCap='round';
+  x.save();x.beginPath();x.arc(S2/2,S2/2,RC*k,0,TAU);x.clip();
+  circ(0,0,RC-.004,6);circ(0,0,REQ,3);circ(0,0,RCAN,3);
+  x.lineWidth=2.5*u;x.beginPath();x.moveTo(X(-RC),Y(0));x.lineTo(X(RC),Y(0));x.moveTo(X(0),Y(-RC));x.lineTo(X(0),Y(RC));x.stroke();
+  const f=latDeg*DEG,sf=Math.sin(f),cf=Math.cos(f);
+  for(let a=0;a<90;a+=5){const sa=Math.sin(a*DEG);circ(0,REQ*cf/(sf+sa),REQ*Math.cos(a*DEG)/(sf+sa),a===0?8:a%10===0?3.2:1.4)}
+  {const sa=Math.sin(-18*DEG);circ(0,REQ*cf/(sf+sa),REQ*Math.cos(18*DEG)/(sf+sa),2.4,[14*u,14*u])}
+  x.save();x.beginPath();x.arc(X(0),Y(REQ*cf/sf),REQ/sf*k,0,TAU);x.clip();
+  for(let A=30;A<180;A+=30){const t=Math.tan(A*DEG);circ(A===90?0:REQ/(cf*t),-REQ*sf/cf,REQ/(cf*Math.abs(Math.sin(A*DEG))),2)}
+  x.restore();
+  x.beginPath();x.arc(X(0),Y(REQ*Math.tan((Math.PI/2-f)/2)),9*u,0,TAU);x.fill();
+  x.font='500 '+(30*u)+'px Newsreader, Georgia, serif';x.textAlign='left';x.textBaseline='middle';
+  for(let a=10;a<=80;a+=10){const sa=Math.sin(a*DEG),yc=REQ*cf/(sf+sa),r=REQ*Math.cos(a*DEG)/(sf+sa),y=yc+r;if(y<RC-.03){x.fillStyle='#d2bb84';x.fillRect(X(.008),Y(y)-17*u,44*u,34*u);x.fillStyle=INK;x.fillText(a,X(.014),Y(y))}}
+  x.textAlign='center';x.font='600 '+(46*u)+'px Newsreader, Georgia, serif';
+  x.fillText('E',X(-REQ-.07),Y(.045));x.fillText('W',X(REQ+.07),Y(.045));
+  x.font='600 '+(58*u)+'px Newsreader, Georgia, serif';
+  const yT=-RC*.62;x.fillText(city.toUpperCase().split('').join('\u2009'),X(0),Y(yT));
+  x.font='500 '+(40*u)+'px Newsreader, Georgia, serif';x.fillText('LAT. '+latDeg+'° N',X(0),Y(yT-.085));
+  x.restore();
+}
+function drawLimb(c){
+  const S2=c.width,x=c.getContext('2d'),k=S2/2,u=S2/2048;
+  x.drawImage(brassCanvas(S2,'#c7ab6b'),0,0);
+  x.strokeStyle=INK;x.fillStyle=INK;x.lineCap='butt';
+  const ring=(r,w)=>{x.beginPath();x.arc(k,k,r*k,0,TAU);x.lineWidth=w*u;x.stroke()};
+  ring(.885,4);ring(.995,4);ring(.925,2);
+  for(let d=0;d<360;d++){const t=d*DEG,r0=.885,r1=d%15===0?.925:d%5===0?.912:.9;x.beginPath();x.moveTo(k+r0*k*Math.sin(t),k-r0*k*Math.cos(t));x.lineTo(k+r1*k*Math.sin(t),k-r1*k*Math.cos(t));x.lineWidth=(d%15===0?3.5:1.6)*u;x.stroke()}
+  x.font='600 '+(50*u)+'px Newsreader, Georgia, serif';x.textAlign='center';x.textBaseline='middle';
+  for(let h=0;h<24;h++){const t=(h-12)*15*DEG;x.save();x.translate(k+.96*k*Math.sin(t),k-.96*k*Math.cos(t));x.rotate(t);x.fillText(h===0?'24':h,0,2*u);x.restore()}
+}
+function drawRete(c){
+  const S2=c.width,x=c.getContext('2d'),k=S2/2,X=v=>k+v*k,Y=v=>k-v*k,u=S2/2048;
+  x.drawImage(brassCanvas(S2,'#d9bd6e'),0,0);
+  x.strokeStyle=INK;x.fillStyle=INK;x.lineCap='butt';
+  x.beginPath();x.arc(X(ECC),Y(0),(ECR-.004)*k,0,TAU);x.lineWidth=3*u;x.stroke();
+  x.beginPath();x.arc(X(ECC),Y(0),(ECR-ECW+.004)*k,0,TAU);x.stroke();
+  for(let l=0;l<360;l+=5){const e=equ(l*DEG),p=proj(e.ra,e.dec),vx=ECC-p[0],vy=-p[1],n=Math.hypot(vx,vy),len=l%30===0?ECW:l%10===0?.032:.018;
+    x.beginPath();x.moveTo(X(p[0]),Y(p[1]));x.lineTo(X(p[0]+vx/n*len),Y(p[1]+vy/n*len));x.lineWidth=(l%30===0?3.5:1.8)*u;x.stroke()}
+  x.font='600 '+(27*u)+'px Newsreader, Georgia, serif';x.textAlign='center';x.textBaseline='middle';
+  for(let s=0;s<12;s++){const e=equ((s*30+15)*DEG),p=proj(e.ra,e.dec),ox=p[0]-ECC,oy=p[1],n=Math.hypot(ox,oy),mx=p[0]-ox/n*.048,my=p[1]-oy/n*.048;
+    x.save();x.translate(X(mx),Y(my));x.rotate(Math.atan2(ox/n,oy/n));x.fillText(SIGNS[s].slice(0,3).toUpperCase(),0,0);x.restore()}
+}
+
+function build(){
+  const T=window.THREE, canvas=el.gl;
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+  const scene=new T.Scene(), cam=new T.PerspectiveCamera(26,1,.1,60);
+
+  // a small softbox studio, baked into a reflection map for the metal
+  const env=new T.Scene();
+  const box=(w,h,d,x,y,z,v,tint)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:new T.Color(tint||'#ffffff').multiplyScalar(v),side:T.DoubleSide}));m.position.set(x,y,z);env.add(m)};
+  env.add(new T.Mesh(new T.BoxGeometry(30,30,30),new T.MeshBasicMaterial({color:new T.Color('#5b6a8c').multiplyScalar(.5),side:T.BackSide})));
+  box(14,.2,10,0,11,4,9,'#fff4e0');box(.2,12,5,-12,2,6,5,'#ffe9c4');box(.2,7,4,12,1,7,3.2,'#cfe0ff');box(9,5,.2,3,-2,13,2.2,'#fff');box(16,.2,16,0,-12,0,.5,'#8a7a5c');box(3,10,.2,-7,3,13,4,'#fff8ea');
+  const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(env,.03).texture;pm.dispose();
+  const key=new T.DirectionalLight(0xfff1d8,.9);key.position.set(-3,5,6);scene.add(key);scene.add(new T.AmbientLight(0x8fa3d0,.35));
+
+  const TS=innerWidth<700?1024:2048;
+  const tex=c=>{const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t};
+  const plateCv=document.createElement('canvas'),limbCv=document.createElement('canvas'),reteCv=document.createElement('canvas');
+  plateCv.width=plateCv.height=limbCv.width=limbCv.height=reteCv.width=reteCv.height=TS;
+  drawPlate(plateCv,PLATES[S.plate][1],PLATES[S.plate][0]);drawLimb(limbCv);drawRete(reteCv);
+  const plateTex=tex(plateCv),limbTex=tex(limbCv),reteTex=tex(reteCv);
+  reteTex.repeat.set(.5,.5);reteTex.offset.set(.5,.5);
+
+  const mats=[[],[],[],[],[]];
+  const mat=(part,o)=>{const m=new T.MeshStandardMaterial(Object.assign({metalness:1,roughness:.34},o));m.userData.base=m.color.clone();mats[part].push(m);return m};
+  const mBody=mat(0,{color:'#b4975a',roughness:.42}), mLimb=mat(0,{map:limbTex,bumpMap:limbTex,bumpScale:.004,roughness:.36}), mRing=mat(0,{color:'#c9aa62',roughness:.28});
+  const mPlate=mat(1,{map:plateTex,bumpMap:plateTex,bumpScale:.004,roughness:.4}), mPlateEdge=mat(1,{color:'#b89c62',roughness:.45});
+  const mRete=mat(2,{map:reteTex,bumpMap:reteTex,bumpScale:.003,roughness:.3}), mReteSide=mat(2,{color:'#a8873f',roughness:.4});
+  const mBead=mat(2,{color:'#2f66d8',metalness:.1,roughness:.18,emissive:'#12337e',emissiveIntensity:.5});
+  const mRule=mat(3,{color:'#d8c184',roughness:.26}), mPin=mat(4,{color:'#c6a85e',roughness:.3});
+
+  const pivot=new T.Group();pivot.position.set(0,1.6,0);scene.add(pivot);
+  const hang=new T.Group();hang.position.set(0,-1.6,0);pivot.add(hang);
+  const parts=[0,1,2,3,4].map(()=>{const g=new T.Group();hang.add(g);return g});
+  const ext=(shape,depth,seg)=>new T.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:2,curveSegments:seg||64});
+  const ringShape=(cx,cy,ro,ri)=>{const s=new T.Shape();s.absarc(cx,cy,ro,0,TAU,false);const h=new T.Path();h.absarc(cx,cy,ri,0,TAU,true);s.holes.push(h);return s};
+  const add=(g,geo,m,z)=>{const mesh=new T.Mesh(geo,m);if(z!=null)mesh.position.z=z;g.add(mesh);return mesh};
+
+  // mater: dish, limb, throne, shackle, ring, cord
+  {const g=parts[0];
+   const dish=add(g,new T.CylinderGeometry(1,1,.06,128),mBody);dish.rotation.x=Math.PI/2;
+   add(g,ext(ringShape(0,0,1,.88),.04,128),mBody,.03);
+   add(g,new T.RingGeometry(.88,1,180,1),mLimb,.0755);
+   const th=new T.Shape();th.moveTo(-.34,.93);th.bezierCurveTo(-.3,1.07,-.15,1.05,-.11,1.18);th.bezierCurveTo(-.1,1.28,-.05,1.33,0,1.33);th.bezierCurveTo(.05,1.33,.1,1.28,.11,1.18);th.bezierCurveTo(.15,1.05,.3,1.07,.34,.93);th.lineTo(.3,.9);th.lineTo(-.3,.9);
+   const hole=new T.Path();hole.absarc(0,1.22,.045,0,TAU,true);th.holes.push(hole);
+   add(g,ext(th,.06,24),mBody,-.03);
+   const sh=add(g,new T.TorusGeometry(.075,.014,12,48),mRing);sh.position.set(0,1.295,0);sh.rotation.y=Math.PI/2;
+   const rg=add(g,new T.TorusGeometry(.13,.017,14,64),mRing);rg.position.set(0,1.47,0);
+   const cord=new T.Mesh(new T.CylinderGeometry(.007,.007,8,6),new T.MeshBasicMaterial({color:0x0a0f1c}));cord.position.set(0,5.6,0);g.add(cord);
+  }
+  // plate
+  {const g=parts[1];const b=add(g,new T.CylinderGeometry(PLATE_R,PLATE_R,.012,128),mPlateEdge);b.rotation.x=Math.PI/2;b.position.z=.042;add(g,new T.CircleGeometry(PLATE_R,128),mPlate,.0485)}
+  // rete
+  const rete=new T.Group();parts[2].add(rete);
+  const tips=[];
+  {const RM=[mRete,mReteSide],z=.056,dp=.02;
+   add(rete,ext(ringShape(0,0,RC,RC-.042),dp,128),RM,z);
+   add(rete,ext(ringShape(ECC,0,ECR,ECR-ECW),dp,128),RM,z);
+   add(rete,ext(ringShape(0,0,.078,.036),dp,32),RM,z);
+   const bar=(x0,y0,x1,y1,w)=>{const dx=x1-x0,dy=y1-y0,n=Math.hypot(dx,dy),nx=-dy/n*w,ny=dx/n*w,s=new T.Shape();s.moveTo(x0+nx,y0+ny);s.lineTo(x1+nx,y1+ny);s.lineTo(x1-nx,y1-ny);s.lineTo(x0-nx,y0-ny);return s};
+   add(rete,ext(bar(-.8,0,.8,0,.02),dp),RM,z);add(rete,ext(bar(0,-.8,0,.8,.02),dp),RM,z);
+   const arc=new T.Shape();arc.absarc(0,0,REQ+.018,100*DEG,260*DEG,false);arc.absarc(0,0,REQ-.018,260*DEG,100*DEG,true);add(rete,ext(arc,dp,64),RM,z);
+   const anchor=(tx,ty)=>{const c=[],r=Math.hypot(tx,ty);
+     if(r<RC-.042)c.push([RC-.042-r,tx/r*(RC-.03),ty/r*(RC-.03)]);
+     const vx=tx-ECC,dv=Math.hypot(vx,ty);
+     if(dv>ECR)c.push([dv-ECR,ECC+vx/dv*(ECR-.012),ty/dv*(ECR-.012)]);else if(dv<ECR-ECW)c.push([ECR-ECW-dv,ECC+vx/dv*(ECR-ECW+.012),ty/dv*(ECR-ECW+.012)]);
+     c.push([Math.abs(ty)-.02,tx,0]);c.push([Math.abs(tx)-.02,0,ty]);
+     const an=mod(Math.atan2(ty,tx),TAU);if(an>100*DEG&&an<260*DEG)c.push([Math.abs(r-REQ)-.018,tx/r*REQ,ty/r*REQ]);
+     c.sort((a,b)=>a[0]-b[0]);return c.find(q=>q[0]>.045)||c[c.length-1]};
+   STARS.forEach(s=>{const p=proj(s.ra,s.dec),a=anchor(p[0],p[1]),dx=p[0]-a[1],dy=p[1]-a[2],L=Math.hypot(dx,dy)||1e-6,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,w=.021,hook=Math.min(.05,L*.35);
+     const sp=new T.Shape();sp.moveTo(a[1]+nx*w,a[2]+ny*w);sp.quadraticCurveTo(a[1]+ux*L*.6+nx*(hook+w*.6),a[2]+uy*L*.6+ny*(hook+w*.6),p[0],p[1]);sp.quadraticCurveTo(a[1]+ux*L*.6+nx*(hook-w*.6),a[2]+uy*L*.6+ny*(hook-w*.6),a[1]-nx*w,a[2]-ny*w);
+     add(rete,ext(sp,dp*.8,10),RM,z);
+     const stud=add(rete,new T.SphereGeometry(.012,12,10),mRule);stud.position.set(p[0],p[1],z+dp);
+     tips.push(new T.Vector3(p[0],p[1],z+dp+.01))});
+  }
+  const beadMesh=add(rete,new T.SphereGeometry(.031,24,18),mBead);beadMesh.position.z=.09;
+  // rule
+  const rule=new T.Group();parts[3].add(rule);
+  {const s=new T.Shape();s.moveTo(-.03,-.1);s.lineTo(.03,-.1);s.lineTo(.024,.82);s.lineTo(0,.93);s.lineTo(-.024,.82);const h=new T.Path();h.absarc(0,0,.02,0,TAU,true);s.holes.push(h);add(rule,ext(s,.012,16),mRule,.084)}
+  // pin and horse
+  {const g=parts[4];const pin=add(g,new T.CylinderGeometry(.03,.03,.2,24),mPin);pin.rotation.x=Math.PI/2;pin.position.z=.04;
+   const cap=add(g,new T.SphereGeometry(.042,24,12,0,TAU,0,Math.PI/2),mPin);cap.rotation.x=Math.PI/2;cap.position.z=.118;
+   const hs=new T.Shape();hs.moveTo(-.1,-.014);hs.lineTo(.07,-.02);hs.quadraticCurveTo(.13,-.02,.125,.03);hs.quadraticCurveTo(.1,.022,.07,.016);hs.lineTo(-.1,.008);add(g,ext(hs,.012,8),mPin,.104)}
+  // soft shadow on the wall behind
+  {const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),gr=x.createRadialGradient(128,128,40,128,128,128);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(.62,'rgba(0,0,0,.33)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,256,256);
+   const sh=new T.Mesh(new T.PlaneGeometry(3.3,3.3),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));sh.position.set(.14,-.2,-.5);hang.add(sh);G_shadow=sh}
+
+  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+    const t=Math.tan(cam.fov*DEG/2),dist=Math.max(3.05/2/t,2.4/2/(t*cam.aspect));cam.position.set(0,.3,dist);cam.lookAt(0,.3,0)}
+  resize();new ResizeObserver(resize).observe(canvas);
+  document.fonts&&document.fonts.ready.then(()=>{drawPlate(plateCv,PLATES[S.plate][1],PLATES[S.plate][0]);drawLimb(limbCv);drawRete(reteCv);plateTex.needsUpdate=limbTex.needsUpdate=reteTex.needsUpdate=true});
+  return{T,renderer,scene,cam,pivot,hang,parts,rete,rule,bead:beadMesh,tips,mats,plateCv,plateTex,shownPlate:S.plate};
+}
+let G_shadow=null;
+
+function fitPlate(i){
+  if(i===S.plate)return; S.plate=i; paint();
+  if(!G){return}
+  killTweens();
+  tween(1.5,k=>{pose.swap=k; if(k>=.5&&G.shownPlate!==S.plate){drawPlate(G.plateCv,PLATES[S.plate][1],PLATES[S.plate][0]);G.plateTex.needsUpdate=true;G.shownPlate=S.plate}},()=>{pose.swap=0});
+}
+
+const v3=window.THREE?new THREE.Vector3():null;
+function screenOf(local,obj){const r=el.gl.getBoundingClientRect();v3.copy(local);obj.localToWorld(v3);v3.project(G.cam);return[(v3.x*.5+.5)*r.width,(-v3.y*.5+.5)*r.height]}
+let tclock=0;
+function tick(dt){
+  tclock+=dt;
+  for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];w.t+=dt;const k=Math.min(1,w.t/w.sec);w.fn(ease(k));if(k>=1){const j=tweens.indexOf(w);if(j>=0)tweens.splice(j,1);w.done&&w.done()}}
+  if(!G)return;
+  const kf=REDUCED?1:1-Math.exp(-dt*9);
+  if(disp.lam==null)disp.lam=D.lam; disp.lam+=(mod(D.lam-disp.lam+Math.PI,TAU)-Math.PI)*kf;
+  const sun=equ(mod(disp.lam,TAU)), lst=sun.ra+D.H, p=proj(sun.ra,sun.dec);
+  G.rete.rotation.z=-lst; G.bead.position.set(p[0],p[1],.092); G.rule.rotation.z=-D.H;
+  // pose: explode on scroll, lift for a plate swap, drift with the pointer
+  const P=pose.p, sw=pose.swap, lift=smooth(0,.22,sw)-smooth(.78,1,sw), slide=smooth(.18,.5,sw)-smooth(.5,.82,sw);
+  const zs=[0,.5,1,1.42,1.8];
+  G.parts.forEach((g,i)=>{g.position.z=zs[i]*P+(i>=2?.6*lift:i===1?.14*lift:0)});
+  G.parts[1].position.x=3.1*slide;
+  const drift=1-P;
+  G.hang.rotation.y=lerp(G.hang.rotation.y,-.98*P+pose.px*.13*drift,kf);
+  G.hang.rotation.x=lerp(G.hang.rotation.x,.2*P-pose.py*.09*drift,kf);
+  const sc=1-.27*P; G.hang.scale.setScalar(sc); G.hang.position.x=.5*P; G.hang.position.y=-1.6-.12*P;
+  G.pivot.rotation.z=REDUCED?0:Math.sin(tclock*.55)*.005*drift;
+  if(G_shadow)G_shadow.material.opacity=(isDark()?.55:.9)*(1-P*.8);
+  disp.dims.forEach((d,i)=>{const to=pose.focus<0||pose.focus===i?1:.45;const v=disp.dims[i]=lerp(d,to,kf);G.mats[i].forEach(m=>{m.color.copy(m.userData.base).multiplyScalar(v)})});
+  const ex=isDark()?.62:1; pose.exposure=lerp(pose.exposure,ex,kf); G.renderer.toneMappingExposure=pose.exposure;
+  G.renderer.render(G.scene,G.cam);
+  if(tagStar>=0){const q=screenOf(G.tips[tagStar],G.rete);tag.style.transform='translate('+q[0].toFixed(1)+'px,'+q[1].toFixed(1)+'px)'}
+}
+
+/* pointer: turn the dial, find stars */
+function wirePointer(){
+  const c=el.gl; let drag=null;
+  const centre=()=>{const a=screenOf(new THREE.Vector3(0,0,0),G.hang),b=screenOf(new THREE.Vector3(1,0,0),G.hang);return{x:a[0],y:a[1],r:Math.hypot(b[0]-a[0],b[1]-a[1])}};
+  const local=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  c.addEventListener('pointerdown',e=>{if(pose.p>.2)return;const o=centre(),q=local(e);if(Math.hypot(q[0]-o.x,q[1]-o.y)>o.r*1.06)return;
+    drag={o,a:Math.atan2(q[1]-o.y,q[0]-o.x),acc:0,m0:S.min,x0:q[0],touch:e.pointerType==='touch'};c.setPointerCapture(e.pointerId);c.classList.add('grab');hoverStar=-1});
+  c.addEventListener('pointermove',e=>{const q=local(e);
+    pose.px=clamp((q[0]/c.clientWidth-.5)*2,-1,1);pose.py=clamp((q[1]/c.clientHeight-.5)*2,-1,1);
+    if(drag){let m;
+      if(drag.touch&&Math.hypot(q[0]-drag.o.x,q[1]-drag.o.y)<drag.o.r*.25){m=drag.m0+(q[0]-drag.x0)*2}
+      else{const a=Math.atan2(q[1]-drag.o.y,q[0]-drag.o.x);drag.acc+=mod(a-drag.a+Math.PI,TAU)-Math.PI;drag.a=a;m=drag.m0+drag.acc/DEG*4}
+      m=mod(m,1440);for(const t of[D.rise,D.set,720])if(Math.abs(m-t)<3)m=t;
+      setTime(m,true);return}
+    const o=centre();c.classList.toggle('can',pose.p<.2&&Math.hypot(q[0]-o.x,q[1]-o.y)<o.r*1.06);
+    let best=-1,bd=26;if(pose.p<.2)G.tips.forEach((t,i)=>{const s=screenOf(t,G.rete),d=Math.hypot(s[0]-q[0],s[1]-q[1]);if(d<bd){bd=d;best=i}});
+    if(best!==hoverStar){hoverStar=best;paintTag()}});
+  const end=()=>{drag=null;c.classList.remove('grab')};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  c.addEventListener('pointerleave',()=>{pose.px=pose.py=0;if(hoverStar>=0){hoverStar=-1;paintTag()}});
+  c.addEventListener('click',e=>{if(hoverStar>=0){S.star=S.star===hoverStar?-1:hoverStar;paint()}});
+  c.addEventListener('keydown',e=>{const step=e.shiftKey?60:5;if(e.key==='ArrowRight'){setTime(S.min+step,true);e.preventDefault()}else if(e.key==='ArrowLeft'){setTime(S.min-step,true);e.preventDefault()}else if(e.key==='Home'){goNow();e.preventDefault()}});
+}
+
+/* scroll drives the exploded view */
+const partEls=$$('.part'), partsSec=$('#parts'), niche=$('#niche');
+function onScroll(){
+  paintNav();
+  const vh=innerHeight, stacked=innerWidth<=860, top=stacked?niche.getBoundingClientRect().bottom:52, mid=(top+vh)/2, r=partsSec.getBoundingClientRect();
+  const first=partEls[0].getBoundingClientRect(), last=partEls[4].getBoundingClientRect();
+  pose.p=smooth(0,1,(mid+vh*.22-first.top)/(vh*.4))*smooth(0,1,(last.bottom-(mid-vh*.12))/(vh*.35));
+  let f=-1,bd=1e9;partEls.forEach((p,i)=>{const b=p.getBoundingClientRect(),d=Math.abs((b.top+b.bottom)/2-mid);if(d<bd){bd=d;f=i}});
+  pose.focus=pose.p>.6?f:-1;partEls.forEach((p,i)=>p.classList.toggle('on',pose.focus===i));
+  if(pose.p>.2&&hoverStar>=0){hoverStar=-1;paintTag()}
+  tag.style.visibility=pose.p>.2?'hidden':'';
+}
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
+
+/* ---------- start ---------- */
+function start(saved){
+  if(saved&&saved.v===1){['plate','tab','people','slot','bname','bmail','printed'].forEach(k=>{if(k in saved)S[k]=saved[k]});if(!saved.live){['y','m','d','min'].forEach(k=>{if(k in saved)S[k]=saved[k]});S.live=false}}
+  S.slot=clamp(S.slot|0,0,SLOTS.length-1);S.plate=clamp(S.plate|0,0,4);
+  bname.value=S.bname;bmail.value=S.bmail;$('#slot'+S.slot).checked=true;showTab(clamp(S.tab|0,0,2));
+  if(S.printed)bstatus.textContent='Ticket printed on this page. This is a concept site, so no booking was made and nothing was sent.';
+  derive();
+  try{if(!window.THREE)throw new Error('no three');G=build();wirePointer()}catch(err){G=null;$('#nogl').style.display='grid';el.gl.style.display='none';$('#hint').style.display='none'}
+  paint();onScroll();
+  let last=performance.now(),seen=true;
+  new IntersectionObserver(es=>{seen=es[0].isIntersecting}).observe($('#stage'));
+  const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(seen||tweens.length)tick(dt);requestAnimationFrame(loop)};
+  requestAnimationFrame(loop);
+  window.__st={tick,S,paint,pose};
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({v:1,y:S.y,m:S.m,d:S.d,min:S.min,live:S.live,plate:S.plate,tab:S.tab,people:S.people,slot:S.slot,bname:S.bname,bmail:S.bmail,printed:S.printed}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+})();
+</script>
+</body>
+</html>

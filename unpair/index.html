@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unpair sock claw machine</title>
+<meta name="description" content="Unpair, a playable landing page concept by Bahar Javadnia. Work the claw machine to win a promo code. A demo page for a made-up brand.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<style>
+/* Plan: arcade primaries on paper, black 4px rules, hard offset shadows. One loud object (the machine), everything else flat and typographic. */
+:root{--paper:#EFEFE9;--ink:#0B0B0C;--red:#FF3A20;--blue:#2440FF;--yellow:#FFD60A;--pink:#FF8AD8;--mint:#2FD08A;--glass:#CFDCFF;color-scheme:light}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif}
+h1,h2,h3{text-wrap:balance}
+:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+<!-- ============ TOP BAR ============ -->
+<header class="border-b-4 border-ink bg-paper">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <a href="#top" class="font-display text-xl leading-none tracking-tight sm:text-2xl">UN<span class="line-through decoration-hot decoration-4">PAIR</span></a>
+    <nav class="flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-widest sm:gap-6" aria-label="Main">
+      <a href="#how" class="hidden hover:underline sm:inline">How it works</a>
+      <a href="#specs" class="hidden hover:underline sm:inline">Spec sheet</a>
+      <a href="#shop" class="whitespace-nowrap border-4 border-ink bg-sun px-2 py-2 shadow-hardsm sm:px-3">Shop singles</a>
+      <span class="whitespace-nowrap">Bag <span id="bag" class="inline-block min-w-[1.6em] bg-ink px-1 text-center text-paper">0</span></span>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ HERO: THE MACHINE ============ -->
+<style>
+.arc{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .06s,box-shadow .06s}
+.arc:active,.arc.is-down{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+#deck.busy .arc{opacity:.5}
+.bulb{fill:var(--yellow)}
+.bulb.b{animation:blink 1s steps(1) infinite}
+.bulb.a{animation:blink 1s steps(1) infinite .5s}
+@keyframes blink{50%{fill:#57480a}}
+#trayCap{opacity:0;transform-box:fill-box;transform-origin:center}
+#trayCap.on{opacity:1;animation:thunk .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes thunk{from{transform:translateY(-26px) scale(.6)}}
+.slot{transition:transform .15s}
+.slot.won:hover{transform:translate(-2px,-2px)}
+.slot.pop{animation:slotpop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes slotpop{from{transform:scale(.4) rotate(-12deg)}}
+</style>
+<main id="top">
+<section class="border-b-4 border-ink">
+  <div class="mx-auto max-w-6xl gap-x-12 gap-y-8 px-4 py-8 sm:px-6 lg:grid lg:grid-cols-2 lg:py-14">
+
+    <div class="lg:col-start-1 lg:row-start-1">
+      <p class="flex flex-wrap gap-2 font-mono text-[11px] font-bold uppercase tracking-widest">
+        <span class="bg-ink px-2 py-1 text-paper">Free play</span>
+        <span class="border-2 border-ink px-2 py-[2px]">Demo page for a made-up brand</span>
+      </p>
+      <h1 class="mt-5 font-display uppercase leading-[0.98]" style="font-size:clamp(2.3rem,5.2vw,4.3rem)">Socks sold <span class="bg-sun px-2 box-decoration-clone">one</span> at a time.</h1>
+      <p class="mt-5 max-w-[34rem] text-lg font-medium leading-snug sm:text-xl">Unpair makes single socks that never match. Work the claw, catch a capsule, and crack it open. Two of the seven hold 20% off. The rest hold a reason to care.</p>
+      <ol class="mt-6 flex flex-wrap gap-x-6 gap-y-3 font-mono text-xs font-bold uppercase tracking-wider">
+        <li class="flex items-center gap-2"><span class="border-2 border-ink bg-paper px-2 py-1">&larr; &rarr;</span> Line it up</li>
+        <li class="flex items-center gap-2"><span class="border-2 border-ink bg-hot px-2 py-1">Drop</span> Grab one</li>
+        <li class="flex items-center gap-2"><span class="border-2 border-ink bg-sun px-2 py-1">Chute</span> Crack it</li>
+      </ol>
+    </div>
+
+    <!-- The cabinet -->
+    <div class="mx-auto mt-8 w-full max-w-[460px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0" id="cabinet">
+      <div class="border-4 border-ink bg-sun shadow-hard">
+        <svg id="machine" viewBox="0 0 440 548" class="block h-auto w-full" role="img" aria-label="Claw machine. Seven prize capsules float inside a glass tank. A claw hangs from a rail above a chute on the left.">
+          <defs>
+            <clipPath id="tankClip"><rect x="30" y="90" width="380" height="360"/></clipPath>
+            <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.5" fill="#0B0B0C" opacity=".22"/></pattern>
+          </defs>
+          <rect width="440" height="548" fill="var(--yellow)"/>
+          <!-- marquee -->
+          <rect width="440" height="78" fill="var(--ink)"/>
+          <g id="bulbs"></g>
+          <text x="220" y="50" text-anchor="middle" font-family="Dela Gothic One, Impact, sans-serif" font-size="27" fill="var(--yellow)" letter-spacing="1">SOCK-O-MATIC</text>
+          <!-- tank -->
+          <rect x="30" y="90" width="380" height="360" fill="var(--glass)"/>
+          <rect x="30" y="90" width="380" height="360" fill="url(#dots)"/>
+          <rect x="30" y="90" width="70" height="360" fill="#0B0B0C" opacity=".13"/>
+          <text transform="translate(71 318) rotate(-90)" font-family="Martian Mono, monospace" font-weight="700" font-size="12" letter-spacing="3" fill="var(--ink)">CHUTE</text>
+          <path d="M65 338v62m-12-14 12 14 12-14" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="square"/>
+          <rect x="38" y="438" width="56" height="12" fill="var(--ink)"/>
+          <g clip-path="url(#tankClip)">
+            <g id="caps"></g>
+            <rect x="99" y="330" width="8" height="124" fill="var(--yellow)" stroke="var(--ink)" stroke-width="3"/>
+            <rect x="26" y="99" width="388" height="10" fill="var(--yellow)" stroke="var(--ink)" stroke-width="3"/>
+            <g id="carriage" transform="translate(66 0)">
+              <rect x="-24" y="92" width="48" height="24" fill="var(--ink)"/>
+              <circle cx="-12" cy="104" r="4" fill="var(--yellow)"/><circle cx="12" cy="104" r="4" fill="var(--yellow)"/>
+            </g>
+            <g id="rig" transform="translate(66 116)">
+              <line id="cable" x1="0" y1="0" x2="0" y2="24" stroke="var(--ink)" stroke-width="4"/>
+              <g id="head" transform="translate(0 34)">
+                <g id="pl" transform="translate(-8 4) rotate(24)"><path d="M0 0L-16 20L-8 46L1 51" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g>
+                <g id="pr" transform="translate(8 4) rotate(-24)"><path d="M0 0L16 20L8 46L-1 51" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g>
+                <rect x="-15" y="-11" width="30" height="19" fill="var(--red)" stroke="var(--ink)" stroke-width="3"/>
+                <circle cx="0" cy="-1.5" r="3.5" fill="var(--ink)"/>
+              </g>
+            </g>
+          </g>
+          <!-- glass glare and frame -->
+          <path d="M306 90h44l-92 360h-44z" fill="#fff" opacity=".2" pointer-events="none"/>
+          <path d="M366 90h14l-92 360h-14z" fill="#fff" opacity=".2" pointer-events="none"/>
+          <rect x="30" y="90" width="380" height="360" fill="none" stroke="var(--ink)" stroke-width="4"/>
+          <!-- lower cabinet -->
+          <rect x="34" y="468" width="100" height="64" fill="var(--ink)"/>
+          <rect x="41" y="475" width="86" height="50" fill="#2b2b2e"/>
+          <g id="trayCap">
+            <circle cx="84" cy="501" r="20" fill="#fff" stroke="var(--ink)" stroke-width="3"/>
+            <path id="trayTop" d="M64 501a20 20 0 0 1 40 0z" fill="var(--red)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="64" y="498.5" width="40" height="5" fill="var(--ink)"/>
+          </g>
+          <path d="M146 500l10-7v14z" fill="var(--ink)"/>
+          <text x="162" y="504.5" font-family="Martian Mono, monospace" font-weight="700" font-size="11" letter-spacing="2" fill="var(--ink)">PRIZE</text>
+          <rect x="226" y="472" width="30" height="56" fill="#fff" stroke="var(--ink)" stroke-width="3"/>
+          <rect x="238" y="484" width="6" height="26" fill="var(--ink)"/>
+          <path d="M220 532l42-64" stroke="var(--red)" stroke-width="6"/>
+          <g transform="translate(340 500) rotate(-6)">
+            <rect x="-66" y="-21" width="132" height="42" fill="var(--pink)" stroke="var(--ink)" stroke-width="3"/>
+            <text y="-3" text-anchor="middle" font-family="Dela Gothic One, Impact, sans-serif" font-size="14" fill="var(--ink)">NOT RIGGED</text>
+            <text y="12" text-anchor="middle" font-family="Martian Mono, monospace" font-weight="700" font-size="7.5" letter-spacing="1.5" fill="var(--ink)">NO COINS. NO TRICKS.</text>
+          </g>
+        </svg>
+
+        <!-- control deck -->
+        <div id="deck" class="border-t-4 border-ink p-3 sm:p-4">
+          <div id="led" aria-hidden="true" class="truncate bg-ink px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-widest text-mint sm:text-xs">Free play. No coins.</div>
+          <div class="mt-3 flex items-center justify-between gap-3 sm:mt-4">
+            <div class="flex gap-3">
+              <button id="btnL" type="button" aria-label="Move claw left" class="arc grid h-16 w-16 place-items-center border-4 border-ink bg-paper shadow-hardsm sm:h-[72px] sm:w-[72px]">
+                <svg viewBox="0 0 24 24" class="h-8 w-8" aria-hidden="true"><path d="M16 3 5 12l11 9z" fill="var(--ink)"/></svg>
+              </button>
+              <button id="btnR" type="button" aria-label="Move claw right" class="arc grid h-16 w-16 place-items-center border-4 border-ink bg-paper shadow-hardsm sm:h-[72px] sm:w-[72px]">
+                <svg viewBox="0 0 24 24" class="h-8 w-8" aria-hidden="true"><path d="m8 3 11 9-11 9z" fill="var(--ink)"/></svg>
+              </button>
+            </div>
+            <button id="btnDrop" type="button" class="arc h-24 w-24 shrink-0 rounded-full border-4 border-ink bg-hot font-display text-xl uppercase leading-none shadow-hardsm sm:h-28 sm:w-28 sm:text-2xl">Drop</button>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-wider">
+            <span class="hidden sm:inline">Keys: &larr; &rarr; to move, Space to drop</span>
+            <span class="sm:hidden">Hold an arrow to move</span>
+            <button id="btnSound" type="button" aria-pressed="false" class="border-2 border-ink bg-paper px-2 py-1 uppercase">Sound off</button>
+          </div>
+        </div>
+      </div>
+      <p id="live" class="sr-only" role="status" aria-live="polite"></p>
+    </div>
+
+    <!-- haul -->
+    <div class="mt-10 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:self-end">
+      <div class="flex items-baseline justify-between border-b-4 border-ink pb-2">
+        <h2 class="font-display text-xl uppercase">Your haul</h2>
+        <p class="font-mono text-xs font-bold uppercase tracking-widest"><span id="haulCount">0</span> of 6 found</p>
+      </div>
+      <div id="haul" class="mt-4 grid grid-cols-3 gap-3"></div>
+      <p id="haulNote" class="mt-3 font-mono text-[11px] uppercase tracking-wider">Six different prizes hide in seven capsules. Tap a found prize to read it again.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TICKER ============ -->
+<style>
+.tick{animation:tick 26s linear infinite}
+@keyframes tick{to{transform:translateX(-50%)}}
+</style>
+<div class="overflow-hidden border-b-4 border-ink bg-ink py-3 text-sun" aria-hidden="true">
+  <div class="tick flex w-max whitespace-nowrap font-display text-lg uppercase sm:text-2xl">
+    <span class="px-4">No pairs</span><span class="px-4 text-hot">/</span><span class="px-4">No coins</span><span class="px-4 text-hot">/</span><span class="px-4">No rigged claw</span><span class="px-4 text-hot">/</span><span class="px-4">Ships solo</span><span class="px-4 text-hot">/</span><span class="px-4">64 patterns</span><span class="px-4 text-hot">/</span><span class="px-4">Either foot</span><span class="px-4 text-hot">/</span>
+    <span class="px-4">No pairs</span><span class="px-4 text-hot">/</span><span class="px-4">No coins</span><span class="px-4 text-hot">/</span><span class="px-4">No rigged claw</span><span class="px-4 text-hot">/</span><span class="px-4">Ships solo</span><span class="px-4 text-hot">/</span><span class="px-4">64 patterns</span><span class="px-4 text-hot">/</span><span class="px-4">Either foot</span><span class="px-4 text-hot">/</span>
+  </div>
+</div>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="how" class="border-b-4 border-ink">
+  <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+    <h2 class="max-w-3xl font-display uppercase leading-none" style="font-size:clamp(1.9rem,4.4vw,3.4rem)">A pair is two socks that gave up.</h2>
+    <ol class="mt-10 grid border-4 border-ink md:grid-cols-3">
+      <li class="border-b-4 border-ink p-6 md:border-b-0 md:border-r-4">
+        <p class="font-display text-5xl leading-none text-cobalt">1</p>
+        <h3 class="mt-4 font-display text-xl uppercase">Pick your singles</h3>
+        <p class="mt-2 max-w-[38ch] leading-snug">Choose 1, 3, or 7 socks from 64 patterns. Hot dogs, traffic cones, one very long cat.</p>
+      </li>
+      <li class="border-b-4 border-ink p-6 md:border-b-0 md:border-r-4">
+        <p class="font-display text-5xl leading-none text-cobalt">2</p>
+        <h3 class="mt-4 font-display text-xl uppercase">We block every match</h3>
+        <p class="mt-2 max-w-[38ch] leading-snug">Our packing line will not put two of the same pattern in one order. Ask nicely and it still says no.</p>
+      </li>
+      <li class="p-6">
+        <p class="font-display text-5xl leading-none text-cobalt">3</p>
+        <h3 class="mt-4 font-display text-xl uppercase">Wear any two</h3>
+        <p class="mt-2 max-w-[38ch] leading-snug">Every sock shares one weight, one height, and one cuff. Any two feel like a pair. They just refuse to look like one.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ SPEC SHEET ============ -->
+<section id="specs" class="border-b-4 border-ink bg-ink text-paper">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12">
+    <div class="lg:col-span-5">
+      <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-sun">Spec sheet, per sock</p>
+      <h2 class="mt-3 font-display uppercase leading-none" style="font-size:clamp(1.9rem,4.4vw,3.4rem)">Built like a pair. Sold like a rumor.</h2>
+      <p class="mt-5 max-w-[42ch] text-lg leading-snug">The jokes stop at the yarn. Each single is knitted as carefully as the boring matched kind.</p>
+    </div>
+    <dl class="font-mono text-sm lg:col-span-7">
+      <div class="grid grid-cols-[8.5rem_1fr] gap-4 border-t-4 border-paper py-4"><dt class="font-bold uppercase tracking-wider text-sun">Knit</dt><dd>200-needle, fine gauge</dd></div>
+      <div class="grid grid-cols-[8.5rem_1fr] gap-4 border-t-2 border-paper py-4"><dt class="font-bold uppercase tracking-wider text-sun">Yarn</dt><dd>78% combed cotton, 20% recycled polyamide, 2% elastane</dd></div>
+      <div class="grid grid-cols-[8.5rem_1fr] gap-4 border-t-2 border-paper py-4"><dt class="font-bold uppercase tracking-wider text-sun">Toe</dt><dd>Hand-linked, flat seam</dd></div>
+      <div class="grid grid-cols-[8.5rem_1fr] gap-4 border-t-2 border-paper py-4"><dt class="font-bold uppercase tracking-wider text-sun">Shape</dt><dd>Crew height, 18 cm leg, fits either foot</dd></div>
+      <div class="grid grid-cols-[8.5rem_1fr] gap-4 border-t-2 border-paper py-4"><dt class="font-bold uppercase tracking-wider text-sun">Sizes</dt><dd>EU 36 to 40, EU 41 to 46</dd></div>
+      <div class="grid grid-cols-[8.5rem_1fr] gap-4 border-t-2 border-paper py-4"><dt class="font-bold uppercase tracking-wider text-sun">Wash</dt><dd>40&deg;C, inside out, with whatever</dd></div>
+      <div class="grid grid-cols-[8.5rem_1fr] gap-4 border-y-2 border-paper py-4"><dt class="font-bold uppercase tracking-wider text-sun">Patterns</dt><dd>64 live, 4 new every month</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ SHOP ============ -->
+<section id="shop" class="border-b-4 border-ink">
+  <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <h2 class="font-display uppercase leading-none" style="font-size:clamp(1.9rem,4.4vw,3.4rem)">Buy an odd number.</h2>
+      <form id="codeForm" class="w-full max-w-md" novalidate>
+        <label for="code" class="font-mono text-[11px] font-bold uppercase tracking-widest">Promo code from the machine</label>
+        <div class="mt-2 flex">
+          <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="WIN IT ABOVE" class="min-w-0 flex-1 border-4 border-ink bg-white px-3 py-3 font-mono text-sm font-bold uppercase tracking-widest placeholder:text-neutral-400">
+          <button type="submit" class="arc -ml-1 border-4 border-ink bg-ink px-5 font-display uppercase text-paper">Apply</button>
+        </div>
+        <p id="codeMsg" class="mt-2 min-h-[1.25rem] font-mono text-[11px] font-bold uppercase tracking-wider" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <div class="mt-10 grid gap-6 md:grid-cols-3">
+      <article class="flex flex-col border-4 border-ink bg-white p-6 shadow-hard">
+        <p class="font-mono text-[11px] font-bold uppercase tracking-widest">1 sock</p>
+        <h3 class="mt-2 font-display text-3xl uppercase">The Single</h3>
+        <p class="mt-2 leading-snug">For replacing the one the dryer took. Or starting a collection of exactly one.</p>
+        <p class="mt-6 font-display text-4xl tabular-nums" data-price="7">$7</p>
+        <button type="button" data-add class="arc mt-6 border-4 border-ink bg-paper py-3 font-display uppercase shadow-hardsm">Add to bag</button>
+      </article>
+      <article class="flex flex-col border-4 border-ink bg-sun p-6 shadow-hard">
+        <p class="font-mono text-[11px] font-bold uppercase tracking-widest">3 socks</p>
+        <h3 class="mt-2 font-display text-3xl uppercase">The Trio</h3>
+        <p class="mt-2 leading-snug">Two to wear and a spare that matches neither. Our most popular odd number.</p>
+        <p class="mt-6 font-display text-4xl tabular-nums" data-price="18">$18</p>
+        <button type="button" data-add class="arc mt-6 border-4 border-ink bg-hot py-3 font-display uppercase shadow-hardsm">Add to bag</button>
+      </article>
+      <article class="flex flex-col border-4 border-ink bg-white p-6 shadow-hard">
+        <p class="font-mono text-[11px] font-bold uppercase tracking-widest">7 socks</p>
+        <h3 class="mt-2 font-display text-3xl uppercase">The Week</h3>
+        <p class="mt-2 leading-snug">One new sock for every day. By Sunday your feet have never met.</p>
+        <p class="mt-6 font-display text-4xl tabular-nums" data-price="35">$35</p>
+        <button type="button" data-add class="arc mt-6 border-4 border-ink bg-paper py-3 font-display uppercase shadow-hardsm">Add to bag</button>
+      </article>
+    </div>
+    <p class="mt-8 font-mono text-[11px] uppercase tracking-wider">No code yet? <a href="#top" class="font-bold underline decoration-2 underline-offset-4">Go back up and grab a capsule.</a> Two in seven hold 20% off.</p>
+  </div>
+</section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="overflow-hidden bg-sun">
+  <div class="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+    <div class="flex flex-wrap justify-between gap-4 font-mono text-[11px] font-bold uppercase tracking-widest">
+      <p>Unpair is a made-up brand. This is a demo page and no socks are for sale.</p>
+      <p>No socks were paired in the making of this page.</p>
+    </div>
+    <p class="mt-6 select-none font-display uppercase leading-[0.8]" style="font-size:clamp(4rem,17vw,15rem);margin-bottom:-0.08em" aria-hidden="true">Unpair</p>
+  </div>
+</footer>
+
+<!-- ============ PRIZE REVEAL ============ -->
+<style>
+#bigcap .cap{transform-box:fill-box;transform-origin:center;transition:transform .55s cubic-bezier(.2,.9,.2,1),opacity .35s .2s}
+#stage.shake #bigcap{animation:wob .75s ease-in-out}
+@keyframes wob{0%{rotate:0deg}14%{rotate:-10deg}28%{rotate:9deg}42%{rotate:-8deg;scale:1.04}56%{rotate:7deg}70%{rotate:-5deg;scale:1.08}84%{rotate:4deg}100%{rotate:0deg;scale:1.12}}
+#stage.cracked .cap-top{transform:translate(-70px,-180px) rotate(-40deg);opacity:0}
+#stage.cracked .cap-bot{transform:translate(60px,170px) rotate(32deg);opacity:0}
+#card{opacity:0;transform:scale(.45) rotate(-12deg);transition:transform .45s cubic-bezier(.2,1.5,.4,1) .1s,opacity .15s .1s}
+#stage.cracked #card{opacity:1;transform:scale(1) rotate(-1.5deg)}
+</style>
+<div id="reveal" hidden class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+  <div id="revealBg" class="fixed inset-0 bg-ink opacity-90"></div>
+  <div class="relative grid min-h-full place-items-center p-5">
+    <div id="stage" class="relative w-full max-w-sm" style="--cap:var(--red)">
+      <svg id="bigcap" viewBox="-110 -110 220 220" class="pointer-events-none absolute left-1/2 top-1/2 w-60 -translate-x-1/2 -translate-y-1/2" aria-hidden="true">
+        <g class="cap cap-bot"><path d="M-92 0a92 92 0 0 0 184 0z" fill="#fff" stroke="#0B0B0C" stroke-width="8" stroke-linejoin="round"/></g>
+        <g class="cap cap-top"><path d="M-92 0a92 92 0 0 1 184 0z" fill="var(--cap)" stroke="#0B0B0C" stroke-width="8" stroke-linejoin="round"/><rect x="-96" y="-9" width="192" height="18" fill="#0B0B0C"/><path d="M-56 -50a76 76 0 0 1 34 -26" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/></g>
+      </svg>
+      <article id="card" inert class="relative border-4 border-ink bg-white p-6 shadow-hard">
+        <p id="cardTag" class="inline-block bg-ink px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-paper"></p>
+        <p class="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span id="cardBig" class="font-display leading-none" style="font-size:clamp(3.2rem,15vw,4.6rem)"></span>
+          <span id="cardUnit" class="font-mono text-xs font-bold uppercase tracking-widest"></span>
+        </p>
+        <h2 id="cardTitle" class="mt-4 font-display text-2xl uppercase leading-tight"></h2>
+        <p id="cardBody" class="mt-2 text-lg font-medium leading-snug"></p>
+        <div id="promoBox" hidden class="mt-5">
+          <div class="flex border-4 border-dashed border-ink bg-white">
+            <output id="promoCode" class="flex-1 select-all px-3 py-3 font-mono text-xl font-bold tracking-[0.3em]">CLAW20</output>
+            <button id="btnCopy" type="button" class="border-l-4 border-ink bg-ink px-4 font-mono text-xs font-bold uppercase tracking-widest text-paper">Copy</button>
+          </div>
+          <button id="btnUse" type="button" class="arc mt-4 w-full border-4 border-ink bg-hot py-3 font-display uppercase shadow-hardsm">Apply it to the shop</button>
+        </div>
+        <p id="cardNote" hidden class="mt-4 font-mono text-[11px] font-bold uppercase tracking-wider">Already in your haul. Still counts as a win.</p>
+        <button id="btnAgain" type="button" class="arc mt-5 w-full border-4 border-ink bg-paper py-3 font-display uppercase shadow-hardsm">Play again</button>
+      </article>
+    </div>
+  </div>
+</div>
+<canvas id="confetti" class="pointer-events-none fixed inset-0 z-[60] h-full w-full" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INK = '#0B0B0C';
+
+/* ---------- geometry (SVG units) ---------- */
+const TANK = { l: 30, r: 410, t: 90, b: 450 };
+const R = 23;                       // capsule radius
+const PIVOT_Y = 116;                // where the cable hangs from
+const REST_Y = 150, MAX_Y = 391;    // claw hub travel
+const MIN_X = 66, MAX_X = 384, CHUTE_X = 66;
+const FLOAT = { l: 133, r: 383, t: 242, b: 423 };   // where capsule centres may drift
+const CATCH = 20;                   // how far off-centre still counts as a grab
+
+const COLORS = ['#FF3A20', '#FF8AD8', '#FFD60A', '#2FD08A', '#FFFFFF', '#FF9A1F', '#0B0B0C'];
+const PRIZES = [
+  { id: 'promo', tag: 'Promo code', big: '20%', unit: 'off your first order', title: 'You beat the claw', body: 'Good on singles, trios, and The Week. One use per human.', bg: 'var(--yellow)', promo: true },
+  { id: 'zero',  tag: 'Feature card', big: '0', unit: 'pairs, ever', title: 'Every sock ships solo', body: "You can't lose half of something that was never two.", bg: 'var(--pink)' },
+  { id: 'knit',  tag: 'Feature card', big: '200', unit: 'needle knit', title: 'Dense enough for detail', body: 'Tight enough to hold 40 tiny hot dogs without blurring a single one.', bg: '#fff' },
+  { id: 'toe',   tag: 'Feature card', big: 'FLAT', unit: 'toe seam', title: 'Hand-linked toe', body: 'No ridge across your toes. Your little toe files no complaints.', bg: 'var(--mint)' },
+  { id: 'feet',  tag: 'Feature card', big: 'L=R', unit: 'fits either foot', title: 'Left, right, whatever', body: 'No foot shaping, so any sock goes on any side. Get dressed in the dark.', bg: '#fff' },
+  { id: 'dryer', tag: 'Feature card', big: '$3', unit: 'replacement', title: 'Dryer insurance', body: 'If the dryer eats one, we replace it for $3. No proof needed. We believe you.', bg: 'var(--glass)' }
+];
+const DECK = ['promo', 'promo', 'zero', 'knit', 'toe', 'feet', 'dryer'];
+const prizeById = id => PRIZES.find(p => p.id === id);
+const TIPS = ['Free play. No coins.', 'Line up over a capsule', 'Then hit the red button', '2 of 7 hold 20% off', 'Capsules drift. Lead them.'];
+
+/* ---------- state ---------- */
+const state = { won: [], code: false, bag: 0 };   // survives a republish via claude.hot
+let caps = [], held = null, phase = 'idle', timer = 0, idleT = 0, tipI = 0;
+let heroVisible = true, revealOpen = false, crackTimer = 0, soundOn = false, ac = null;
+const claw = { x: CHUTE_X, y: REST_Y, vx: 0, open: 1, openTarget: 1, swing: 0, swingV: 0 };
+const input = { l: false, r: false };
+
+const el = { caps: $('caps'), carriage: $('carriage'), rig: $('rig'), cable: $('cable'), head: $('head'), pl: $('pl'), pr: $('pr'),
+  deck: $('deck'), led: $('led'), live: $('live'), tray: $('trayCap'), trayTop: $('trayTop'),
+  reveal: $('reveal'), stage: $('stage'), card: $('card') };
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function say(msg, quiet) { el.led.textContent = msg; if (!quiet) el.live.textContent = msg; idleT = 0; }
+function setPhase(p) { phase = p; el.deck.classList.toggle('busy', p !== 'idle'); }
+
+/* ---------- sound (off until asked for) ---------- */
+function beep(f, d = 0.08, type = 'square', slide = 0, delay = 0) {
+  if (!soundOn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d);
+    g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d + 0.02);
+  } catch (e) { /* no audio here, the game still works */ }
+}
+
+/* ---------- capsules ---------- */
+function capMarkup(col) {
+  const shine = col === '#FFFFFF' || col === '#FFD60A' ? INK : '#fff';
+  return `<circle r="${R}" fill="#fff" stroke="${INK}" stroke-width="3"/>` +
+    `<path d="M-${R} 0a${R} ${R} 0 0 1 ${2 * R} 0z" fill="${col}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>` +
+    `<rect x="-${R}" y="-3" width="${2 * R}" height="6" fill="${INK}"/>` +
+    `<path d="M-14 -12a19 19 0 0 1 8 -7" fill="none" stroke="${shine}" stroke-width="3" stroke-linecap="round"/>`;
+}
+function stock() {
+  el.caps.textContent = '';
+  const deck = shuffle(DECK.slice()), cols = shuffle(COLORS.slice());
+  const spots = shuffle([[160, 292], [225, 300], [290, 288], [355, 298], [165, 388], [232, 392], [298, 384], [360, 390]]);
+  caps = deck.map((id, i) => {
+    const g = document.createElementNS(NS, 'g');
+    g.innerHTML = capMarkup(cols[i]);
+    el.caps.appendChild(g);
+    const a = Math.random() * 6.283, s = 14 + Math.random() * 10, spin = (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 14);
+    return { g, id, col: cols[i], x: spots[i][0], y: spots[i][1], vx: Math.cos(a) * s, vy: Math.sin(a) * s, rot: Math.random() * 360, spin, base: spin, ph: Math.random() * 6, t: 0, state: 'float' };
+  });
+}
+function floatCaps(dt) {
+  for (const c of caps) {
+    if (c.state !== 'float') continue;
+    c.t += dt;
+    c.vx += Math.cos(c.t * 0.7 + c.ph) * 6 * dt;
+    c.vy += Math.sin(c.t * 0.9 + c.ph * 2) * 6 * dt;
+    const sp = Math.hypot(c.vx, c.vy);
+    if (sp > 26) { const k = Math.max(26 / sp, 1 - 2.2 * dt); c.vx *= k; c.vy *= k; }
+    else if (sp < 8) { c.vx += (Math.random() - 0.5) * 20 * dt; c.vy += (Math.random() - 0.5) * 20 * dt; }
+    c.spin += (c.base - c.spin) * Math.min(1, 1.5 * dt);
+    c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.spin * dt;
+    if (c.x < FLOAT.l) { c.x = FLOAT.l; c.vx = Math.abs(c.vx); }
+    if (c.x > FLOAT.r) { c.x = FLOAT.r; c.vx = -Math.abs(c.vx); }
+    if (c.y < FLOAT.t) { c.y = FLOAT.t; c.vy = Math.abs(c.vy); }
+    if (c.y > FLOAT.b) { c.y = FLOAT.b; c.vy = -Math.abs(c.vy); }
+  }
+  for (let i = 0; i < caps.length; i++) for (let j = i + 1; j < caps.length; j++) {
+    const a = caps[i], b = caps[j];
+    if (a.state !== 'float' || b.state !== 'float') continue;
+    let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    if (d >= 2 * R || d === 0) continue;
+    dx /= d; dy /= d;
+    const push = (2 * R - d) / 2;
+    a.x -= dx * push; a.y -= dy * push; b.x += dx * push; b.y += dy * push;
+    const rel = (b.vx - a.vx) * dx + (b.vy - a.vy) * dy;
+    if (rel < 0) { a.vx += rel * dx; a.vy += rel * dy; b.vx -= rel * dx; b.vy -= rel * dy; }
+  }
+}
+
+/* ---------- claw ---------- */
+// Centre of the space between the prongs, including the cable's swing.
+function pocket() {
+  const L = claw.y - PIVOT_Y + 34, a = claw.swing * Math.PI / 180;
+  return { x: claw.x - Math.sin(a) * L, y: PIVOT_Y + Math.cos(a) * L };
+}
+function drop() {
+  if (phase !== 'idle' || revealOpen) return;
+  input.l = input.r = false;
+  setPhase('dropping'); say('Going down');
+  beep(520, 0.4, 'square', -360);
+}
+function nudge(dir) {
+  if (phase !== 'idle') return;
+  claw.x = clamp(claw.x + dir * 26, MIN_X, MAX_X); claw.swingV += dir * 40; idleT = 0;
+}
+
+function step(dt) {
+  floatCaps(dt);
+  let swingTarget = 0;
+
+  if (phase === 'idle') {
+    const dir = (input.r ? 1 : 0) - (input.l ? 1 : 0);
+    claw.vx += (dir * 200 - claw.vx) * Math.min(1, dt * 12);
+    claw.x += claw.vx * dt;
+    if (claw.x < MIN_X) { claw.x = MIN_X; claw.vx = 0; }
+    if (claw.x > MAX_X) { claw.x = MAX_X; claw.vx = 0; }
+    swingTarget = claw.vx * 0.025;
+    if (dir) idleT = 0; else if ((idleT += dt) > 4) say(TIPS[tipI++ % TIPS.length], true);
+  }
+  else if (phase === 'dropping') {
+    claw.vx = 0; claw.y += 300 * dt;
+    const p = pocket();
+    let hit = null, bump = null, bumpDir = 1;
+    for (const c of caps) {
+      if (c.state !== 'float') continue;
+      const dx = c.x - p.x, dy = c.y - p.y;
+      if (Math.abs(dx) <= CATCH) { if (dy <= 3 && dy > -R) { hit = c; break; } }
+      else for (const s of [-1, 1]) {
+        if (Math.hypot(c.x - (p.x + s * 34), c.y - (p.y + 16)) < R - 1) { bump = c; bumpDir = Math.sign(dx) || 1; }
+      }
+    }
+    if (hit) {
+      hit.state = 'held'; held = hit; el.caps.appendChild(hit.g);
+      claw.openTarget = 0; timer = 0.32; setPhase('closing'); say('Got one. Hold tight.');
+      beep(660, 0.07); beep(880, 0.1, 'square', 0, 0.07);
+    } else if (bump) {
+      bump.vx += bumpDir * 150; bump.vy += 70; bump.spin += bumpDir * 260;
+      claw.openTarget = 0; timer = 0.3; setPhase('closing'); say('Clipped it. So close.');
+      beep(150, 0.18, 'sawtooth', -60);
+    } else if (claw.y >= MAX_Y) {
+      claw.y = MAX_Y; claw.openTarget = 0; timer = 0.3; setPhase('closing'); say('Nothing but air.');
+      beep(120, 0.2, 'sawtooth', -40);
+    }
+  }
+  else if (phase === 'closing') {
+    if ((timer -= dt) <= 0) setPhase('rising');
+  }
+  else if (phase === 'rising') {
+    claw.y -= 240 * dt;
+    if (claw.y <= REST_Y) {
+      claw.y = REST_Y;
+      if (held) { setPhase('homing'); say('To the chute'); }
+      else { claw.openTarget = 1; setPhase('idle'); say('Try again. It is free.'); }
+    }
+  }
+  else if (phase === 'homing') {
+    claw.vx += (-210 - claw.vx) * Math.min(1, dt * 10);
+    claw.x += claw.vx * dt;
+    swingTarget = claw.vx * 0.025;
+    if (claw.x <= CHUTE_X) { claw.x = CHUTE_X; claw.vx = 0; timer = 0.4; setPhase('settle'); }
+  }
+  else if (phase === 'settle') {
+    if ((timer -= dt) <= 0) {
+      claw.openTarget = 1; held.state = 'fall'; held.vy = 0;
+      held.x = clamp(held.x, TANK.l + R + 3, 99 - R - 3);
+      setPhase('falling'); say('Bombs away'); beep(700, 0.35, 'triangle', -500);
+    }
+  }
+  else if (phase === 'falling') {
+    held.vy += 1400 * dt; held.y += held.vy * dt; held.rot += 240 * dt;
+    if (held.y > TANK.b + R + 8) {
+      held.g.style.display = 'none';
+      el.trayTop.setAttribute('fill', held.col);
+      el.tray.classList.add('on');
+      timer = reduce ? 0.2 : 0.75; setPhase('deliver'); say('Prize in the door'); beep(90, 0.12, 'square');
+    }
+  }
+  else if (phase === 'deliver') {
+    if ((timer -= dt) <= 0) { setPhase('reveal'); openReveal(prizeById(held.id), held.col, true); }
+  }
+
+  // the claw hangs on a cable, so it lags behind the carriage and wobbles
+  claw.swingV += (-70 * (claw.swing - swingTarget) - 7 * claw.swingV) * dt;
+  claw.swing += claw.swingV * dt;
+  claw.open += clamp(claw.openTarget - claw.open, -6 * dt, 6 * dt);
+
+  if (held && held.state === 'held') {
+    const p = pocket(), k = 1 - Math.exp(-25 * dt);
+    held.x += (p.x - held.x) * k; held.y += (p.y + 2 - held.y) * k;
+  }
+}
+
+function render() {
+  el.carriage.setAttribute('transform', `translate(${claw.x.toFixed(2)} 0)`);
+  el.rig.setAttribute('transform', `translate(${claw.x.toFixed(2)} ${PIVOT_Y}) rotate(${claw.swing.toFixed(2)})`);
+  const drop = claw.y - PIVOT_Y;
+  el.cable.setAttribute('y2', (drop - 10).toFixed(2));
+  el.head.setAttribute('transform', `translate(0 ${drop.toFixed(2)})`);
+  const shut = held && held.state === 'held' ? 3 : -7;
+  const th = (shut + (24 - shut) * claw.open).toFixed(2);
+  el.pl.setAttribute('transform', `translate(-8 4) rotate(${th})`);
+  el.pr.setAttribute('transform', `translate(8 4) rotate(${-th})`);
+  for (const c of caps) c.g.setAttribute('transform', `translate(${c.x.toFixed(2)} ${c.y.toFixed(2)}) rotate(${c.rot.toFixed(1)})`);
+}
+
+let last = 0;
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000 || 0); last = now;
+  if (heroVisible && !document.hidden) { step(dt); render(); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- prize reveal ---------- */
+function fillCard(p, repeat) {
+  $('cardTag').textContent = p.tag; $('cardBig').textContent = p.big; $('cardUnit').textContent = p.unit;
+  $('cardTitle').textContent = p.title; $('cardBody').textContent = p.body;
+  el.card.style.background = p.bg;
+  $('promoBox').hidden = !p.promo; $('cardNote').hidden = !repeat;
+  $('btnCopy').textContent = 'Copy';
+  $('btnUse').textContent = state.code ? 'Code is applied. See prices' : 'Apply it to the shop';
+}
+function openReveal(p, col, fresh) {
+  const repeat = fresh && state.won.includes(p.id);
+  if (fresh && !repeat) { state.won.push(p.id); renderHaul(p.id); }
+  revealOpen = true; fillCard(p, repeat);
+  el.reveal.hidden = false; document.body.style.overflow = 'hidden';
+  el.stage.style.setProperty('--cap', col);
+  el.stage.classList.remove('cracked', 'shake'); el.card.inert = true;
+  const crack = () => {
+    el.stage.classList.remove('shake'); el.stage.classList.add('cracked'); el.card.inert = false;
+    if (fresh) {
+      const r = el.stage.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2);
+      [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.14, 'square', 0, i * 0.08));
+      el.live.textContent = `${p.tag}: ${p.big} ${p.unit}. ${p.title}.`;
+    }
+    $('btnAgain').focus({ preventScroll: true });
+  };
+  void el.stage.offsetWidth;   // restart the transitions from the closed capsule
+  if (fresh && !reduce) { el.stage.classList.add('shake'); crackTimer = setTimeout(crack, 760); }
+  else crackTimer = setTimeout(crack, 30);
+}
+function closeReveal() {
+  if (!revealOpen) return;
+  clearTimeout(crackTimer); revealOpen = false;
+  el.reveal.hidden = true; document.body.style.overflow = '';
+  if (phase === 'reveal') {
+    caps = caps.filter(c => c !== held); held.g.remove(); held = null;
+    el.tray.classList.remove('on');
+    if (!caps.length) { stock(); say('Restocked. Go again.'); } else say(`${caps.length} left in the tank`);
+    setPhase('idle');
+  }
+  $('btnDrop').focus({ preventScroll: true });
+}
+
+/* ---------- confetti ---------- */
+const cv = $('confetti'), ctx = cv.getContext('2d');
+const CONF = ['#FF3A20', '#2440FF', '#FFD60A', '#FF8AD8', '#2FD08A', '#0B0B0C', '#FFFFFF'];
+let bits = [], confRAF = 0, confLast = 0;
+function burst(x, y) {
+  if (reduce) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (let i = 0; i < 170; i++) {
+    const a = Math.random() * 6.283, s = 200 + Math.random() * 800;
+    bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 380, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 16,
+      w: 8 + Math.random() * 10, h: 6 + Math.random() * 12, c: CONF[i % CONF.length], shape: i % 5, life: 0, max: 1.8 + Math.random() * 1.4 });
+  }
+  if (!confRAF) { confLast = performance.now(); confRAF = requestAnimationFrame(confFrame); }
+}
+function confFrame(now) {
+  const dt = Math.min(0.033, (now - confLast) / 1000); confLast = now;
+  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  bits = bits.filter(b => b.life < b.max && b.y < innerHeight + 40);
+  ctx.lineWidth = 1.5; ctx.strokeStyle = INK;
+  for (const b of bits) {
+    b.life += dt; b.vx *= Math.pow(0.22, dt); b.vy = b.vy * Math.pow(0.6, dt) + 1500 * dt;
+    b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt;
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot);
+    ctx.globalAlpha = Math.min(1, (b.max - b.life) * 3); ctx.fillStyle = b.c;
+    ctx.beginPath();
+    if (b.shape === 3) ctx.arc(0, 0, b.w / 2, 0, 6.283);
+    else if (b.shape === 4) { ctx.moveTo(0, -b.h / 2); ctx.lineTo(b.w / 2, b.h / 2); ctx.lineTo(-b.w / 2, b.h / 2); ctx.closePath(); }
+    else ctx.rect(-b.w / 2, -b.h / 2, b.w, b.h);
+    ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  confRAF = bits.length ? requestAnimationFrame(confFrame) : 0;
+  if (!confRAF) ctx.clearRect(0, 0, innerWidth, innerHeight);
+}
+
+/* ---------- haul, shop, bag ---------- */
+function renderHaul(justWon) {
+  const box = $('haul'); box.textContent = '';
+  PRIZES.forEach(p => {
+    const won = state.won.includes(p.id), b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'slot flex aspect-[4/3] flex-col items-center justify-center border-4 border-ink px-1 text-center ' + (won ? 'won shadow-hardsm' : 'border-dashed opacity-60');
+    if (won) {
+      b.style.background = p.bg;
+      b.innerHTML = `<span class="font-display text-xl leading-none sm:text-2xl">${p.big}</span><span class="mt-1 font-mono text-[9px] font-bold uppercase leading-tight tracking-wider">${p.unit}</span>`;
+      b.setAttribute('aria-label', `${p.tag}: ${p.big} ${p.unit}. Read it again.`);
+      b.addEventListener('click', () => openReveal(p, p.promo ? '#FFD60A' : '#FF3A20', false));
+      if (p.id === justWon) b.classList.add('pop');
+    } else {
+      b.disabled = true; b.setAttribute('aria-label', 'Prize not found yet');
+      b.innerHTML = '<span class="font-display text-2xl leading-none">?</span>';
+    }
+    box.appendChild(b);
+  });
+  $('haulCount').textContent = state.won.length;
+  if (state.won.length === PRIZES.length) $('haulNote').textContent = 'Full haul. You have seen everything this machine knows. It will keep restocking anyway.';
+}
+function renderPrices() {
+  document.querySelectorAll('[data-price]').forEach(n => {
+    const p = +n.dataset.price;
+    n.innerHTML = state.code ? `<s class="mr-2 text-2xl decoration-hot decoration-4">$${p}</s>$${(p * 0.8).toFixed(2)}` : `$${p}`;
+  });
+}
+function applyCode(raw) {
+  const v = String(raw || '').trim().toUpperCase(), msg = $('codeMsg');
+  if (v === 'CLAW20') {
+    state.code = true; $('code').value = 'CLAW20'; renderPrices();
+    msg.textContent = 'CLAW20 applied. 20% off everything below.'; msg.style.color = '';
+  } else {
+    msg.textContent = v ? 'That code is not from our machine. Catch a capsule above to win a real one.' : 'Type a code first. The machine above hands them out for free.';
+    msg.style.color = 'var(--red)';
+  }
+}
+
+/* ---------- wiring ---------- */
+function holdButton(btn, key, dir) {
+  const off = () => { input[key] = false; btn.classList.remove('is-down'); };
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault(); if (phase !== 'idle') return;
+    input[key] = true; btn.classList.add('is-down');
+    try { btn.setPointerCapture(e.pointerId); } catch (err) { /* fine without capture */ }
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => btn.addEventListener(n, off));
+  btn.addEventListener('click', e => { if (e.detail === 0) nudge(dir); });   // keyboard activation
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+let started = false;
+function start(saved) {
+  if (started) return; started = true;
+  saved = saved || {};
+  state.won = Array.isArray(saved.won) ? saved.won.filter(prizeById) : [];
+  state.code = !!saved.code; state.bag = saved.bag | 0;
+
+  // marquee bulbs
+  let bulbs = '';
+  for (let i = 0; i < 12; i++) for (const y of [13, 65]) bulbs += `<circle class="bulb ${(i + (y > 20 ? 1 : 0)) % 2 ? 'a' : 'b'}" cx="${22 + i * 36}" cy="${y}" r="4.5"/>`;
+  $('bulbs').innerHTML = bulbs;
+
+  stock(); renderHaul(); renderPrices(); render();
+  $('bag').textContent = state.bag;
+  if (state.code) { $('code').value = 'CLAW20'; $('codeMsg').textContent = 'CLAW20 applied. 20% off everything below.'; }
+
+  holdButton($('btnL'), 'l', -1); holdButton($('btnR'), 'r', 1);
+  $('btnDrop').addEventListener('click', drop);
+  $('btnSound').addEventListener('click', e => {
+    soundOn = !soundOn; e.currentTarget.textContent = soundOn ? 'Sound on' : 'Sound off';
+    e.currentTarget.setAttribute('aria-pressed', soundOn); beep(880, 0.08);
+  });
+
+  addEventListener('keydown', e => {
+    if (revealOpen) { if (e.key === 'Escape') closeReveal(); return; }
+    const t = e.target;
+    if (t.closest && t.closest('input,textarea,select')) return;
+    if (!heroVisible) return;
+    if (e.key === 'ArrowLeft') { input.l = true; e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { input.r = true; e.preventDefault(); }
+    else if (e.key === ' ' && !(t.closest && t.closest('button,a'))) { e.preventDefault(); if (!e.repeat) drop(); }
+  });
+  addEventListener('keyup', e => { if (e.key === 'ArrowLeft') input.l = false; if (e.key === 'ArrowRight') input.r = false; });
+  addEventListener('blur', () => { input.l = input.r = false; });
+
+  $('btnAgain').addEventListener('click', closeReveal);
+  $('revealBg').addEventListener('click', closeReveal);
+  $('btnCopy').addEventListener('click', e => {
+    const b = e.currentTarget, fail = () => { b.textContent = 'Select it'; };
+    try { navigator.clipboard.writeText('CLAW20').then(() => { b.textContent = 'Copied'; }, fail); } catch (err) { fail(); }
+  });
+  $('btnUse').addEventListener('click', () => {
+    closeReveal(); applyCode('CLAW20');
+    $('shop').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  });
+  $('codeForm').addEventListener('submit', e => { e.preventDefault(); applyCode($('code').value); });
+  document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+    state.bag++; $('bag').textContent = state.bag;
+    b.textContent = 'In the bag'; setTimeout(() => { b.textContent = 'Add to bag'; }, 900);
+  }));
+
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { heroVisible = es[0].isIntersecting; if (!heroVisible) input.l = input.r = false; }).observe($('cabinet'));
+  requestAnimationFrame(frame);
+}
+
+const hot = window.claude && window.claude.hot;
+try { if (hot && hot.snapshot) hot.snapshot(() => state); } catch (e) { /* optional */ }
+if (hot && hot.ready) {
+  try { hot.ready(start); } catch (e) { /* fall through to the timer */ }
+  setTimeout(() => start(hot.data || {}), 700);
+} else start({});
+})();
+</script>
+</body>
+</html>
