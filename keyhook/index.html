@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyhook, hotel dashboard concept</title>
+<meta name="description" content="A dashboard concept for running a small hotel: bookings, rooms, guests, cleaning, prices, messages and money in one place.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#173A2E">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the dashboard</a>
+<aside class="side">
+  <a class="logo" href="#today"><svg viewBox="0 0 22 28" aria-hidden="true"><path d="M6 1h10l5 6v20H1V7z" fill="#F2C14E"/><circle cx="11" cy="9" r="3" fill="#173A2E"/></svg>Keyhook</a>
+  <p class="hotel"><b>Hotel Ondine</b><span>24 rooms by the sea</span></p>
+  <nav id="nav" aria-label="Main"></nav>
+  <div class="me"><p>A design concept by Bahar Javadnia. The hotel and its guests are made up.</p><a href="about.html">How it was designed</a><a href="../">Back to the portfolio</a><button type="button" data-act="reset">Start the day again</button></div>
+</aside>
+<div class="top"><p><b>Keyhook runs a small hotel from one place:</b> bookings, rooms, guests, prices and money.</p><button type="button" class="b qf" data-act="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg><span>Search</span></button><button type="button" class="b go" data-act="new"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New booking</span></button></div>
+<main id="main" tabindex="-1"></main>
+<footer class="ft"><p>A design concept by Bahar Javadnia. The hotel and its guests are made up.</p><a href="about.html">How it was designed</a><a href="../">Back to the portfolio</a></footer>
+<dialog id="dlg"></dialog>
+<dialog id="draw" aria-labelledby="dn"></dialog>
+<div id="toast" role="status"></div>
+<noscript><p style="padding:40px">This dashboard needs JavaScript to run.</p></noscript>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Keyhook was designed</title>
+<meta name="description" content="The thinking behind Keyhook, a dashboard concept for running a small hotel, by Bahar Javadnia.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#E7EFEC">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="about.css">
+</head>
+<body class="ab">
+<a class="skip" href="#story">Skip to the story</a>
+<header class="abt"><a class="lg" href="index.html">Keyhook</a><nav aria-label="Page"><a href="../">Back to the portfolio</a><a class="b go" href="index.html">Open the dashboard</a></nav></header>
+<main id="story" tabindex="-1">
+  <section class="ah"><div><h1>A small hotel, run from one place</h1></div></section>
+  <p class="lead intro">Keyhook is a dashboard concept for the person who runs a small hotel. It brings together seven jobs that usually live in seven places: the day ahead, bookings, guests, cleaning, prices, messages and money.</p>
+
+  <section class="two"><h2>The problem</h2><div><p class="lead">In a hotel, everything depends on something else. A guest can’t check in until the room is clean. The room can’t be cleaned until the last guest has left. A broken shower today is a guest without a room on Saturday.</p><p>When each of these sits in its own notebook, spreadsheet or app, the person at the desk has to carry the links in their head. So the main idea of Keyhook is simple: change something once, and every other screen knows.</p></div></section>
+
+  <section class="flow"><h2>One room, followed through the day</h2><ol>
+    <li><img src="art/flow-1.jpg" width="1280" height="860" loading="lazy" alt="Today page. At the top of the list: room 105 isn’t ready for Moritz Winkler, with a button to clean it next"><div><h3>Today warns you</h3><p>A guest arrives at 14:00 and nobody has started on room 105. It’s the first thing on the page, with the fix beside it.</p></div></li>
+    <li><img src="art/flow-2.jpg" width="1280" height="860" loading="lazy" alt="Cleaning page with room 105 being cleaned"><div><h3>Cleaning puts it first</h3><p>One press moves the room to the top of the cleaner’s list. They start it and mark it ready.</p></div></li>
+    <li><img src="art/flow-3.jpg" width="1280" height="860" loading="lazy" alt="Room 105 booking, now with a Check in button"><div><h3>The guest can check in</h3><p>The same booking said “not cleaned yet” an hour ago. Now it has a Check in button. Nobody had to call anybody.</p></div></li>
+  </ol></section>
+
+  <section class="dec"><h2>Five design decisions</h2><ul>
+    <li><h3>Start with a sentence</h3><p>The first line says who is still to arrive and how many rooms are free. The person at the desk gets the two facts they’re asked for all day before they look at a single chart.</p></li>
+    <li><h3>Paintings for rooms, colour for status</h3><p>Each kind of room has its own painting, shown wherever that room appears. That leaves colour free to mean one thing only: what is happening with the stay.</p></li>
+    <li><h3>Say why, not just no</h3><p>When a guest can’t check in, there’s no greyed-out button to puzzle over. The screen says what’s in the way, such as “Being cleaned” or “Last guest still here”.</p></li>
+    <li><h3>Rules you can read aloud</h3><p>“When the hotel is at least 75% full, add 15%.” Price rules are written as sentences, and the calendar shows the result of each change straight away.</p></li>
+    <li><h3>Mistakes can be undone</h3><p>A front desk is busy and people press the wrong thing. Moving, checking in, charging and cancelling can each be undone from the message that confirms them.</p></li>
+  </ul></section>
+
+  <section class="look"><h2>The look comes from the hotel’s walls</h2><p class="lead">Hotel software is often grey, though hotels are not. Five paintings of an invented bay set the mood and give the product its colours.</p>
+    <div class="gal"><figure><span class="g garden"></span><figcaption><b>Garden rooms</b>101 to 108</figcaption></figure><figure><span class="g terrace"></span><figcaption><b>Terrace rooms</b>201 to 208</figcaption></figure><figure><span class="g sea"></span><figcaption><b>Sea rooms</b>301 to 306</figcaption></figure><figure><span class="g suite"></span><figcaption><b>Suites</b>401 and 402</figcaption></figure></div>
+    <div class="sys"><div><h3>Colour</h3><ul class="sw2"><li><i style="background:var(--pine)"></i><b>Cypress</b><span>Staying, main actions</span></li><li><i style="background:var(--lemon)"></i><b>Lemon</b><span>Arriving, waiting</span></li><li><i style="background:var(--sky)"></i><b>Sky</b><span>Booked</span></li><li><i style="background:var(--tomato)"></i><b>Roof</b><span>Problem, money lost</span></li><li><i style="background:var(--sea)"></i><b>Sea</b><span>Charts</span></li></ul></div>
+    <div><h3>Type</h3><p class="t1">Four rooms are free tonight.</p><p>Newsreader for headlines and large numbers, like a printed menu.</p><p class="t2">Room 303, 3 nights, €676</p><p>Hanken Grotesk for everything you read quickly or press.</p></div>
+    <div><h3>Room tag</h3><p class="tgs"><span class="tag garden"><i></i><b>105</b></span><span class="tag terrace"><i></i><b>208</b></span><span class="tag sea"><i></i><b>303</b></span><span class="tag suite"><i></i><b>401</b></span></p><p>Borrowed from the tag on a hotel key. It’s the same on every screen, so a room is always found the same way.</p></div></div></section>
+
+  <section class="two"><h2>What’s real and what isn’t</h2><div><p>Everything you press works: the calendar, bills, prices, messages and reports all use the same data. The hotel, guests and figures are made up, no message is sent and no card is charged. The paintings were made with code, stroke by stroke. This is a design concept that hasn’t been tested in a working hotel yet.</p><p><a class="b go big" href="index.html">Open the dashboard</a></p></div></section>
+</main>
+<footer class="abf"><p>Designed by Bahar Javadnia</p><a href="../">Back to the portfolio</a></footer>
+</body>
+</html>
