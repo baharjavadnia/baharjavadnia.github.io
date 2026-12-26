@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unpair sock claw machine</title>
-<meta name="description" content="Unpair, a playable landing page concept by Bahar Javadnia. Work the claw machine to win a promo code. A demo page for a made-up brand.">
+<title>Unpair: replace one lost sock, not the pair</title>
+<meta name="description" content="Unpair is a concept online shop that sells single socks, so you can replace the one you lost. Play the claw machine to win 20% off. By Bahar Javadnia.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="app.css">
@@ -26,8 +26,8 @@ h1,h2,h3{text-wrap:balance}
     <a href="#top" class="font-display text-xl leading-none tracking-tight sm:text-2xl">UN<span class="line-through decoration-hot decoration-4">PAIR</span></a>
     <nav class="flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-widest sm:gap-6" aria-label="Main">
       <a href="#how" class="hidden hover:underline sm:inline">How it works</a>
-      <a href="#specs" class="hidden hover:underline sm:inline">Spec sheet</a>
-      <a href="#shop" class="whitespace-nowrap border-4 border-ink bg-sun px-2 py-2 shadow-hardsm sm:px-3">Shop singles</a>
+      <a href="#specs" class="hidden hover:underline sm:inline">Quality</a>
+      <a href="#shop" class="whitespace-nowrap border-4 border-ink bg-sun px-2 py-2 shadow-hardsm sm:px-3">Shop socks</a>
       <span class="whitespace-nowrap">Bag <span id="bag" class="inline-block min-w-[1.6em] bg-ink px-1 text-center text-paper">0</span></span>
     </nav>
   </div>
@@ -56,11 +56,11 @@ h1,h2,h3{text-wrap:balance}
 
     <div class="lg:col-start-1 lg:row-start-1">
       <p class="flex flex-wrap gap-2 font-mono text-[11px] font-bold uppercase tracking-widest">
-        <span class="bg-ink px-2 py-1 text-paper">Free play</span>
-        <span class="border-2 border-ink px-2 py-[2px]">Demo page for a made-up brand</span>
+        <span class="bg-ink px-2 py-1 text-paper">Win 20% off</span>
+        <span class="border-2 border-ink px-2 py-[2px]">Online sock shop, design concept</span>
       </p>
-      <h1 class="mt-5 font-display uppercase leading-[0.98]" style="font-size:clamp(2.3rem,5.2vw,4.3rem)">Socks sold <span class="bg-sun px-2 box-decoration-clone">one</span> at a time.</h1>
-      <p class="mt-5 max-w-[34rem] text-lg font-medium leading-snug sm:text-xl">Unpair makes single socks that never match. Work the claw, catch a capsule, and crack it open. Two of the seven hold 20% off. The rest hold a reason to care.</p>
+      <h1 class="mt-5 font-display uppercase leading-[0.98]" style="font-size:clamp(2.3rem,5.2vw,4.3rem)">Lost a sock? Buy just <span class="bg-sun px-2" style="display:inline-block;line-height:1.02">one.</span></h1>
+      <p class="mt-5 max-w-[34rem] text-lg font-medium leading-snug sm:text-xl">Unpair is an online shop for single socks. Replace the one the dryer ate and keep wearing the other. Play the claw machine first: you could win 20% off your order.</p>
       <ol class="mt-6 flex flex-wrap gap-x-6 gap-y-3 font-mono text-xs font-bold uppercase tracking-wider">
         <li class="flex items-center gap-2"><span class="border-2 border-ink bg-paper px-2 py-1">&larr; &rarr;</span> Line it up</li>
         <li class="flex items-center gap-2"><span class="border-2 border-ink bg-hot px-2 py-1">Drop</span> Grab one</li>
@@ -126,7 +126,7 @@ h1,h2,h3{text-wrap:balance}
           <g transform="translate(340 500) rotate(-6)">
             <rect x="-66" y="-21" width="132" height="42" fill="var(--pink)" stroke="var(--ink)" stroke-width="3"/>
             <text y="-3" text-anchor="middle" font-family="Dela Gothic One, Impact, sans-serif" font-size="14" fill="var(--ink)">NOT RIGGED</text>
-            <text y="12" text-anchor="middle" font-family="Martian Mono, monospace" font-weight="700" font-size="7.5" letter-spacing="1.5" fill="var(--ink)">NO COINS. NO TRICKS.</text>
+            <text y="12" text-anchor="middle" font-family="Martian Mono, monospace" font-weight="700" font-size="7" letter-spacing=".9" fill="var(--ink)">NO COINS. NO TRICKS.</text>
           </g>
         </svg>
 
@@ -157,7 +157,7 @@ h1,h2,h3{text-wrap:balance}
     <!-- haul -->
     <div class="mt-10 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:self-end">
       <div class="flex items-baseline justify-between border-b-4 border-ink pb-2">
-        <h2 class="font-display text-xl uppercase">Your haul</h2>
+        <h2 class="font-display text-xl uppercase">Your prizes</h2>
         <p class="font-mono text-xs font-bold uppercase tracking-widest"><span id="haulCount">0</span> of 6 found</p>
       </div>
       <div id="haul" class="mt-4 grid grid-cols-3 gap-3"></div>
@@ -173,30 +173,30 @@ h1,h2,h3{text-wrap:balance}
 </style>
 <div class="overflow-hidden border-b-4 border-ink bg-ink py-3 text-sun" aria-hidden="true">
   <div class="tick flex w-max whitespace-nowrap font-display text-lg uppercase sm:text-2xl">
-    <span class="px-4">No pairs</span><span class="px-4 text-hot">/</span><span class="px-4">No coins</span><span class="px-4 text-hot">/</span><span class="px-4">No rigged claw</span><span class="px-4 text-hot">/</span><span class="px-4">Ships solo</span><span class="px-4 text-hot">/</span><span class="px-4">64 patterns</span><span class="px-4 text-hot">/</span><span class="px-4">Either foot</span><span class="px-4 text-hot">/</span>
-    <span class="px-4">No pairs</span><span class="px-4 text-hot">/</span><span class="px-4">No coins</span><span class="px-4 text-hot">/</span><span class="px-4">No rigged claw</span><span class="px-4 text-hot">/</span><span class="px-4">Ships solo</span><span class="px-4 text-hot">/</span><span class="px-4">64 patterns</span><span class="px-4 text-hot">/</span><span class="px-4">Either foot</span><span class="px-4 text-hot">/</span>
+    <span class="px-4">Buy just one</span><span class="px-4 text-hot">/</span><span class="px-4">Win 20% off</span><span class="px-4 text-hot">/</span><span class="px-4">Free to play</span><span class="px-4 text-hot">/</span><span class="px-4">Ships in an envelope</span><span class="px-4 text-hot">/</span><span class="px-4">64 designs</span><span class="px-4 text-hot">/</span><span class="px-4">Fits either foot</span><span class="px-4 text-hot">/</span>
+    <span class="px-4">Buy just one</span><span class="px-4 text-hot">/</span><span class="px-4">Win 20% off</span><span class="px-4 text-hot">/</span><span class="px-4">Free to play</span><span class="px-4 text-hot">/</span><span class="px-4">Ships in an envelope</span><span class="px-4 text-hot">/</span><span class="px-4">64 designs</span><span class="px-4 text-hot">/</span><span class="px-4">Fits either foot</span><span class="px-4 text-hot">/</span>
   </div>
 </div>
 
 <!-- ============ HOW IT WORKS ============ -->
 <section id="how" class="border-b-4 border-ink">
   <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-    <h2 class="max-w-3xl font-display uppercase leading-none" style="font-size:clamp(1.9rem,4.4vw,3.4rem)">A pair is two socks that gave up.</h2>
+    <h2 class="max-w-3xl font-display uppercase leading-none" style="font-size:clamp(1.9rem,4.4vw,3.4rem)">How to replace a lost sock</h2>
     <ol class="mt-10 grid border-4 border-ink md:grid-cols-3">
       <li class="border-b-4 border-ink p-6 md:border-b-0 md:border-r-4">
         <p class="font-display text-5xl leading-none text-cobalt">1</p>
-        <h3 class="mt-4 font-display text-xl uppercase">Pick your singles</h3>
-        <p class="mt-2 max-w-[38ch] leading-snug">Choose 1, 3, or 7 socks from 64 patterns. Hot dogs, traffic cones, one very long cat.</p>
+        <h3 class="mt-4 font-display text-xl uppercase">Find your sock</h3>
+        <p class="mt-2 max-w-[38ch] leading-snug">Pick the closest match from 64 designs, or go for something louder.</p>
       </li>
       <li class="border-b-4 border-ink p-6 md:border-b-0 md:border-r-4">
         <p class="font-display text-5xl leading-none text-cobalt">2</p>
-        <h3 class="mt-4 font-display text-xl uppercase">We block every match</h3>
-        <p class="mt-2 max-w-[38ch] leading-snug">Our packing line will not put two of the same pattern in one order. Ask nicely and it still says no.</p>
+        <h3 class="mt-4 font-display text-xl uppercase">Order only what you need</h3>
+        <p class="mt-2 max-w-[38ch] leading-snug">Buy 1, 3 or 7 socks. You never pay for a second one you don’t need.</p>
       </li>
       <li class="p-6">
         <p class="font-display text-5xl leading-none text-cobalt">3</p>
-        <h3 class="mt-4 font-display text-xl uppercase">Wear any two</h3>
-        <p class="mt-2 max-w-[38ch] leading-snug">Every sock shares one weight, one height, and one cuff. Any two feel like a pair. They just refuse to look like one.</p>
+        <h3 class="mt-4 font-display text-xl uppercase">Wear the old one again</h3>
+        <p class="mt-2 max-w-[38ch] leading-snug">Every sock has the same height, weight and cuff, so a new one feels right next to the sock you kept.</p>
       </li>
     </ol>
   </div>
@@ -207,8 +207,8 @@ h1,h2,h3{text-wrap:balance}
   <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12">
     <div class="lg:col-span-5">
       <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-sun">Spec sheet, per sock</p>
-      <h2 class="mt-3 font-display uppercase leading-none" style="font-size:clamp(1.9rem,4.4vw,3.4rem)">Built like a pair. Sold like a rumor.</h2>
-      <p class="mt-5 max-w-[42ch] text-lg leading-snug">The jokes stop at the yarn. Each single is knitted as carefully as the boring matched kind.</p>
+      <h2 class="mt-3 font-display uppercase leading-none" style="font-size:clamp(1.9rem,4.4vw,3.4rem)">Good socks, sold one by one.</h2>
+      <p class="mt-5 max-w-[42ch] text-lg leading-snug">Each sock is knitted to last, so you’re less likely to be back here soon.</p>
     </div>
     <dl class="font-mono text-sm lg:col-span-7">
       <div class="grid grid-cols-[8.5rem_1fr] gap-4 border-t-4 border-paper py-4"><dt class="font-bold uppercase tracking-wider text-sun">Knit</dt><dd>200-needle, fine gauge</dd></div>
@@ -226,7 +226,7 @@ h1,h2,h3{text-wrap:balance}
 <section id="shop" class="border-b-4 border-ink">
   <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
     <div class="flex flex-wrap items-end justify-between gap-6">
-      <h2 class="font-display uppercase leading-none" style="font-size:clamp(1.9rem,4.4vw,3.4rem)">Buy an odd number.</h2>
+      <h2 class="font-display uppercase leading-none" style="font-size:clamp(1.9rem,4.4vw,3.4rem)">How many did you lose?</h2>
       <form id="codeForm" class="w-full max-w-md" novalidate>
         <label for="code" class="font-mono text-[11px] font-bold uppercase tracking-widest">Promo code from the machine</label>
         <div class="mt-2 flex">
@@ -241,21 +241,21 @@ h1,h2,h3{text-wrap:balance}
       <article class="flex flex-col border-4 border-ink bg-white p-6 shadow-hard">
         <p class="font-mono text-[11px] font-bold uppercase tracking-widest">1 sock</p>
         <h3 class="mt-2 font-display text-3xl uppercase">The Single</h3>
-        <p class="mt-2 leading-snug">For replacing the one the dryer took. Or starting a collection of exactly one.</p>
+        <p class="mt-2 leading-snug">For the one the dryer took.</p>
         <p class="mt-6 font-display text-4xl tabular-nums" data-price="7">$7</p>
         <button type="button" data-add class="arc mt-6 border-4 border-ink bg-paper py-3 font-display uppercase shadow-hardsm">Add to bag</button>
       </article>
       <article class="flex flex-col border-4 border-ink bg-sun p-6 shadow-hard">
         <p class="font-mono text-[11px] font-bold uppercase tracking-widest">3 socks</p>
         <h3 class="mt-2 font-display text-3xl uppercase">The Trio</h3>
-        <p class="mt-2 leading-snug">Two to wear and a spare that matches neither. Our most popular odd number.</p>
+        <p class="mt-2 leading-snug">Replace a few at once, or keep a spare.</p>
         <p class="mt-6 font-display text-4xl tabular-nums" data-price="18">$18</p>
         <button type="button" data-add class="arc mt-6 border-4 border-ink bg-hot py-3 font-display uppercase shadow-hardsm">Add to bag</button>
       </article>
       <article class="flex flex-col border-4 border-ink bg-white p-6 shadow-hard">
         <p class="font-mono text-[11px] font-bold uppercase tracking-widest">7 socks</p>
         <h3 class="mt-2 font-display text-3xl uppercase">The Week</h3>
-        <p class="mt-2 leading-snug">One new sock for every day. By Sunday your feet have never met.</p>
+        <p class="mt-2 leading-snug">For a whole drawer of socks without partners.</p>
         <p class="mt-6 font-display text-4xl tabular-nums" data-price="35">$35</p>
         <button type="button" data-add class="arc mt-6 border-4 border-ink bg-paper py-3 font-display uppercase shadow-hardsm">Add to bag</button>
       </article>
@@ -270,7 +270,7 @@ h1,h2,h3{text-wrap:balance}
   <div class="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
     <div class="flex flex-wrap justify-between gap-4 font-mono text-[11px] font-bold uppercase tracking-widest">
       <p>Unpair is a made-up brand. This is a demo page and no socks are for sale.</p>
-      <p>No socks were paired in the making of this page.</p>
+      <p>For every sock that lost its partner.</p>
     </div>
     <p class="mt-6 select-none font-display uppercase leading-[0.8]" style="font-size:clamp(4rem,17vw,15rem);margin-bottom:-0.08em" aria-hidden="true">Unpair</p>
   </div>
@@ -336,8 +336,8 @@ const CATCH = 20;                   // how far off-centre still counts as a grab
 
 const COLORS = ['#FF3A20', '#FF8AD8', '#FFD60A', '#2FD08A', '#FFFFFF', '#FF9A1F', '#0B0B0C'];
 const PRIZES = [
-  { id: 'promo', tag: 'Promo code', big: '20%', unit: 'off your first order', title: 'You beat the claw', body: 'Good on singles, trios, and The Week. One use per human.', bg: 'var(--yellow)', promo: true },
-  { id: 'zero',  tag: 'Feature card', big: '0', unit: 'pairs, ever', title: 'Every sock ships solo', body: "You can't lose half of something that was never two.", bg: 'var(--pink)' },
+  { id: 'promo', tag: 'Promo code', big: '20%', unit: 'off your first order', title: 'You beat the claw', body: 'Take 20% off any order in the shop below. One use per person.', bg: 'var(--yellow)', promo: true },
+  { id: 'zero',  tag: 'Feature card', big: '0', unit: 'wasted socks', title: 'Buy only the one you need', body: 'Keep the sock you still have. Replace the one you lost.', bg: 'var(--pink)' },
   { id: 'knit',  tag: 'Feature card', big: '200', unit: 'needle knit', title: 'Dense enough for detail', body: 'Tight enough to hold 40 tiny hot dogs without blurring a single one.', bg: '#fff' },
   { id: 'toe',   tag: 'Feature card', big: 'FLAT', unit: 'toe seam', title: 'Hand-linked toe', body: 'No ridge across your toes. Your little toe files no complaints.', bg: 'var(--mint)' },
   { id: 'feet',  tag: 'Feature card', big: 'L=R', unit: 'fits either foot', title: 'Left, right, whatever', body: 'No foot shaping, so any sock goes on any side. Get dressed in the dark.', bg: '#fff' },

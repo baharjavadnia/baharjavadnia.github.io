@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Star Taker</title>
-<meta name="description" content="Star Taker, a concept museum exhibit site by Bahar Javadnia, built around a working 3D astrolabe you can turn, read and take apart.">
+<title>Star Taker: how people told time before clocks</title>
+<meta name="description" content="An online museum exhibit about the astrolabe, the tool people used to tell time by the sun and stars. Turn a working 3D model. A concept by Bahar Javadnia.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <style>
@@ -56,11 +56,11 @@ button,input,select{font:inherit;color:inherit}
 <header class="bar">
   <a class="wordmark" href="#instrument">Star <i>Taker</i></a>
   <nav aria-label="Sections" id="nav">
-    <a href="#instrument">Instrument</a>
-    <a href="#parts">Parts</a>
-    <a href="#readings">Readings</a>
+    <a href="#instrument">Try it</a>
+    <a href="#parts">How it’s built</a>
+    <a href="#readings">Learn to use it</a>
     <a href="#history">History</a>
-    <a href="#visit">Visit</a>
+    <a href="#visit">Book a visit</a>
     <span id="navbead" aria-hidden="true"></span>
   </nav>
   <button class="lights" id="lights" role="switch" aria-checked="true" title="Switch the gallery lights on or off"><span class="t">Gallery lights</span><span class="sw" aria-hidden="true"></span></button>
@@ -100,13 +100,14 @@ button,input,select{font:inherit;color:inherit}
     <canvas id="gl" tabindex="0" role="slider" aria-label="Astrolabe dial. Left and right arrows turn sun time." aria-valuemin="0" aria-valuemax="1439" aria-valuenow="0"></canvas>
     <div class="nogl" id="nogl">The 3D instrument could not start in this browser. Every reading on this page is still calculated and shown in the text.</div>
     <div class="tag" id="tag" aria-hidden="true"><span class="ring"></span><span class="lab"><b id="tagname"></b><span id="tagtext"></span></span></div>
-    <p class="caption"><b>Planispheric astrolabe, working model</b><span>Brass, engraved. Fitted plate: <span id="capplate" style="display:inline">Toledo, 39.9° N</span></span></p>
+    <p class="caption"><b>Astrolabe, working 3D model</b><span>Brass, engraved. Fitted plate: <span id="capplate" style="display:inline">Toledo, 39.9° N</span></span></p>
     <p class="hint" id="hint">Drag the dial to turn time</p>
   </div>
 
   <div class="col">
 <style>
-#instrument h1{font-size:clamp(42px,5.6vw,72px);font-weight:300;letter-spacing:-.025em}
+.what{font:600 15px/1.3 var(--ui);color:var(--soft);margin:0 0 14px}
+#instrument h1{font-size:clamp(40px,5vw,66px);font-weight:300;letter-spacing:-.025em}
 #instrument h1 em{font-style:italic;color:var(--brass)}
 .lede{font-size:20px;line-height:1.5;margin-top:22px;max-width:30rem}
 .read{margin-top:36px;border-top:1.5px solid var(--ink);font-family:var(--ui);font-size:15px}
@@ -140,8 +141,9 @@ button,input,select{font:inherit;color:inherit}
 .note{font:400 14px/1.5 var(--ui);color:var(--soft);margin-top:14px}
 </style>
 <section id="instrument" aria-labelledby="h-inst">
-  <h1 id="h-inst">A working <em>astrolabe</em></h1>
-  <p class="lede">For a thousand years this brass disc was a clock, a calendar and a map of the sky. This one is set to your clock right now. Turn it and it answers for any hour of any day.</p>
+  <p class="what">Online museum exhibit</p>
+  <h1 id="h-inst">How people told time <em>before clocks</em></h1>
+  <p class="lede">They used this: an astrolabe. It reads the sun and stars to show the hour, sunrise and sunset. Drag the brass dial, or change the date, and see how it works.</p>
 
   <div class="read" aria-live="off">
     <div class="row"><span class="k">Date</span><span class="v">
@@ -179,8 +181,8 @@ button,input,select{font:inherit;color:inherit}
 @media (max-width:860px){.part{min-height:38svh}}
 </style>
 <section id="parts" aria-labelledby="h-parts">
-  <h2 id="h-parts">Five layers on one pin</h2>
-  <p class="sub">Keep scrolling. The instrument comes apart in the order a maker would assemble it.</p>
+  <h2 id="h-parts">What’s inside an astrolabe</h2>
+  <p class="sub">Keep scrolling and it comes apart into its five layers.</p>
   <article class="part" data-part="0"><span class="layer">Layer 1, at the back</span><h3>Mater</h3><p class="aka">Latin for mother. In Arabic, umm.</p><p>The body: a brass dish with a raised rim called the limb, marked in 24 hours and 360 degrees. Everything else sits inside it, and the ring at the top lets it hang true.</p></article>
   <article class="part" data-part="1"><span class="layer">Layer 2</span><h3>Plate</h3><p class="aka">Also tympan. One per latitude.</p><p>A flat map of the sky as seen from one place. The nested circles are heights above the horizon in steps of 5 degrees, closing on the point overhead. Travel far enough north or south and you swap the plate.</p></article>
   <article class="part" data-part="2"><span class="layer">Layer 3</span><h3>Rete</h3><p class="aka">Latin for net. Arabic makers called it the spider.</p><p>A star map with the metal cut away so the plate shows through. Each pointer ends on one bright star. The off-centre ring is the Sun&rsquo;s yearly path, divided into twelve signs. One full turn of the rete is one day.</p></article>
@@ -223,8 +225,8 @@ button,input,select{font:inherit;color:inherit}
 .lat .fitted{font:600 13px/1 var(--ui);color:var(--lapis);padding:9px 0;display:inline-block}
 </style>
 <section id="readings" aria-labelledby="h-read">
-  <h2 id="h-read">Three readings to try</h2>
-  <p class="sub">Each one sets the instrument for you and shows its working, step by step.</p>
+  <h2 id="h-read">Learn to use it in three steps</h2>
+  <p class="sub">Find a sunrise, tell the time at night, then see what changes in another city.</p>
   <div class="tabs" role="tablist" aria-label="Readings">
     <button role="tab" id="tab0" aria-controls="pan0" aria-selected="true">Find a sunrise</button>
     <button role="tab" id="tab1" aria-controls="pan1" aria-selected="false" tabindex="-1">Tell time by a star</button>
@@ -297,7 +299,7 @@ button,input,select{font:inherit;color:inherit}
 </style>
 <section class="wide" id="history" aria-labelledby="h-hist">
   <div class="in">
-    <h2 id="h-hist">A sphere, pressed flat</h2>
+    <h2 id="h-hist">How the sky fits on a flat disc</h2>
     <div class="proj">
       <p class="sub" style="margin:0 0 18px">Stand at the south pole of the sky and look up through the equator. Where your line of sight crosses that flat plane, make a mark. Every circle on the plate is drawn this way.</p>
       <svg viewBox="0 0 380 300" role="img" aria-labelledby="projdesc">
@@ -377,8 +379,8 @@ footer p{max-width:1120px;margin:0 auto}
 <section class="wide" id="visit" aria-labelledby="h-visit">
   <div class="in">
     <div style="grid-column:1/-1">
-      <h2 id="h-visit">Hold one in the Meridian Room</h2>
-      <p class="sub">Forty-minute weekend sessions with a brass replica you set yourself. Six people at most, so everyone gets a turn.</p>
+      <h2 id="h-visit">Try a real one at the museum</h2>
+      <p class="sub">Book a 40 minute weekend session and use a brass replica yourself. Groups are six people at most.</p>
       <p class="concept">The Meridian Room and its sessions are invented for this concept site. Nothing you enter here is sent anywhere.</p>
     </div>
     <form id="book" novalidate>
@@ -416,7 +418,7 @@ footer p{max-width:1120px;margin:0 auto}
 </section>
 </main>
 
-<footer><p>Star Taker is a concept exhibit site. Concept and design by Bahar Javadnia. The instrument is calculated live in your browser. Sun and star positions are good to a few minutes of time.</p></footer>
+<footer><p>Star Taker is a concept website for a science museum. Concept and design by Bahar Javadnia. The instrument is calculated live in your browser. Sun and star positions are good to a few minutes of time.</p></footer>
 
 <script src="three.min.js"></script>
 <script>
