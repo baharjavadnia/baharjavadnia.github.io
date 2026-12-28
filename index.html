@@ -370,6 +370,8 @@ main:focus { outline: none; }
 .frame { position: relative; z-index: 1; display: block; padding: 14px; background: var(--paper) var(--t-card); box-shadow: var(--shadow); transition: box-shadow .5s var(--ease); }
 .shot button:hover .frame, .shot button:focus-visible .frame { box-shadow: var(--lift); }
 .frame img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.shot.wide { grid-column: 1 / -1; }
+@media (min-width: 641px) { .shot.wide img { aspect-ratio: 1600 / 860; } }
 /* Album photo corners */
 .corners { position: absolute; inset: -4px; z-index: 2; pointer-events: none; --c: var(--corner);
   background: linear-gradient(135deg, var(--c) 50%, transparent 50.5%) left top / 22px 22px no-repeat, linear-gradient(225deg, var(--c) 50%, transparent 50.5%) right top / 22px 22px no-repeat, linear-gradient(45deg, var(--c) 50%, transparent 50.5%) left bottom / 22px 22px no-repeat, linear-gradient(315deg, var(--c) 50%, transparent 50.5%) right bottom / 22px 22px no-repeat; }
@@ -405,6 +407,7 @@ main:focus { outline: none; }
       <article class="shot reveal"><button type="button" data-case="startaker"><span class="frame"><span class="corners" aria-hidden="true"></span><span class="ph"><img src="assets/work/startaker-cover.jpg" alt="Online museum exhibit with a 3D astrolabe" loading="lazy"></span></span><span class="cap2"><b>Star Taker</b><i>Museum website concept · Solo</i></span><span class="slip">An online exhibit about the astrolabe, a tool for telling time by the stars.</span></button></article>
       <article class="shot reveal"><button type="button" data-case="okayed"><span class="frame"><span class="corners" aria-hidden="true"></span><span class="ph"><img src="assets/work/okayed-cover.jpg" alt="Okayed website with a design being reviewed by a client" loading="lazy"></span></span><span class="cap2"><b>Okayed</b><i>SaaS website concept · Solo</i></span><span class="slip">A website for a tool that puts client feedback on the design itself.</span></button></article>
       <article class="shot reveal"><button type="button" data-case="keyhook"><span class="frame"><span class="corners" aria-hidden="true"></span><span class="ph"><img src="assets/work/keyhook-cover.jpg" alt="Hotel dashboard: a painting of a bay on the left, and on the right one problem to sort out with one button" loading="lazy"></span></span><span class="cap2"><b>Keyhook</b><i>Dashboard concept · Solo</i></span><span class="slip">A dashboard for small hotels that shows one task at a time.</span></button></article>
+      <article class="shot wide reveal"><button type="button" data-case="layeh"><span class="frame"><span class="corners" aria-hidden="true"></span><span class="ph"><picture><source media="(min-width: 641px)" srcset="assets/work/layeh-wide.jpg"><img src="assets/work/layeh-cover.jpg" alt="Persian café menu showing a saffron latte as full-screen bands of saffron, milk, espresso and foam, with its name in huge letters" loading="lazy"></picture></span></span><span class="cap2"><b>Layeh</b><i>Café menu concept, in Persian · Solo</i></span><span class="slip">A Persian café menu that shows what’s inside each cup.</span></button></article>
       <div class="more rough reveal">
         <h3 class="h3">More work on Behance and Dribbble</h3>
         <div class="row"><a class="btn ink" href="https://www.behance.net/baharjavadniauix">Behance ↗</a><a class="btn" href="https://dribbble.com/baharjavadnia">Dribbble ↗</a></div>
@@ -870,7 +873,7 @@ dialog.viewer::backdrop { background: var(--cream); }
 </style>
 <dialog class="viewer" id="case" aria-labelledby="case-title">
   <div class="v-top">
-    <p class="v-count label">Project <b id="v-idx">1</b> of 10</p>
+    <p class="v-count label">Project <b id="v-idx">1</b> of 11</p>
     <button class="v-proj" id="v-prev" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="v-prev-name"></span></button>
     <button class="v-proj" id="v-next" type="button"><span id="v-next-name"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <button class="icon-btn" id="v-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -1001,9 +1004,13 @@ dialog.viewer::backdrop { background: var(--cream); }
     keyhook: { t: 'Keyhook', one: 'A dashboard for small hotels that shows one task at a time.', f: [['Type', 'SaaS dashboard, concept'], ['Team', 'Solo project'], ['Focus', 'Product design, visual design']],
       c: 'At a hotel desk, guests are arriving, rooms need cleaning and bills need paying, often all at once. I designed Keyhook to show the next thing to do and keep the rest one press away.',
       d: ['Each main page has one painting, one sentence and one job. Laundry means cleaning, parasols mean guests and a lemon harvest means money.', 'The Today page shows one problem and the button that fixes it, such as a room that isn’t clean for a guest arriving at 14:00.', 'Four paintings lead to the four kinds of room, each with its own weekly calendar.', 'Price rules are written as sentences: “When the hotel is at least 75% full, add 15%.”'],
-      g: ['keyhook-1', 'keyhook-2', 'keyhook-3'], u: 'keyhook/index.html', l: 'Open the live dashboard ↗' }
+      g: ['keyhook-1', 'keyhook-2', 'keyhook-3'], u: 'keyhook/index.html', l: 'Open the live dashboard ↗' },
+    layeh: { t: 'Layeh', one: 'A Persian café menu that shows what’s inside each cup.', f: [['Type', 'Interactive menu website, concept'], ['Team', 'Solo project'], ['Focus', 'Interaction, Persian typography, UX writing']],
+      c: 'Plenty of people order the same coffee every time because the menu never says how a cortado differs from a latte. Layeh means “layer” in Persian. In this menu for a made-up café, the whole screen shows you what’s in the cup.',
+      d: ['Drag the milk up and an espresso turns into a macchiato, a cortado, a cappuccino and then a latte. The name and price change with it.', 'The name of each drink runs through its layers and changes colour in every one.', 'The descriptions sound like a barista talking to you, not a list of ingredients.', 'All 25 items can be searched and filtered, for example by “no dairy”. The order tray has a large-text page to show at the counter.'],
+      g: ['layeh-1', 'layeh-2', 'layeh-3'], u: 'layeh/index.html', l: 'Open the live menu ↗' }
   };
-  var order = ['ilearn', 'unimind', 'tripo', 'flowpay', 'savely', 'aurex', 'unpair', 'startaker', 'okayed', 'keyhook'];
+  var order = ['ilearn', 'unimind', 'tripo', 'flowpay', 'savely', 'aurex', 'unpair', 'startaker', 'okayed', 'keyhook', 'layeh'];
   var dlg = document.getElementById('case'), track = document.getElementById('v-track'), dots = document.getElementById('v-dots');
   var left = document.getElementById('v-left'), right = document.getElementById('v-right'), info = document.getElementById('v-info');
   var cur = 0, opener = null;

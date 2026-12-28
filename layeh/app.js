@@ -1,0 +1,294 @@
+(() => {
+const $ = s => document.querySelector(s), fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const byId = Object.fromEntries(MENU.map(m => [m.id, m]));
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const INK = '#2A0D08', isDrink = m => m.cat !== 'cake' && m.cat !== 'food';
+const FAMILY = MENU.filter(m => !m.fill), FOAM_AT = FAMILY.map(m => [m.L[1][1], m.L[2][1]]); // خانواده‌ی شیر و اسپرسو
+const MAXMILK = 188, FULL = 36 + MAXMILK + 20;
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const css = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+const lerp = (a, b, t) => a + (b - a) * t, mixc = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const PTS = Array.from({ length: 90 }, () => [rnd(), rnd(), rnd(), rnd()]);
+
+/* ---------- لیوان کوچک ---------- */
+const shares = m => { const t = m.L.reduce((s, l) => s + l[1], 0), f = m.fill || .12 + .8 * t / FULL; return m.L.map(l => [l[0], l[1] / t * f]); };
+function mini(m) {
+  let y = 0, st = [];
+  for (const [k, s] of shares(m)) { if (!s) continue; const a = y * 100; y += Math.max(s, .05); st.push(`${ING[k].c} ${a}% ${y * 100}%`); }
+  const rest = isDrink(m) ? 'rgba(150,120,110,.28)' : 'transparent';
+  st.push(`${rest} ${y * 100}% 100%`);
+  return `<span class="mini${isDrink(m) ? '' : ' block'}" aria-hidden="true" style="background-image:linear-gradient(to top,${st.join(',')})"></span>`;
+}
+
+/* ---------- صحنه ---------- */
+const cv = $('#cv'), g = cv.getContext('2d'), stage = $('#stage'), N = 56, SLOTS = 6;
+let W = 0, H = 0, dpr = 1, cur = null, milk = 0, dragging = false, stir = 0, stirUntil = 0, raf = 0, seen = true, last = 0, T = 0;
+let air = rgb('#FF7A3D'), airT = air, nameY = 0, names = [], sx = 0;
+const B = Array.from({ length: SLOTS }, () => ({ h: 0, v: 0, t: 0, c: rgb('#FFFFFF'), ct: rgb('#FFFFFF'), k: '', key: '', a: 0, soft: 1, u: new Float32Array(N + 1), w: new Float32Array(N + 1), i: rgb(INK), it: rgb(INK) }));
+const small = () => W < 720;
+const room = () => H - (small() ? 178 : 160);
+const foamFor = x => { for (let i = 1; i < FOAM_AT.length; i++) { const [a, f] = FOAM_AT[i - 1], [b, e] = FOAM_AT[i]; if (x <= b) return lerp(f, e, (x - a) / (b - a)); } return FOAM_AT.at(-1)[1]; };
+
+function targets() {
+  const R = room(); let L;
+  if (!cur.fill) L = [['espresso', 36 / FULL * R], ['milk', milk / FULL * R], [milk < 5 ? 'crema' : 'foam', Math.max(foamFor(milk) / FULL * R, 14)]];
+  else { const t = cur.L.reduce((s, l) => s + l[1], 0); L = cur.L.map(l => [l[0], l[1] / t * cur.fill * R]); }
+  B.forEach((b, i) => {
+    const l = L[i]; b.t = l ? l[1] : 0; if (!l) return;
+    const G = ING[l[0]]; b.ct = rgb(G.c); b.it = rgb(G.t || INK); b.soft = isDrink(cur) ? 1 : 0;
+    if (b.key !== l[0]) { b.key = l[0]; b.k = G.k || ''; b.a = 0; if (b.h < 2) { b.c = b.ct; b.i = b.it; } }
+  });
+  wake();
+}
+function splash(x, f, r = 5) {
+  const j = clamp(x / W, 0, 1) * N;
+  for (const b of B) if (b.soft) for (let i = 0; i <= N; i++) { const d = (i - j) / r; b.w[i] += f * Math.exp(-d * d); }
+  wake();
+}
+function slosh(f) { for (const b of B) if (b.soft) for (let i = 0; i <= N; i++) b.w[i] += f * (i / N - .5) * 2; wake(); }
+
+function fit(txt) { // اندازه‌ی اسم، تا جا برای برچسب لایه‌ها بمونه
+  const lines = small() && txt.includes(' ') ? txt.split(/ (.*)/).filter(Boolean) : [txt];
+  g.font = '900 100px Ray';
+  const w = Math.max(...lines.map(l => g.measureText(l).width));
+  const free = W - (small() ? 16 + 112 : W * .034 + 270);
+  return { lines, size: Math.min(free / w * 100, H * (small() ? .21 : .42) , small() ? 150 : 330) };
+}
+function setName(txt) {
+  if (names[0]?.txt === txt) return;
+  names.unshift({ txt, a: 0, ...fit(txt) }); names.length = Math.min(names.length, 3);
+}
+function drawName(off, bg, ink) { // محو شدن با رنگ، نه شفافیت؛ وگرنه محل اتصال حرف‌ها تیره می‌شه
+  g.textAlign = 'right'; g.textBaseline = 'middle'; g.direction = 'rtl';
+  const x = W - (small() ? 16 : Math.max(16, W * .034)) + off;
+  [...names].reverse().forEach(n => {
+    const k = n !== names[0], e = k ? n.a : 1 - (1 - n.a) ** 3; if (e < .01) return;
+    g.fillStyle = css(mixc(bg, ink, e)); g.font = `900 ${n.size}px Ray`;
+    const lh = n.size * 1.02, y0 = nameY - (n.lines.length - 1) * lh / 2 + (k ? (1 - e) * 90 : (1 - e) * -70);
+    n.lines.forEach((l, i) => g.fillText(l, x, y0 + i * lh));
+  });
+}
+const blob = (x, y, r) => { g.moveTo(x + r, y); g.arc(x, y, r, 0, 6.3); };
+function bits(b, bot, lum) { // بافت هر ماده
+  const h = b.h, top = bot - h, d = `rgba(60,15,5,`, l = `rgba(255,255,255,`, n = Math.round(clamp(W * h / 9000, 8, 80));
+  g.globalAlpha = b.a * (1 - stir * .8);
+  const each = (m, f) => { for (let i = 0; i < Math.min(m, 90); i++) { const [p, q, r, s] = PTS[i]; f(p * W, bot - q * h, r, s, i); } };
+  g.beginPath();
+  if (b.k === 'foam') { g.fillStyle = d + (lum ? '.07)' : '.12)'); each(n, (x, y, r) => blob(x, y, 3 + r * Math.min(13, h * .2))); g.fill(); }
+  else if (b.k === 'fizz') { g.strokeStyle = l + '.9)'; g.lineWidth = 2; each(n * .8, (x, y, r, s) => { const yy = bot - ((bot - y + T * (18 + r * 34)) % h); blob(x + Math.sin(T * 2 + s * 9) * 3, yy, 2 + r * 6); }); g.stroke(); }
+  else if (b.k === 'ice') { const z = clamp(W * .07, 44, 92), m = Math.ceil(W / z / 1.5);
+    for (let i = 0; i < m; i++) { const [, q, r, s] = PTS[i], x = (i + .5 + (r - .5) * .5) * W / m, y = top + z * .5 + q * Math.max(0, h - z) + Math.sin(T * 1.1 + s * 9) * 4;
+      g.save(); g.translate(x, y); g.rotate((s - .5) * 1.4 + Math.sin(T * .7 + r * 9) * .06 + sx * .0006); g.fillStyle = l + '.6)'; g.beginPath(); g.roundRect(-z / 2, -z / 2, z, z, z * .16); g.fill(); g.fillStyle = l + '.6)'; g.beginPath(); g.roundRect(-z * .36, -z * .36, z * .3, z * .1, z * .05); g.fill(); g.restore(); } }
+  else if (b.k === 'crumb') { g.fillStyle = lum ? d + '.13)' : l + '.2)'; each(n * 1.6, (x, y, r, s) => { g.moveTo(x, y); g.lineTo(x + 5 + r * 9, y + 2 - s * 6); g.lineTo(x + 3 + s * 5, y + 5 + r * 7); }); g.fill(); }
+  else if (b.k === 'bread') { g.fillStyle = l + '.3)'; each(n, (x, y, r, s) => { g.moveTo(x, y); g.ellipse(x, y, 5 + r * 22, 3 + s * 8, (s - .5) * .7, 0, 6.3); }); g.fill(); }
+  else if (b.k === 'cream') { g.strokeStyle = d + '.07)'; g.lineWidth = 5; g.lineCap = 'round'; each(n * .5, (x, y, r) => { g.moveTo(x, y); g.quadraticCurveTo(x + 30 + r * 40, y + 12, x + 70 + r * 80, y); }); g.stroke(); }
+  else if (b.k === 'seed') { g.fillStyle = lum ? d + '.25)' : 'rgba(255,225,150,.75)'; each(n * .9, (x, y, r, s) => { g.moveTo(x, y); g.ellipse(x, y, 4.5, 2.4, s * 3, 0, 6.3); }); g.fill(); }
+  else if (b.k === 'chia') { g.fillStyle = l + '.65)'; each(90, (x, y) => blob(x, y + Math.sin(T + x) * 3, 9)); g.fill(); g.beginPath(); g.fillStyle = '#3A2A1C'; each(90, (x, y) => blob(x, y + Math.sin(T + x) * 3, 3)); g.fill(); }
+  else if (b.k === 'leaf') { g.fillStyle = lum ? 'rgba(80,120,20,.4)' : 'rgba(10,60,30,.32)'; each(n * .45, (x, y, r, s) => { const a = s * 6.3 + Math.sin(T * .5 + r * 7) * .1, z = 16 + r * 24, c = Math.cos(a), o = Math.sin(a); g.moveTo(x - c * z, y - o * z); g.quadraticCurveTo(x + o * z * .6, y - c * z * .6, x + c * z, y + o * z); g.quadraticCurveTo(x - o * z * .6, y + c * z * .6, x - c * z, y - o * z); }); g.fill(); }
+  else if (b.k === 'carrot') { g.lineCap = 'round'; g.lineWidth = 5; g.strokeStyle = 'rgba(255,170,50,.9)'; each(n, (x, y, r, s) => { g.moveTo(x, y); g.lineTo(x + 10 + r * 14, y + (s - .5) * 16); }); g.stroke(); g.beginPath(); g.fillStyle = 'rgba(70,25,5,.4)'; each(n * .5, (x, y, r, s) => blob(W - x, y, 3 + s * 5)); g.fill(); }
+  else if (b.k === 'egg') { const r = Math.min(h * .4, 58); g.fillStyle = '#FFAE1F'; for (let i = 0; i < Math.ceil(W / 330); i++) { const x = (i + .5) * 330 + PTS[i][0] * 60 - 30; g.moveTo(x + r * 1.5, bot - h * .5); g.ellipse(x, bot - h * .5, r * 1.5, r, 0, 0, 6.3); } g.fill(); }
+  g.globalAlpha = 1;
+}
+
+function step(dt) {
+  const calm = still.matches; let busy = calm ? 0 : 1;
+  const mt = T < stirUntil ? 1 : 0; stir = calm ? mt : lerp(stir, mt, 1 - Math.exp(-dt * (mt ? 3.2 : 1.6)));
+  if (stir > .004 && mt) busy = 1;
+  if (mt && !calm) { const x = (Math.sin(T * 7) * .42 + .5) * W; splash(x, Math.cos(T * 7) * 62, 6); }
+  const e = 1 - Math.exp(-dt * 7);
+  const sub = Math.ceil(dt / .009), sd = dt / sub;
+  air = calm ? airT : mixc(air, airT, e);
+  for (const b of B) {
+    if (calm) { b.h = b.t; b.c = b.ct; b.i = b.it; b.a = 1; b.u.fill(0); b.w.fill(0); continue; }
+    if (dragging) { b.h = lerp(b.h, b.t, 1 - Math.exp(-dt * 26)); b.v = 0; }
+    else for (let k = 0; k < sub; k++) { b.v += ((b.t - b.h) * 95 - b.v * 12) * sd; b.h = Math.max(0, b.h + b.v * sd); }
+    b.c = mixc(b.c, b.ct, e); b.i = mixc(b.i, b.it, e); b.a = Math.min(1, b.a + dt * 1.8);
+    for (let k = 0; k < sub; k++) {
+      const u = b.u, w = b.w, s = sd;
+      for (let i = 0; i <= N; i++) { const l = u[Math.max(0, i - 1)], r = u[Math.min(N, i + 1)]; w[i] += ((l + r - 2 * u[i]) * 420 - u[i] * 16 - w[i] * 1.9) * s; }
+      for (let i = 0; i <= N; i++) u[i] = clamp(u[i] + w[i] * s, -46, 46);
+    }
+  }
+  names.forEach((n, k) => n.a = calm ? (k ? 0 : 1) : k ? Math.max(0, n.a - dt * 4.5) : Math.min(1, n.a + dt * 2.6));
+  if (names.length > 1 && names.at(-1).a <= 0) names.pop();
+  const tot = B.reduce((s, b) => s + b.h, 0), n = names[0];
+  if (n) { const blk = n.size * (n.lines.length > 1 ? 2 : 1) * .5, want = clamp(H - tot + tot * .36, (small() ? 112 : 92) + blk, H - blk * .86); nameY = calm || !nameY ? want : lerp(nameY, want, 1 - Math.exp(-dt * 6)); }
+  sx *= Math.exp(-dt * 3);
+  return busy;
+}
+function draw() {
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = css(air); g.fillRect(0, 0, W, H);
+  const tot = B.reduce((s, b) => s + b.h, 0) || 1, avg = [0, 1, 2].map(i => B.reduce((s, b) => s + b.c[i] * b.h, 0) / tot);
+  const avgInk = avg[0] * .3 + avg[1] * .59 + avg[2] * .11 > 130 ? rgb(INK) : rgb('#FFF3E0');
+  const S = []; let base = H, low = null; const bot = [];
+  B.forEach((b, i) => {
+    bot[i] = base; base -= b.h; const s = new Float32Array(N + 1), z = clamp(b.h / 16, 0, 1);
+    for (let j = 0; j <= N; j++) {
+      const x = j / N * W, amb = still.matches ? 0 : Math.sin(x * .008 + T * 1.1 + i * 1.9) * 3.4 + Math.sin(x * .017 - T * .8 + i) * 1.8;
+      const rough = (PTS[(j * 7 + i * 13) % 90][0] - .5) * 9 + Math.sin(j * .5 + i * 2) * 4;
+      let y = base - z * (b.soft ? b.u[j] + amb : rough); if (low) y = Math.min(y, low[j]); s[j] = y;
+    }
+    S[i] = low = s;
+  });
+  const line = (s, rev) => { for (let j = 0; j <= N; j++) { const q = rev ? N - j : j; g.lineTo(q / N * W, s[q]); } };
+  drawName(0, air, rgb(INK));
+  const k0 = small() ? 3 : 7;
+  for (let i = 0; i < SLOTS; i++) {
+    const b = B[i]; if (b.h < .6) continue;
+    const c = mixc(b.c, avg, stir), ink = mixc(b.i, avgInk, stir), lum = c[0] * .3 + c[1] * .59 + c[2] * .11 > 130;
+    g.save(); g.beginPath(); g.moveTo(0, S[i][0]); line(S[i]); if (i) line(S[i - 1], true); else { g.lineTo(W, H + 2); g.lineTo(0, H + 2); } g.closePath();
+    g.fillStyle = css(c); g.fill(); g.strokeStyle = css(c); g.lineWidth = 1; g.stroke(); g.clip();
+    if (b.k) bits(b, bot[i], lum);
+    drawName((i % 2 ? -k0 : k0) + b.u[N >> 1] * .12, c, ink); // شکست نور: هر لایه اسم رو کمی جابه‌جا می‌کنه
+    g.restore();
+  }
+  place(bot);
+}
+/* برچسب لایه‌ها و دستگیره */
+let labs = [];
+function buildLabels() {
+  const L = cur.fill ? cur.L : FAMILY.reduce((a, m) => Math.abs(m.L[1][1] - milk) < Math.abs(a.L[1][1] - milk) ? m : a).L;
+  $('#labels').innerHTML = ''; labs = [];
+  for (let i = L.length - 1; i >= 0; i--) {
+    const [k, s, q] = L[i]; if (!s) continue;
+    const li = document.createElement('li'); li.innerHTML = ING[k].n + (q ? ` <small>${q}</small>` : ''); $('#labels').append(li); labs.push({ li, i });
+  }
+}
+function place(bot) {
+  const h = small() ? 38 : 26; let floor = H - 6; const out = [];
+  for (const l of [...labs].reverse()) { const b = B[l.i], y = Math.min(bot[l.i] - b.h / 2 - h / 2, floor - h); floor = y; out.push([l, y]); }
+  for (const [l, y] of out) {
+    const mid = y + h / 2, own = B.findIndex((b, i) => b.h > 1 && mid <= bot[i] && mid > bot[i] - b.h), c = own < 0 ? rgb(INK) : B[own].i;
+    l.li.style.transform = `translateY(${y.toFixed(1)}px)`; l.li.style.color = css(c); l.li.style.opacity = 1 - stir;
+  }
+  if (!pull.hidden) { const top = Math.min(H - B.reduce((s, b) => s + b.h, 0), floor); pull.style.transform = `translateY(${(top - (small() ? 54 : 64)).toFixed(1)}px)`; }
+}
+function frame(t) {
+  raf = 0; const dt = Math.min(.1, (t - last) / 1000 || .016); last = t; T += dt;
+  const busy = step(dt); draw(); if ((busy || T < stirUntil) && seen && !document.hidden) wake();
+}
+function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+function size() {
+  const r = stage.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr; names = names.slice(0, 1).map(n => ({ ...n, ...fit(n.txt) })); nameY = 0; if (cur) targets();
+}
+
+/* ---------- انتخاب ---------- */
+const pull = $('#pull');
+function info() {
+  $('#title').textContent = cur.n; $('#desc').textContent = cur.d;
+  $('#tags').textContent = cur.tags.map(t => TAGS[t]).join('، ');
+  $('#price').textContent = fa(cur.p) + ' هزار تومان'; $('#stir').hidden = !isDrink(cur) || cur.L.length < 2; pull.hidden = !!cur.fill;
+  pull.setAttribute('aria-valuenow', Math.round(milk)); pull.setAttribute('aria-valuetext', `${cur.n}، ${fa(Math.round(milk))} میلی شیر`);
+  airT = rgb(cur.air); document.documentElement.style.setProperty('--air', cur.air); $('meta[name=theme-color]').content = cur.air;
+  setName(cur.n); buildLabels();
+  document.querySelectorAll('#rail button').forEach(b => { const on = b.dataset.id === cur.id; b.setAttribute('aria-pressed', on);
+    if (on) { const R = $('#rail'), a = b.getBoundingClientRect(), c = R.getBoundingClientRect(); R.scrollBy({ left: a.left + a.width / 2 - c.left - c.width / 2, behavior: still.matches ? 'auto' : 'smooth' }); } });
+}
+function pick(id, dir = 1) {
+  const m = byId[id]; if (!m) return; const newCat = !cur || cur.cat !== m.cat; cur = m; stirUntil = 0;
+  if (!m.fill) milk = m.L[1][1];
+  if (newCat) { rail(); document.querySelectorAll('#cats button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === m.cat)); }
+  info(); targets(); if (!still.matches) slosh(130 * dir);
+  try { history.replaceState(null, '', '#' + id); } catch {}
+}
+function go(d) { const L = MENU.filter(m => m.cat === cur.cat), i = L.indexOf(cur); pick(L[(i + d + L.length) % L.length].id, d); }
+function rail() { $('#rail').innerHTML = MENU.filter(m => m.cat === cur.cat).map(m => `<button type="button" data-id="${m.id}">${mini(m)}${m.n}</button>`).join(''); }
+$('#rail').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); };
+$('#cats').innerHTML = CATS.map(c => `<button type="button" data-c="${c.id}">${c.n}</button>`).join('');
+$('#cats').onclick = e => { const b = e.target.closest('button'); if (b) pick(MENU.find(m => m.cat === b.dataset.c).id); };
+$('#stir').onclick = () => { stirUntil = T + 2.1; wake(); if (still.matches) setTimeout(() => { stirUntil = 0; T += 3; wake(); }, 1500); };
+
+/* کشیدن مرز شیر */
+const nearest = () => FAMILY.reduce((a, m) => Math.abs(m.L[1][1] - milk) < Math.abs(a.L[1][1] - milk) ? m : a);
+let py = 0, pm = 0;
+pull.onpointerdown = e => { dragging = true; py = e.clientY; pm = milk; pull.setPointerCapture(e.pointerId); e.stopPropagation(); };
+pull.onpointermove = e => {
+  if (!dragging) return;
+  milk = clamp(pm + (py - e.clientY) / room() * FULL, 0, MAXMILK); splash(W * .12, (e.movementY || 0) * -3, 7);
+  const n = nearest(); if (n !== cur) { cur = n; info(); } targets();
+};
+pull.onpointerup = pull.onpointercancel = () => { if (!dragging) return; dragging = false; pick(cur.id); };
+pull.onkeydown = e => {
+  const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation();
+  const n = FAMILY[clamp(FAMILY.indexOf(cur) + d, 0, FAMILY.length - 1)]; pick(n.id);
+};
+/* موج با نشانگر، ورق زدن با کشیدن */
+let lx = null, ly = 0, dx0 = null, dy0 = 0;
+stage.addEventListener('pointermove', e => {
+  if (still.matches || dragging) return; const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (lx !== null) { const f = clamp(y - ly, -30, 30) + clamp(Math.abs(x - lx), 0, 30) * .5; splash(x, -f * 2.2, 4); sx += clamp(x - lx, -40, 40); } lx = x; ly = y;
+});
+stage.addEventListener('pointerleave', () => lx = null);
+stage.addEventListener('pointerdown', e => { if (!e.target.closest('a,button')) { dx0 = e.clientX; dy0 = e.clientY; } });
+addEventListener('pointerup', e => {
+  if (dx0 === null) return; const d = e.clientX - dx0, v = e.clientY - dy0; dx0 = null;
+  if (Math.abs(d) > 50 && Math.abs(d) > Math.abs(v) * 1.4) go(d > 0 ? 1 : -1); else if (Math.abs(d) < 8 && !still.matches) splash(e.clientX, 260, 3);
+});
+addEventListener('keydown', e => {
+  if (e.target.closest('input,dialog') || scrollY > innerHeight / 2 || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === 'ArrowLeft') go(1); else if (e.key === 'ArrowRight') go(-1);
+});
+new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }).observe(stage);
+document.addEventListener('visibilitychange', wake); new ResizeObserver(size).observe(stage);
+
+/* ---------- کل منو ---------- */
+const norm = s => s.replace(/[\u200c\s]+/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/زعفران/g, 'زعفرون').replace(/نان/g, 'نون').replace(/ه‌ی|ۀ/g, 'ه').trim();
+const text = m => norm([m.n, m.d, ...m.L.filter(l => l[1]).map(l => ING[l[0]].n), CATS.find(c => c.id === m.cat).full].join(' '));
+const on = new Set();
+const plus = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>';
+function list() {
+  const q = norm($('#q').value), ok = MENU.filter(m => [...on].every(t => m.tags.includes(t)) && (!q || text(m).includes(q)));
+  $('#list').innerHTML = CATS.map(c => { const L = ok.filter(m => m.cat === c.id); return !L.length ? '' : `<section class="group"><h2>${c.full}</h2><ul class="rows">${L.map(m => `<li>${mini(m)}<div><button class="open" type="button" data-open="${m.id}">${m.n}</button><p class="of">${[...new Set([...m.L].filter(l => l[1]).map(l => ING[l[0]].n))].join('، ')}</p>${m.tags.length ? `<p class="tg">${m.tags.map(t => TAGS[t]).join('، ')}</p>` : ''}</div><div class="buy"><span>${fa(m.p)}</span><button class="plus" type="button" data-add="${m.id}" aria-label="${m.n} رو بذار توی سینی">${plus}</button></div></li>`).join('')}</ul></section>`; }).join('');
+  $('#none').hidden = ok.length > 0;
+}
+$('#chips').innerHTML = Object.entries(TAGS).map(([k, v]) => `<button type="button" aria-pressed="false" data-t="${k}">${v}</button>`).join('');
+$('#chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t; on.has(t) ? on.delete(t) : on.add(t); b.setAttribute('aria-pressed', on.has(t)); list(); };
+$('#q').oninput = list;
+$('#clear').onclick = () => { on.clear(); $('#q').value = ''; document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', false)); list(); };
+$('#list').onclick = e => {
+  const a = e.target.closest('[data-add]'), o = e.target.closest('[data-open]');
+  if (a) add(a.dataset.add); else if (o) { pick(o.dataset.open); scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); }
+};
+
+/* ---------- سینی ---------- */
+let tray = {}; try { tray = JSON.parse(localStorage.getItem('layeh-tray')) || {}; } catch {}
+for (const k in tray) if (!byId[k] || !(tray[k] > 0)) delete tray[k];
+const dlg = $('#tray');
+function save() {
+  try { localStorage.setItem('layeh-tray', JSON.stringify(tray)); } catch {}
+  const E = Object.entries(tray), n = E.reduce((s, [, q]) => s + q, 0); $('#tray-n').textContent = fa(n);
+  $('#tray-list').innerHTML = E.map(([k, q]) => { const m = byId[k]; return `<li>${mini(m)}<div><b>${m.n}</b><small>${fa(m.p * q)} هزار تومان</small></div><div class="qty"><button type="button" data-q="1" data-id="${k}" aria-label="یکی بیشتر ${m.n}">${plus}</button><span>${fa(q)}</span><button type="button" data-q="-1" data-id="${k}" aria-label="یکی کمتر ${m.n}">${plus.replace("M10 3v14","")}</button></div></li>`; }).join('');
+  $('#tray-list').hidden = !n; $('#tray-empty').hidden = !!n; $('#tray-foot').hidden = !n;
+  $('#sum').textContent = fa(E.reduce((s, [k, q]) => s + byId[k].p * q, 0).toString().replace(/\B(?=(\d{3})+$)/g, '٬')) + ' هزار تومان';
+}
+function add(id) {
+  tray[id] = (tray[id] || 0) + 1; save(); $('#say').textContent = byId[id].n + ' رو گذاشتیم توی سینی';
+  const b = $('#open-tray'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); fly();
+}
+function fly() { if (scrollY > innerHeight * .6) { const t = $('#toast') || Object.assign(document.body.appendChild(document.createElement('button')), { id: 'toast', type: 'button', onclick: openTray }); t.textContent = `${$('#tray-n').textContent} تا توی سینیته`; t.hidden = false; } }
+addEventListener('scroll', () => { const t = $('#toast'); if (t) t.hidden = scrollY < innerHeight * .6 || $('#tray-n').textContent === '۰'; }, { passive: true });
+function openTray() { big(false); dlg.showModal(); }
+function big(v) { dlg.classList.toggle('big', v); $('#show').textContent = v ? 'برگرد به سینی' : 'نشون باریستا بده'; $('#tray-h').textContent = v ? 'سفارش من' : 'سینی تو'; }
+$('#add').onclick = () => { add(cur.id); if (!still.matches) splash(W / 2, 330, 4); };
+$('#open-tray').onclick = openTray; $('#close-tray').onclick = () => dlg.close(); $('#show').onclick = () => big(!dlg.classList.contains('big'));
+dlg.onclick = e => { if (e.target === dlg && !dlg.classList.contains('big')) { const r = dlg.getBoundingClientRect(); if (e.clientX > r.right) dlg.close(); } };
+$('#tray-list').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; const { id, q } = b.dataset; tray[id] += +q; if (tray[id] < 1) delete tray[id]; save(); ($(`#tray-list [data-id="${id}"][data-q="${q}"]`) || $('#close-tray')).focus(); };
+
+/* ---------- روز ---------- */
+const DAY = [[8, 12, 'صبحانه', 'نون داغه و تخم‌مرغ به راهه', '#FF7A3D'], [12, 17, 'کار و قهوه', 'خلوته، لپ‌تاپت رو بیار', '#FFF3DF'], [17, 21, 'کیک و گپ', 'این موقع‌ها شلوغ می‌شیم', '#F0355A', '#fff'], [21, 23, 'قبل از خواب', 'قهوه و دمنوش داریم', '#3B140E', '#fff']];
+function day() {
+  const [h, mi] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format().split(':').map(Number), t = h + mi / 60;
+  const s = DAY.find(d => t >= d[0] && t < d[1]), clock = fa(`${h}:${String(mi).padStart(2, '0')}`);
+  $('#now').textContent = s ? `الان ساعت ${clock} به وقت تهرانه و بازیم. ${s[3]}.` : `الان ساعت ${clock} به وقت تهرانه و بسته‌ایم. ${t < 8 ? 'ساعت ۸ بیا، نون هم داغه.' : 'فردا از ۸ صبح دوباره هستیم.'}`;
+  $('#hours').innerHTML = DAY.map(d => `<li style="flex:${d[1] - d[0]} 1 0;background:${d[4]};color:${d[5] || INK}"><b>${d[2]}</b><span>${d[3]}<br>${fa(d[0])} تا ${fa(d[1])}</span></li>`).join('') + (s ? `<li class="pin" aria-hidden="true" style="${innerWidth <= 720 ? 'top' : 'right'}:${(t - 8) / 15 * 100}%"></li>` : '');
+}
+day(); setInterval(day, 60000); addEventListener('resize', day);
+
+list(); save();
+const start = byId[location.hash.slice(1)] ? location.hash.slice(1) : 'cappuccino';
+document.fonts.load('900 100px Ray', 'لایه').catch(() => {}).then(() => { size(); pick(start); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (byId[h] && h !== cur.id) pick(h); });
+})();
