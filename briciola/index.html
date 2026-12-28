@@ -20,19 +20,19 @@
 <body>
 <a class="skip" href="#menu">رفتن به کل منو</a>
 
-<section class="glass" id="top" aria-label="نمای لایه‌ها">
+<section class="glass" id="top" aria-label="نمای لایه ها">
   <div class="stage" id="stage">
     <canvas id="cv" aria-hidden="true"></canvas>
     <header class="bar">
       <a class="logo" href="#top">بریچولا</a>
-      <nav class="cats" id="cats" aria-label="دسته‌ها"></nav>
+      <nav class="cats" id="cats" aria-label="دسته ها"></nav>
       <div class="bar-end">
         <a class="all" href="#menu">کل منو</a>
         <button class="tray-btn" type="button" id="open-tray">سبد خرید <b id="tray-n">۰</b></button>
       </div>
     </header>
     <div class="vh" aria-live="polite"><h1 id="title"></h1><p id="feel"></p><ul id="scale"></ul></div>
-    <ul class="labels" id="labels" aria-label="لایه‌ها از بالا به پایین"></ul>
+    <ul class="labels" id="labels" aria-label="لایه ها از بالا به پایین"></ul>
     <button class="pull" id="pull" type="button" role="slider" aria-label="مقدار شیر" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="188">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"/></svg><span>مقدار شیر</span>
     </button>
@@ -51,24 +51,24 @@
 
 <main id="menu" tabindex="-1">
   <div class="find">
-    <label class="search"><span class="vh">جست‌وجو در منو</span>
+    <label class="search"><span class="vh">جستجو در منو</span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-      <input id="q" type="search" placeholder="چی دلت می‌خواد؟ مثلاً لاته" autocomplete="off">
+      <input id="q" type="search" placeholder="چی دلت میخواد؟ مثلاً لاته" autocomplete="off">
     </label>
     <div class="chips" id="chips" role="group" aria-label="فیلترها"></div>
   </div>
   <div id="list"></div>
-  <p class="none" id="none" hidden>چیزی نداریم که به همه‌ی اینا بخوره. <button type="button" id="clear">از اول بگردیم</button></p>
+  <p class="none" id="none" hidden>چیزی نداریم که به همه اینا بخوره. <button type="button" id="clear">از اول بگردیم</button></p>
 </main>
 
 <footer id="visit" aria-labelledby="day-h">
   <div class="foot-top"><h2 id="day-h">از صبح تا شب اینجاییم</h2><p class="now" id="now"></p></div>
   <div class="strip" id="strip"><svg id="waves" aria-hidden="true"></svg><ol class="hours" id="hours"></ol><span class="pin" id="pin" aria-hidden="true">الان</span></div>
   <dl class="facts">
-    <div><dt>آدرس</dt><dd>تهران، خیابان ایرانشهر، کوچه‌ی چینه، پلاک&nbsp;۴</dd></div>
+    <div><dt>آدرس</dt><dd>تهران، خیابان ایرانشهر، کوچه چینه، پلاک&nbsp;۴</dd></div>
     <div><dt>چقدر جا داریم؟</dt><dd>۳۲ نفر، تو حیاط برای ۶ نفر جا داریم.</dd></div>
-    <div><dt>با لپ‌تاپ میای؟</dt><dd>برو طبقه‌ی بالا؛ کنار همه‌ی میزها پریز هست.</dd></div>
-    <div><dt>سگ یا گربه داری؟</dt><dd>بیارش توی حیاط، براش آب می‌ذاریم.</dd></div>
+    <div><dt>با لپ تاپ میای؟</dt><dd>برو طبقه بالا؛ کنار همه میزها پریز هست.</dd></div>
+    <div><dt>سگ یا گربه داری؟</dt><dd>بیارش توی حیاط، براش آب میذاریم.</dd></div>
   </dl>
   <div class="foot-end"><p>طراحی شده توسط <a href="../fa/">بهار جوادنیا</a></p><a href="#top">برگرد بالا</a></div>
 </footer>
@@ -80,7 +80,7 @@
   <div class="tray-foot" id="tray-foot">
     <p class="sum"><span>جمع کل</span><b id="sum"></b></p>
     <button type="button" class="show" id="show">نمایش سفارش به صندوق</button>
-    <p class="note" id="note">سفارش آنلاین ثبت نمی‌شه. این صفحه رو سر صندوق نشون بده.</p>
+    <p class="note" id="note">سفارش آنلاین ثبت نمیشه. این صفحه رو سر صندوق نشون بده.</p>
   </div>
 </dialog>
 <dialog id="item" aria-labelledby="item-h">
@@ -89,12 +89,12 @@
   <div class="about">
     <h2 id="item-h" tabindex="-1" autofocus></h2>
     <p class="cost"><span id="item-p"></span><span id="item-sum"></span></p>
-    <h3>مواد تشکیل‌دهنده</h3>
+    <h3>مواد تشکیل دهنده</h3>
     <p id="item-g"></p>
     <h3>حسش</h3>
     <p id="item-f"></p>
     <ul class="meter" id="item-v"></ul>
-    <p class="by" id="item-by" hidden>عکس: <a href="photos/credits.html"><bdi>やましこ، CC BY-SA 2.0</bdi></a>، پس‌زمینه‌ش برداشته شده</p>
+    <p class="by" id="item-by" hidden>عکس: <a href="photos/credits.html"><bdi>やましこ، CC BY-SA 2.0</bdi></a>، پس زمینه برداشته شده</p>
     <div class="order">
       <button class="add" type="button" id="item-add"><span id="item-t"></span></button>
       <div class="qty" role="group" aria-label="تعداد"><button type="button" id="item-more" aria-label="یکی بیشتر"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button><output id="item-n">۱</output><button type="button" id="item-less" aria-label="یکی کمتر"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14"/></svg></button></div>

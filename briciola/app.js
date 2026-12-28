@@ -5,7 +5,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 let tray = {}; try { tray = JSON.parse(localStorage.getItem('briciola-tray')) || {}; } catch {}
 for (const k in tray) if (!byId[k] || !(tray[k] > 0)) delete tray[k];
 const INK = '#2A0D08', isDrink = m => !['cake', 'food', 'fast'].includes(m.cat);
-const FAMILY = MENU.filter(m => !m.fill), FOAM_AT = FAMILY.map(m => [m.L[1][1], m.L[2][1]]); // خانواده‌ی شیر و اسپرسو
+const FAMILY = MENU.filter(m => !m.fill), FOAM_AT = FAMILY.map(m => [m.L[1][1], m.L[2][1]]); // خانواده شیر و اسپرسو
 const MAXMILK = 188, FULL = 36 + MAXMILK + 20;
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const css = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
@@ -17,7 +17,7 @@ const PTS = Array.from({ length: 90 }, () => [rnd(), rnd(), rnd(), rnd()]);
 /* ---------- لیوان کوچک ---------- */
 const shares = m => { const t = m.L.reduce((s, l) => s + l[1], 0), f = m.fill || .12 + .8 * t / FULL; return m.L.map(l => [l[0], l[1] / t * f]); };
 function mini(m) {
-  // غذاها کل قد رو پر می‌کنن که بالای همه‌شون توی یه خط باشه؛ لیوان‌ها جای خالی دارن
+  // غذاها کل قد رو پر میکنن که بالای همه شون توی یه خط باشه؛ لیوان ها جای خالی دارن
   const L = shares(m).filter(l => l[1]).map(([k, s]) => [k, Math.max(s, .05)]), all = isDrink(m) ? 1 : L.reduce((t, l) => t + l[1], 0);
   let y = 0, st = [];
   for (const [k, s] of L) { const a = y * 100; y += s / all; st.push(`${ING[k].c} ${a}% ${y * 100}%`); }
@@ -54,7 +54,7 @@ function splash(x, f, r = 5) {
 }
 function slosh(f) { for (const b of B) if (b.soft) for (let i = 0; i <= N; i++) b.w[i] += f * (i / N - .5) * 2; wake(); }
 
-function fit(txt) { // اندازه‌ی اسم، تا جا برای برچسب لایه‌ها بمونه
+function fit(txt) { // اندازه اسم، تا جا برای برچسب لایه ها بمونه
   const lines = small() && txt.includes(' ') ? txt.split(/ (.*)/).filter(Boolean) : [txt];
   g.font = '900 100px Ray';
   const M = lines.map(l => g.measureText(l)), w = Math.max(...M.map(m => m.width));
@@ -65,7 +65,7 @@ function setName(txt) {
   if (names[0]?.txt === txt) return;
   names.unshift({ txt, m: cur, a: 0, ...fit(txt) }); names.length = Math.min(names.length, 3);
 }
-function details(n, x, y, bg, col) { // حس و سه میزان، زیر اسم؛ مقدارها برچسب پررنگ‌ان تا سریع دیده بشن
+function details(n, x, y, bg, col) { // حس و سه میزان، زیر اسم؛ مقدارها برچسب پررنگ ان تا سریع دیده بشن
   const s = small(), w = W < 350 ? 66 : s ? 78 : 112, m = n.m, fs = s ? 14 : 16, ph = s ? 24 : 28, py = s ? 7 : 10, cy = y + (s ? 68 : 92);
   g.textBaseline = 'alphabetic'; g.fillStyle = col;
   g.font = `500 ${s ? 16 : 20}px Ray`; g.fillText(m.h, x, y + (s ? 18 : 26));
@@ -79,14 +79,14 @@ function details(n, x, y, bg, col) { // حس و سه میزان، زیر اسم�
   });
   g.textBaseline = 'middle';
 }
-function drawName(off, bg, ink) { // محو شدن با رنگ، نه شفافیت؛ وگرنه محل اتصال حرف‌ها تیره می‌شه
+function drawName(off, bg, ink) { // محو شدن با رنگ، نه شفافیت؛ وگرنه محل اتصال حرف ها تیره میشه
   g.textAlign = 'right'; g.textBaseline = 'middle'; g.direction = 'rtl';
   const x = W - pad + off;
   [...names].reverse().forEach(n => {
     const k = n !== names[0], e = k ? n.a : 1 - (1 - n.a) ** 3; if (e < .01) return;
     g.fillStyle = css(mixc(bg, ink, e)); g.font = `900 ${n.size}px Ray`;
     const lh = n.size * 1.2, y0 = nameY - (n.lines.length - 1) * lh / 2 + (k ? (1 - e) * 90 : (1 - e) * -70);
-    n.lines.forEach((l, i) => g.fillText(l, x - n.edge[i] * n.size, y0 + i * lh)); // لبه‌ی واقعی حرف، روی خط صفحه
+    n.lines.forEach((l, i) => g.fillText(l, x - n.edge[i] * n.size, y0 + i * lh)); // لبه واقعی حرف، روی خط صفحه
     if (!k) details(n, x, y0 + (n.lines.length - 1) * lh + n.size * .56, css(bg), g.fillStyle);
   });
 }
@@ -158,12 +158,12 @@ function draw() {
     g.save(); g.beginPath(); g.moveTo(0, S[i][0]); line(S[i]); if (i) line(S[i - 1], true); else { g.lineTo(W, H + 2); g.lineTo(0, H + 2); } g.closePath();
     g.fillStyle = css(c); g.fill(); g.strokeStyle = css(c); g.lineWidth = 1; g.stroke(); g.clip();
     if (b.k) bits(b, bot[i], lum);
-    drawName(b.u[N >> 1] * .12, c, ink); // فقط وقتی مایع تکون می‌خوره اسم کمی جابه‌جا می‌شه
+    drawName(b.u[N >> 1] * .12, c, ink); // فقط وقتی مایع تکون میخوره اسم کمی جابه جا میشه
     g.restore();
   }
   place(bot);
 }
-/* برچسب لایه‌ها و دستگیره */
+/* برچسب لایه ها و دستگیره */
 let labs = [];
 function buildLabels() {
   const L = cur.fill ? cur.L : FAMILY.reduce((a, m) => Math.abs(m.L[1][1] - milk) < Math.abs(a.L[1][1] - milk) ? m : a).L;
@@ -205,7 +205,7 @@ function info() {
     if (on) { const R = $('#rail'), a = b.getBoundingClientRect(), c = R.getBoundingClientRect(); R.scrollBy({ left: a.left + a.width / 2 - c.left - c.width / 2, behavior: still.matches ? 'auto' : 'smooth' }); } });
 }
 const money = n => fa(String(n).replace(/\B(?=(\d{3})+$)/g, '٬')) + ' هزار تومان';
-/* تعداد کنار دکمه و سبد خرید یه عددن: اگه نوشیدنی توی سبده، + و − خود سبد رو عوض می‌کنن */
+/* تعداد کنار دکمه و سبد خرید یه عددن: اگه نوشیدنی توی سبده، + و − خود سبد رو عوض میکنن */
 function count() {
   const inCart = tray[cur.id] || 0, n = inCart || qty; $('#num').textContent = fa(n); $('#price').textContent = money(cur.p * n);
   $('#add-t').textContent = inCart ? 'مشاهده سبد خرید' : 'اضافه کردن به سبد خرید'; $('#add').classList.toggle('in', !!inCart);
@@ -258,10 +258,10 @@ addEventListener('keydown', e => {
 });
 new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }).observe(stage);
 document.addEventListener('visibilitychange', wake); new ResizeObserver(size).observe(stage);
-new ResizeObserver(() => stage.style.setProperty('--side', $('.bar-end').offsetWidth + 'px')).observe($('.bar-end')); // ستون برچسب‌ها هم‌عرض گوشه‌ی هدر
+new ResizeObserver(() => stage.style.setProperty('--side', $('.bar-end').offsetWidth + 'px')).observe($('.bar-end')); // ستون برچسب ها هم عرض گوشه هدر
 
 /* ---------- کل منو ---------- */
-const norm = s => s.replace(/[\u200c\s]+/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/نان/g, 'نون').replace(/ه‌ی|ۀ/g, 'ه').trim();
+const norm = s => s.replace(/ه\u200cی(?![\u0600-\u06ff])/g, 'ه').replace(/[\u200c\s]+/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/نان/g, 'نون').replace(/ۀ/g, 'ه').trim();
 const text = m => norm([m.n, m.g, ...m.L.filter(l => l[1]).map(l => ING[l[0]].n), CATS.find(c => c.id === m.cat).full].join(' '));
 const on = new Set();
 const plus = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>';
@@ -323,21 +323,21 @@ dlg.onclick = e => { if (e.target === dlg && !dlg.classList.contains('big')) { c
 $('#tray-list').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; const { id, q } = b.dataset; tray[id] += +q; if (tray[id] < 1) delete tray[id]; save(); ($(`#tray-list [data-id="${id}"][data-q="${q}"]`) || $('#close-tray')).focus(); };
 
 /* ---------- روز ---------- */
-const DAY = [[8, 12, 'صبحانه', 'نون داغه و تخم‌مرغ به راهه', '#FF7A3D'], [12, 17, 'کار و قهوه', 'خلوته، لپ‌تاپت رو بیار', '#FFF3DF'], [17, 21, 'کیک و گپ', 'این موقع‌ها شلوغ می‌شیم', '#F64B6C'], [21, 23, 'قبل از خواب', 'قهوه و دمنوش داریم', '#3B140E', '#fff']];
+const DAY = [[8, 12, 'صبحانه', 'نون داغه و تخم مرغ به راهه', '#FF7A3D'], [12, 17, 'کار و قهوه', 'خلوته، لپ تاپت رو بیار', '#FFF3DF'], [17, 21, 'کیک و گپ', 'این موقع ها شلوغ میشیم', '#F64B6C'], [21, 23, 'قبل از خواب', 'قهوه و دمنوش داریم', '#3B140E', '#fff']];
 $('#hours').innerHTML = DAY.map(d => `<li style="--w:${d[1] - d[0]};color:${d[5] || INK}"><b>${d[2]}<em>الان</em></b><span>${d[3]}</span><strong>${fa(d[0])} تا ${fa(d[1])}</strong></li>`).join('');
 function day() {
   const [h, mi] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format().split(':').map(Number), t = h + mi / 60;
   const open = t >= 8 && t < 23, clock = fa(`${h}:${String(mi).padStart(2, '0')}`);
-  $('#now').textContent = open ? `الان ساعت ${clock} به وقت تهرانه و بازیم.` : `الان ساعت ${clock} به وقت تهرانه و بسته‌ایم. ${t < 8 ? 'از ۸ صبح باز می‌شیم.' : 'فردا از ۸ صبح بازیم.'}`;
+  $('#now').textContent = open ? `الان ساعت ${clock} به وقت تهرانه و بازیم.` : `الان ساعت ${clock} به وقت تهرانه و بسته ایم. ${t < 8 ? 'از ۸ صبح باز میشیم.' : 'فردا از ۸ صبح بازیم.'}`;
   $('#pin').hidden = !open; $('#pin').style.setProperty('--t', (t - 8) / 15);
   [...$('#hours').children].forEach((li, i) => li.classList.toggle('on', t >= DAY[i][0] && t < DAY[i][1]));
 }
-// مرز رنگ‌ها موج داره، مثل لایه‌های لیوان بالای صفحه: توی دسکتاپ عمودی، توی موبایل افقی
+// مرز رنگ ها موج داره، مثل لایه های لیوان بالای صفحه: توی دسکتاپ عمودی، توی موبایل افقی
 function waves() {
   const st = $('#strip').getBoundingClientRect(), W = st.width, H = st.height, row = innerWidth > 1080, L = row ? H : W;
   const edge = at => { const p = []; for (let k = -10; k <= L + 10; k += 10) p.push([k, at + Math.sin(k / (row ? 34 : 62) + at) * (row ? 7 : 5) + Math.sin(k / (row ? 15 : 27) + at * 2) * 2]); return p.map(([k, v]) => row ? `${v.toFixed(1)} ${k}` : `${k} ${v.toFixed(1)}`).join('L'); };
   const lis = [...$('#hours').children].map(li => li.getBoundingClientRect());
-  // هر رنگ از مرز خودش تا ته نوار کشیده می‌شه و رنگ بعدی روش می‌افته
+  // هر رنگ از مرز خودش تا ته نوار کشیده میشه و رنگ بعدی روش میافته
   $('#waves').innerHTML = `<rect width="${W}" height="${H}" fill="${DAY[0][4]}"/>` + DAY.slice(1).map((d, i) => { const at = row ? lis[i + 1].right - st.left : lis[i + 1].top - st.top; return `<path fill="${d[4]}" d="M${edge(at)}L${row ? `0 ${H + 10}L0 -10` : `${W + 10} ${H}L-10 ${H}`}Z"/>`; }).join('');
 }
 new ResizeObserver(waves).observe($('#strip'));
