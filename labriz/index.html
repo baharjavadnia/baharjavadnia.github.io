@@ -74,7 +74,7 @@
     </dl>
   </div>
 </section>
-<footer><span>کافه لبریز واقعی نیست، پس دنبال آدرسش نگرد. این سایت رو <a href="../fa/">بهار جوادنیا</a> طراحی کرده.</span><a href="#top">برگرد بالا</a></footer>
+<footer><span>کافه لبریز واقعی نیست، پس دنبال آدرسش نگرد. این سایت رو <a href="../fa/">بهار جوادنیا</a> طراحی کرده. <a href="photos/credits.html">منبع عکس‌ها</a></span><a href="#top">برگرد بالا</a></footer>
 
 <dialog id="tray" aria-labelledby="tray-h">
   <div class="tray-head"><h2 id="tray-h">سبد خرید</h2><button type="button" class="x" id="close-tray">بستن</button></div>
@@ -84,6 +84,23 @@
     <p class="sum"><span>جمع کل</span><b id="sum"></b></p>
     <button type="button" class="show" id="show">نمایش سفارش به صندوق</button>
     <p class="note" id="note">سفارش آنلاین ثبت نمی‌شه. این صفحه رو سر صندوق نشون بده.</p>
+  </div>
+</dialog>
+<dialog id="item" aria-labelledby="item-h">
+  <button type="button" class="close" id="item-x" aria-label="بستن"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+  <div class="pic"><img id="item-img" width="1000" height="1000" alt=""></div>
+  <div class="about">
+    <h2 id="item-h" tabindex="-1" autofocus></h2>
+    <p class="cost"><span id="item-p"></span><span id="item-sum"></span></p>
+    <h3>مواد تشکیل‌دهنده</h3>
+    <p id="item-g"></p>
+    <h3>حسش</h3>
+    <p id="item-f"></p>
+    <ul class="meter" id="item-v"></ul>
+    <div class="order">
+      <button class="add" type="button" id="item-add"><span id="item-t"></span></button>
+      <div class="qty" role="group" aria-label="تعداد"><button type="button" id="item-more" aria-label="یکی بیشتر"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button><output id="item-n">۱</output><button type="button" id="item-less" aria-label="یکی کمتر"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14"/></svg></button></div>
+    </div>
   </div>
 </dialog>
 <p class="vh" role="status" id="say"></p>

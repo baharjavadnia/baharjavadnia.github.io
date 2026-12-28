@@ -24,6 +24,8 @@ function mini(m) {
   return `<span class="mini${isDrink(m) ? '' : ' block'}" aria-hidden="true" style="background-image:linear-gradient(to top,${st.join(',')})"></span>`;
 }
 
+const photo = m => `<img class="ph" src="photos/s/${m.id}.webp" width="192" height="192" alt="" loading="lazy">`;
+
 /* ---------- صحنه ---------- */
 const cv = $('#cv'), g = cv.getContext('2d'), stage = $('#stage'), N = 56, SLOTS = 6;
 let qty = 1, shown = '', W = 0, H = 0, dpr = 1, cur = null, milk = 0, dragging = false, pad = 16, raf = 0, seen = true, last = 0, T = 0;
@@ -219,7 +221,7 @@ function pick(id, dir = 1) {
 }
 function go(d) { const L = MENU.filter(m => m.cat === cur.cat), i = L.indexOf(cur); pick(L[(i + d + L.length) % L.length].id, d); }
 function rail() { $('#rail').innerHTML = MENU.filter(m => m.cat === cur.cat).map(m => `<button type="button" data-id="${m.id}">${mini(m)}<span>${m.n.length > 8 ? m.n.replace(' ', ' <br>') : m.n}</span></button>`).join(''); }
-$('#rail').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); };
+$('#rail').onclick = e => { const b = e.target.closest('button'); if (b) { pick(b.dataset.id); sheet(b.dataset.id); } };
 $('#cats').innerHTML = CATS.map(c => `<button type="button" data-c="${c.id}">${c.n}</button>`).join('');
 $('#cats').onclick = e => { const b = e.target.closest('button'); if (b) pick(MENU.find(m => m.cat === b.dataset.c).id); };
 
@@ -264,7 +266,7 @@ const on = new Set();
 const plus = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>';
 function list() {
   const q = norm($('#q').value), ok = MENU.filter(m => [...on].every(t => m.tags.includes(t)) && (!q || text(m).includes(q)));
-  $('#list').innerHTML = CATS.map(c => { const L = ok.filter(m => m.cat === c.id); return !L.length ? '' : `<section class="group"><h2>${c.full}</h2><ul class="rows">${L.map(m => `<li>${mini(m)}<div><button class="open" type="button" data-open="${m.id}">${m.n}</button><p class="of">${m.g}</p></div><div class="buy"><span>${fa(m.p)}</span><button class="plus" type="button" data-add="${m.id}" aria-label="اضافه کردن ${m.n} به سبد خرید">${plus}</button></div></li>`).join('')}</ul></section>`; }).join('');
+  $('#list').innerHTML = CATS.map(c => { const L = ok.filter(m => m.cat === c.id); return !L.length ? '' : `<section class="group"><h2>${c.full}</h2><ul class="rows">${L.map(m => `<li>${photo(m)}<div><button class="open" type="button" data-open="${m.id}">${m.n}</button><p class="of">${m.g}</p></div><div class="buy"><span>${fa(m.p)}</span><button class="plus" type="button" data-add="${m.id}" aria-label="اضافه کردن ${m.n} به سبد خرید">${plus}</button></div></li>`).join('')}</ul></section>`; }).join('');
   $('#none').hidden = ok.length > 0; document.querySelectorAll('[data-add]').forEach(b => b.dataset.n = tray[b.dataset.add] ? fa(tray[b.dataset.add]) : '');
 }
 $('#chips').innerHTML = Object.entries(TAGS).map(([k, v]) => `<button type="button" aria-pressed="false" data-t="${k}">${v}</button>`).join('');
@@ -273,16 +275,36 @@ $('#q').oninput = list;
 $('#clear').onclick = () => { on.clear(); $('#q').value = ''; document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', false)); list(); };
 $('#list').onclick = e => {
   const a = e.target.closest('[data-add]'), o = e.target.closest('[data-open]');
-  if (a) add(a.dataset.add); else if (o) { pick(o.dataset.open); scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); }
+  if (a) add(a.dataset.add); else if (o) sheet(o.dataset.open);
 };
+
+/* ---------- عکس و جزئیات هر آیتم ---------- */
+const box = $('#item'); let item = null, many = 1;
+function sheet(id) {
+  item = byId[id]; many = 1; const im = $('#item-img'), s = SCALE[item.cat];
+  im.classList.remove('ok'); im.onload = () => im.classList.add('ok'); im.src = `photos/${id}.webp`; im.alt = item.n; if (im.complete) im.classList.add('ok');
+  $('#item-h').textContent = item.n; $('#item-p').textContent = money(item.p); $('#item-g').textContent = item.g; $('#item-f').textContent = item.h;
+  $('#item-v').innerHTML = s.map((k, i) => `<li>${k} <b>${LEVEL[item.v[i]]}</b></li>`).join('');
+  box.style.setProperty('--tint', item.air); itemCount(); box.showModal(); box.scrollTop = 0;
+}
+function itemCount() {
+  const inCart = tray[item.id] || 0, n = inCart || many; $('#item-n').textContent = fa(n);
+  $('#item-t').textContent = inCart ? 'مشاهده سبد خرید' : 'اضافه کردن به سبد خرید'; $('#item-sum').textContent = n > 1 ? `${fa(n)} تا: ${money(item.p * n)}` : ''; $('#item-add').classList.toggle('in', !!inCart);
+  $('#item-less').disabled = !inCart && many < 2; $('#item-more').disabled = n > 19;
+}
+function step2(d) { const id = item.id; if (!tray[id]) { many = clamp(many + d, 1, 20); return itemCount(); } tray[id] += d; if (tray[id] < 1) { delete tray[id]; many = 1; } save(); }
+$('#item-more').onclick = () => step2(1); $('#item-less').onclick = () => step2(-1);
+$('#item-add').onclick = () => { if (tray[item.id]) { box.close(); return openTray(); } add(item.id, many); };
+$('#item-x').onclick = () => box.close();
+box.onclick = e => { if (e.target !== box) return; const r = box.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close(); };
 
 /* ---------- سینی ---------- */
 const dlg = $('#tray');
 function save() {
   try { localStorage.setItem('labriz-tray', JSON.stringify(tray)); } catch {}
-  if (cur) count(); document.querySelectorAll('[data-add]').forEach(b => b.dataset.n = tray[b.dataset.add] ? fa(tray[b.dataset.add]) : '');
+  if (cur) count(); if (item) itemCount(); document.querySelectorAll('[data-add]').forEach(b => b.dataset.n = tray[b.dataset.add] ? fa(tray[b.dataset.add]) : '');
   const E = Object.entries(tray), n = E.reduce((s, [, q]) => s + q, 0); $('#tray-n').textContent = fa(n);
-  $('#tray-list').innerHTML = E.map(([k, q]) => { const m = byId[k]; return `<li>${mini(m)}<div><b>${m.n}</b><small>${fa(m.p * q)} هزار تومان</small></div><div class="qty"><button type="button" data-q="1" data-id="${k}" aria-label="یکی بیشتر ${m.n}">${plus}</button><span>${fa(q)}</span><button type="button" data-q="-1" data-id="${k}" aria-label="یکی کمتر ${m.n}">${plus.replace("M10 3v14","")}</button></div></li>`; }).join('');
+  $('#tray-list').innerHTML = E.map(([k, q]) => { const m = byId[k]; return `<li>${photo(m)}<div><b>${m.n}</b><small>${fa(m.p * q)} هزار تومان</small></div><div class="qty"><button type="button" data-q="1" data-id="${k}" aria-label="یکی بیشتر ${m.n}">${plus}</button><span>${fa(q)}</span><button type="button" data-q="-1" data-id="${k}" aria-label="یکی کمتر ${m.n}">${plus.replace("M10 3v14","")}</button></div></li>`; }).join('');
   $('#tray-list').hidden = !n; $('#tray-empty').hidden = !!n; $('#tray-foot').hidden = !n;
   $('#sum').textContent = fa(E.reduce((s, [k, q]) => s + byId[k].p * q, 0).toString().replace(/\B(?=(\d{3})+$)/g, '٬')) + ' هزار تومان';
 }
