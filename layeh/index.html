@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>منوی کافه لایه</title>
-<meta name="description" content="ببین توی هر لیوان چیه، شیرش رو کم و زیاد کن و هر چی خواستی بذار توی سینی.">
+<meta name="description" content="ببین توی هر لیوان چیه، شیرش رو کم و زیاد کن و هر چی خواستی به سبد خرید اضافه کن.">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="منوی کافه لایه">
-<meta property="og:description" content="ببین توی هر لیوان چیه، شیرش رو کم و زیاد کن و هر چی خواستی بذار توی سینی.">
+<meta property="og:description" content="ببین توی هر لیوان چیه، شیرش رو کم و زیاد کن و هر چی خواستی به سبد خرید اضافه کن.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://baharjavadnia.github.io/layeh/">
 <meta property="og:image" content="https://baharjavadnia.github.io/assets/work/layeh-wide.jpg">
@@ -28,7 +28,7 @@
       <nav class="cats" id="cats" aria-label="دسته‌ها"></nav>
       <div class="bar-end">
         <a class="all" href="#menu">کل منو</a>
-        <button class="tray-btn" type="button" id="open-tray">سینی <b id="tray-n">۰</b></button>
+        <button class="tray-btn" type="button" id="open-tray">سبد خرید <b id="tray-n">۰</b></button>
       </div>
     </header>
     <h1 class="vh" id="title" aria-live="polite"></h1>
@@ -40,9 +40,9 @@
   <div class="table">
     <div class="info">
       <dl class="scale" id="scale"></dl>
-      <p class="feel"><span>حس</span> <b id="feel"></b></p>
+      <p class="feel"><span>حس</span> <b id="feel"></b><strong id="price"></strong></p>
       <div class="act">
-        <button class="add" type="button" id="add"><span>بذار توی سینی</span><b id="price"></b></button>
+        <button class="add" type="button" id="add">اضافه کردن به سبد خرید</button>
         <button class="stir" type="button" id="stir">هم بزن</button>
       </div>
     </div>
@@ -78,13 +78,13 @@
 <footer><span>کافه لایه واقعی نیست، پس دنبال آدرسش نگرد. این سایت رو <a href="../fa/">بهار جوادنیا</a> طراحی کرده.</span><a href="#top">برگرد بالا</a></footer>
 
 <dialog id="tray" aria-labelledby="tray-h">
-  <div class="tray-head"><h2 id="tray-h">سینی تو</h2><button type="button" class="x" id="close-tray">بستن</button></div>
+  <div class="tray-head"><h2 id="tray-h">سبد خرید</h2><button type="button" class="x" id="close-tray">بستن</button></div>
   <ul id="tray-list"></ul>
-  <p class="empty" id="tray-empty">هنوز چیزی برنداشتی. یه نگاه به منو بنداز.</p>
+  <p class="empty" id="tray-empty">سبد خریدت خالیه.</p>
   <div class="tray-foot" id="tray-foot">
-    <p class="sum"><span>جمعش می‌شه</span><b id="sum"></b></p>
-    <button type="button" class="show" id="show">نشون باریستا بده</button>
-    <p class="note" id="note">سفارشت آنلاین ثبت نمی‌شه. سر صندوق همین صفحه رو نشونمون بده.</p>
+    <p class="sum"><span>جمع کل</span><b id="sum"></b></p>
+    <button type="button" class="show" id="show">نمایش سفارش به صندوق</button>
+    <p class="note" id="note">سفارش آنلاین ثبت نمی‌شه. این صفحه رو سر صندوق نشون بده.</p>
   </div>
 </dialog>
 <p class="vh" role="status" id="say"></p>

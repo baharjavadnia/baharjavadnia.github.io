@@ -235,13 +235,13 @@ new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }
 document.addEventListener('visibilitychange', wake); new ResizeObserver(size).observe(stage);
 
 /* ---------- کل منو ---------- */
-const norm = s => s.replace(/[\u200c\s]+/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/زعفران/g, 'زعفرون').replace(/نان/g, 'نون').replace(/ه‌ی|ۀ/g, 'ه').trim();
+const norm = s => s.replace(/[\u200c\s]+/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/نان/g, 'نون').replace(/ه‌ی|ۀ/g, 'ه').trim();
 const text = m => norm([m.n, m.g, ...m.L.filter(l => l[1]).map(l => ING[l[0]].n), CATS.find(c => c.id === m.cat).full].join(' '));
 const on = new Set();
 const plus = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>';
 function list() {
   const q = norm($('#q').value), ok = MENU.filter(m => [...on].every(t => m.tags.includes(t)) && (!q || text(m).includes(q)));
-  $('#list').innerHTML = CATS.map(c => { const L = ok.filter(m => m.cat === c.id); return !L.length ? '' : `<section class="group"><h2>${c.full}</h2><ul class="rows">${L.map(m => `<li>${mini(m)}<div><button class="open" type="button" data-open="${m.id}">${m.n}</button><p class="of">${m.g}</p></div><div class="buy"><span>${fa(m.p)}</span><button class="plus" type="button" data-add="${m.id}" aria-label="${m.n} رو بذار توی سینی">${plus}</button></div></li>`).join('')}</ul></section>`; }).join('');
+  $('#list').innerHTML = CATS.map(c => { const L = ok.filter(m => m.cat === c.id); return !L.length ? '' : `<section class="group"><h2>${c.full}</h2><ul class="rows">${L.map(m => `<li>${mini(m)}<div><button class="open" type="button" data-open="${m.id}">${m.n}</button><p class="of">${m.g}</p></div><div class="buy"><span>${fa(m.p)}</span><button class="plus" type="button" data-add="${m.id}" aria-label="اضافه کردن ${m.n} به سبد خرید">${plus}</button></div></li>`).join('')}</ul></section>`; }).join('');
   $('#none').hidden = ok.length > 0;
 }
 $('#chips').innerHTML = Object.entries(TAGS).map(([k, v]) => `<button type="button" aria-pressed="false" data-t="${k}">${v}</button>`).join('');
@@ -265,13 +265,13 @@ function save() {
   $('#sum').textContent = fa(E.reduce((s, [k, q]) => s + byId[k].p * q, 0).toString().replace(/\B(?=(\d{3})+$)/g, '٬')) + ' هزار تومان';
 }
 function add(id) {
-  tray[id] = (tray[id] || 0) + 1; save(); $('#say').textContent = byId[id].n + ' رو گذاشتیم توی سینی';
+  tray[id] = (tray[id] || 0) + 1; save(); $('#say').textContent = byId[id].n + ' به سبد خرید اضافه شد';
   const b = $('#open-tray'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); fly();
 }
-function fly() { if (scrollY > innerHeight * .6) { const t = $('#toast') || Object.assign(document.body.appendChild(document.createElement('button')), { id: 'toast', type: 'button', onclick: openTray }); t.textContent = `${$('#tray-n').textContent} تا توی سینیته`; t.hidden = false; } }
+function fly() { if (scrollY > innerHeight * .6) { const t = $('#toast') || Object.assign(document.body.appendChild(document.createElement('button')), { id: 'toast', type: 'button', onclick: openTray }); t.textContent = `${$('#tray-n').textContent} مورد در سبد خرید`; t.hidden = false; } }
 addEventListener('scroll', () => { const t = $('#toast'); if (t) t.hidden = scrollY < innerHeight * .6 || $('#tray-n').textContent === '۰'; }, { passive: true });
 function openTray() { big(false); dlg.showModal(); }
-function big(v) { dlg.classList.toggle('big', v); $('#show').textContent = v ? 'برگرد به سینی' : 'نشون باریستا بده'; $('#tray-h').textContent = v ? 'سفارش من' : 'سینی تو'; }
+function big(v) { dlg.classList.toggle('big', v); $('#show').textContent = v ? 'برگشت به سبد خرید' : 'نمایش سفارش به صندوق'; $('#tray-h').textContent = v ? 'سفارش من' : 'سبد خرید'; }
 $('#add').onclick = () => { add(cur.id); if (!still.matches) splash(W / 2, 330, 4); };
 $('#open-tray').onclick = openTray; $('#close-tray').onclick = () => dlg.close(); $('#show').onclick = () => big(!dlg.classList.contains('big'));
 dlg.onclick = e => { if (e.target === dlg && !dlg.classList.contains('big')) { const r = dlg.getBoundingClientRect(); if (e.clientX > r.right) dlg.close(); } };
