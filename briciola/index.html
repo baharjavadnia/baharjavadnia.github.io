@@ -75,14 +75,72 @@
 </footer>
 
 <dialog id="tray" aria-labelledby="tray-h">
-  <div class="tray-head"><h2 id="tray-h">سبد خرید</h2><button type="button" class="x" id="close-tray">بستن</button></div>
-  <ul id="tray-list"></ul>
-  <p class="empty" id="tray-empty">سبد خریدت خالیه.</p>
-  <div class="tray-foot" id="tray-foot">
-    <p class="sum"><span>جمع کل</span><b id="sum"></b></p>
-    <button type="button" class="show" id="show">نمایش سفارش به صندوق</button>
-    <p class="note" id="note">سفارش آنلاین ثبت نمیشه. این صفحه رو سر صندوق نشون بده.</p>
-  </div>
+  <div class="tray-head"><h2 id="tray-h" tabindex="-1">سبد خرید</h2><button type="button" class="x" id="close-tray">بستن</button></div>
+  <ol class="steps" id="steps" aria-label="مراحل خرید"><li data-s="cart">سبد خرید</li><li data-s="how">تحویل</li><li data-s="pay">پرداخت</li></ol>
+  <form id="flow" novalidate>
+    <div class="pane" id="pane">
+      <section data-p="cart">
+        <button type="button" class="active-order" id="track" hidden></button>
+        <ul id="tray-list"></ul>
+        <div class="empty" id="tray-empty"><p>سبد خریدت خالیه.</p><button type="button" class="ghost" id="to-menu">دیدن منو</button></div>
+      </section>
+      <section data-p="how" hidden>
+        <fieldset class="opts"><legend>چطوری میخوای سفارشت رو بگیری؟</legend>
+          <label class="opt"><input type="radio" name="how" value="courier" checked><span><b>ارسال با پیک</b><small>حدود ۴۵ دقیقه، هزینه پیک ۹۰ هزار تومان</small></span></label>
+          <label class="opt"><input type="radio" name="how" value="cafe"><span><b>میل کردن تو کافه</b><small>میزت رو تا رسیدنت نگه میداریم</small></span></label>
+        </fieldset>
+        <div class="f"><label for="f-name">اسمت</label><input id="f-name" name="name" autocomplete="name" aria-describedby="e-name"><p class="err" id="e-name"></p></div>
+        <div class="f"><label for="f-phone">شماره موبایل</label><input id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" dir="ltr" placeholder="۰۹۱۲۳۴۵۶۷۸۹" aria-describedby="e-phone"><p class="err" id="e-phone"></p></div>
+        <div data-for="courier">
+          <div class="f"><label for="f-address">آدرس (فقط داخل تهران)</label><textarea id="f-address" name="address" rows="2" autocomplete="street-address" aria-describedby="e-address"></textarea><p class="err" id="e-address"></p></div>
+          <div class="two">
+            <div class="f"><label for="f-plate">پلاک</label><input id="f-plate" name="plate" inputmode="numeric" aria-describedby="e-plate"><p class="err" id="e-plate"></p></div>
+            <div class="f"><label for="f-unit">واحد (اختیاری)</label><input id="f-unit" name="unit" inputmode="numeric"></div>
+          </div>
+        </div>
+        <div data-for="cafe" hidden>
+          <div class="f count-row"><span id="l-people">چند نفرید؟</span><div class="qty" role="group" aria-labelledby="l-people"><button type="button" id="p-more" aria-label="یکی بیشتر"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button><output id="people">۲</output><button type="button" id="p-less" aria-label="یکی کمتر"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14"/></svg></button></div></div>
+          <fieldset class="opts row"><legend>کجا میشینید؟</legend>
+            <label class="opt"><input type="radio" name="seat" value="in" checked><span><b>داخل</b></span></label>
+            <label class="opt"><input type="radio" name="seat" value="yard"><span><b>حیاط</b></span></label>
+          </fieldset>
+          <p class="hint" id="yard-hint" hidden>حیاط فقط برای ۶ نفر جا داره.</p>
+        </div>
+        <div class="f"><label for="f-time" id="l-time">کی برسه؟</label><select id="f-time" name="time"></select></div>
+        <div class="f"><label for="f-note">توضیح (اختیاری)</label><input id="f-note" name="note" autocomplete="off"></div>
+      </section>
+      <section data-p="pay" hidden>
+        <p class="alert" id="pay-alert" role="alert" hidden></p>
+        <div class="recap"><div><b id="r-how"></b><p id="r-where"></p><p id="r-when"></p></div><button type="button" class="link" data-go="how">تغییر</button></div>
+        <fieldset class="opts"><legend>چطوری پرداخت میکنی؟</legend>
+          <label class="opt"><input type="radio" name="pay" value="online" checked><span><b>پرداخت آنلاین</b><small>با کارت بانکی، از درگاه پرداخت</small></span></label>
+          <label class="opt" id="opt-cafe"><input type="radio" name="pay" value="cafe"><span><b>پرداخت تو کافه</b><small>موقع رسیدن، با کارت یا نقد</small></span></label>
+        </fieldset>
+        <h3>سفارشت</h3>
+        <ul class="bill" id="bill"></ul>
+      </section>
+      <section data-p="bank" hidden>
+        <div class="bank">
+          <p class="bank-top"><b>درگاه پرداخت آزمایشی</b><span id="bank-clock"></span></p>
+          <dl><div><dt>پذیرنده</dt><dd>کافه بریچولا</dd></div><div><dt>کارت</dt><dd>کارت آزمایشی</dd></div><div><dt>مبلغ</dt><dd id="bank-sum"></dd></div></dl>
+        </div>
+        <p class="hint">این سایت یه نمونه کاره. هیچ پولی کم نمیشه و لازم نیست اطلاعات کارتت رو بدی.</p>
+        <button type="button" class="ghost" id="bank-fail">امتحان کردن پرداخت ناموفق</button>
+      </section>
+      <section data-p="done" hidden>
+        <div class="ok"><p>شماره سفارش</p><strong id="d-no"></strong><p id="d-pay"></p></div>
+        <ol class="track" id="d-track"></ol>
+        <dl class="info-list" id="d-info"></dl>
+        <h3>سفارشت</h3>
+        <ul class="bill" id="d-bill"></ul>
+        <p class="hint">بریچولا یه کافه خیالیه و این سفارش فقط تو همین مرورگر ذخیره شده.</p>
+      </section>
+    </div>
+    <div class="tray-foot" id="tray-foot">
+      <p class="sum" id="sum-row"><span id="sum-l">جمع کل</span><b id="sum"></b></p>
+      <div class="acts"><button type="submit" class="show" id="next">ادامه خرید</button><button type="button" class="back" id="back" hidden>برگشت</button></div>
+    </div>
+  </form>
 </dialog>
 <dialog id="item" aria-labelledby="item-h">
   <button type="button" class="close" id="item-x" aria-label="بستن"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
