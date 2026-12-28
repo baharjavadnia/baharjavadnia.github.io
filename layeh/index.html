@@ -31,7 +31,7 @@
         <button class="tray-btn" type="button" id="open-tray">سبد خرید <b id="tray-n">۰</b></button>
       </div>
     </header>
-    <h1 class="vh" id="title" aria-live="polite"></h1>
+    <div class="vh" aria-live="polite"><h1 id="title"></h1><p id="feel"></p><ul id="scale"></ul></div>
     <ul class="labels" id="labels" aria-label="لایه‌ها از بالا به پایین"></ul>
     <button class="pull" id="pull" type="button" role="slider" aria-label="مقدار شیر" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="188">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"/></svg><span>مقدار شیر</span>
@@ -39,8 +39,7 @@
   </div>
   <div class="table">
     <div class="info">
-      <p class="feel"><b id="feel"></b><span id="price"></span></p>
-      <ul class="scale" id="scale"></ul>
+      <p class="price" id="price"></p>
       <button class="add" type="button" id="add">اضافه کردن به سبد خرید</button>
     </div>
     <div class="rail" id="rail" role="group" aria-label="انتخاب از این دسته"></div>

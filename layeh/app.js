@@ -52,13 +52,21 @@ function slosh(f) { for (const b of B) if (b.soft) for (let i = 0; i <= N; i++) 
 function fit(txt) { // اندازه‌ی اسم، تا جا برای برچسب لایه‌ها بمونه
   const lines = small() && txt.includes(' ') ? txt.split(/ (.*)/).filter(Boolean) : [txt];
   g.font = '900 100px Ray';
-  const w = Math.max(...lines.map(l => g.measureText(l).width));
+  const M = lines.map(l => g.measureText(l)), w = Math.max(...M.map(m => m.width));
   const free = W - pad * 2 - (small() ? 96 : 190);
-  return { lines, size: Math.min(free / w * 100, small() ? 58 : clamp(Math.min(W * .1, H * .24), 84, 168)) };
+  return { lines, edge: M.map(m => m.actualBoundingBoxRight / 100), size: Math.min(free / w * 100, small() ? 58 : clamp(Math.min(W * .1, H * .24), 84, 168)) };
 }
 function setName(txt) {
   if (names[0]?.txt === txt) return;
-  names.unshift({ txt, a: 0, ...fit(txt) }); names.length = Math.min(names.length, 3);
+  names.unshift({ txt, m: cur, a: 0, ...fit(txt) }); names.length = Math.min(names.length, 3);
+}
+function details(n, x, y, col) { // حس و سه میزان، زیر اسم
+  const s = small(), w = W < 350 ? 62 : s ? 74 : 112, m = n.m; g.fillStyle = col;
+  g.font = `500 ${s ? 16 : 20}px Ray`; g.fillText(m.h, x, y + (s ? 14 : 20));
+  SCALE[m.cat].forEach((t, i) => {
+    g.font = `400 ${s ? 13 : 15}px Ray`; g.fillText(t, x - i * w, y + (s ? 44 : 60));
+    g.font = `500 ${s ? 14 : 17}px Ray`; g.fillText(LEVEL[m.v[i]], x - i * w, y + (s ? 64 : 84));
+  });
 }
 function drawName(off, bg, ink) { // محو شدن با رنگ، نه شفافیت؛ وگرنه محل اتصال حرف‌ها تیره می‌شه
   g.textAlign = 'right'; g.textBaseline = 'middle'; g.direction = 'rtl';
@@ -67,7 +75,8 @@ function drawName(off, bg, ink) { // محو شدن با رنگ، نه شفافی
     const k = n !== names[0], e = k ? n.a : 1 - (1 - n.a) ** 3; if (e < .01) return;
     g.fillStyle = css(mixc(bg, ink, e)); g.font = `900 ${n.size}px Ray`;
     const lh = n.size * 1.2, y0 = nameY - (n.lines.length - 1) * lh / 2 + (k ? (1 - e) * 90 : (1 - e) * -70);
-    n.lines.forEach((l, i) => g.fillText(l, x, y0 + i * lh));
+    n.lines.forEach((l, i) => g.fillText(l, x - n.edge[i] * n.size, y0 + i * lh)); // لبه‌ی واقعی حرف، روی خط صفحه
+    if (!k) details(n, x, y0 + (n.lines.length - 1) * lh + n.size * .56, g.fillStyle);
   });
 }
 const blob = (x, y, r) => { g.moveTo(x + r, y); g.arc(x, y, r, 0, 6.3); };
@@ -111,7 +120,7 @@ function step(dt) {
   names.forEach((n, k) => n.a = calm ? (k ? 0 : 1) : k ? Math.max(0, n.a - dt * 4.5) : Math.min(1, n.a + dt * 2.6));
   if (names.length > 1 && names.at(-1).a <= 0) names.pop();
   const n = names[0];
-  if (n) nameY = small() ? 104 + (H - 104) * .46 : 76 + (H - 76) * .46;
+  if (n) nameY = small() ? 104 + (H - 104) * .34 : 76 + (H - 76) * .38;
   sx *= Math.exp(-dt * 3);
   return busy;
 }
@@ -129,14 +138,13 @@ function draw() {
   });
   const line = (s, rev) => { for (let j = 0; j <= N; j++) { const q = rev ? N - j : j; g.lineTo(q / N * W, s[q]); } };
   drawName(0, air, rgb(INK));
-  const k0 = small() ? 1.5 : 3;
   for (let i = 0; i < SLOTS; i++) {
     const b = B[i]; if (b.h < .6) continue;
     const c = b.c, ink = b.i, lum = c[0] * .3 + c[1] * .59 + c[2] * .11 > 130;
     g.save(); g.beginPath(); g.moveTo(0, S[i][0]); line(S[i]); if (i) line(S[i - 1], true); else { g.lineTo(W, H + 2); g.lineTo(0, H + 2); } g.closePath();
     g.fillStyle = css(c); g.fill(); g.strokeStyle = css(c); g.lineWidth = 1; g.stroke(); g.clip();
     if (b.k) bits(b, bot[i], lum);
-    drawName((i % 2 ? -k0 : k0) + b.u[N >> 1] * .12, c, ink); // شکست نور: هر لایه اسم رو کمی جابه‌جا می‌کنه
+    drawName(b.u[N >> 1] * .12, c, ink); // فقط وقتی مایع تکون می‌خوره اسم کمی جابه‌جا می‌شه
     g.restore();
   }
   place(bot);
@@ -145,7 +153,7 @@ function draw() {
 let labs = [];
 function buildLabels() {
   const L = cur.fill ? cur.L : FAMILY.reduce((a, m) => Math.abs(m.L[1][1] - milk) < Math.abs(a.L[1][1] - milk) ? m : a).L;
-  $('#labels').innerHTML = ''; labs = [];
+  $('#labels').innerHTML = ''; labs = []; $('#labels').classList.toggle('plain', !L.some(l => l[2]));
   for (let i = L.length - 1; i >= 0; i--) {
     const [k, s, q] = L[i]; if (!s) continue;
     const li = document.createElement('li'); li.innerHTML = ING[k].n + (q ? ` <small>${q}</small>` : ''); $('#labels').append(li); labs.push({ li, i });
