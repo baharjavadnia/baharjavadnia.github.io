@@ -54,10 +54,15 @@ ul, ol { list-style: none; padding: 0; }
 .add { flex: 1; min-width: 0; min-height: 48px; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; white-space: nowrap; font-size: 16px; background: var(--air); color: var(--ink); font-weight: 700; border-radius: 12px; transition: background .4s, transform .15s; }
 .add.in { background: #fff; }
 .add:active { transform: scale(.97); }
-.rail { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; justify-content: space-between; }
+/* هر آیتم یه جای هم‌اندازه داره و ردیف از چپ پر می‌شه؛ با عوض شدن دسته چیزی نمی‌پره */
+.rail { display: flex; overflow-x: auto; scrollbar-width: none; }
+.rail button:first-child { margin-inline-start: auto; }
 .rail::-webkit-scrollbar { display: none; }
-.rail button { flex: none; min-width: 44px; padding: 6px 0 8px; border-bottom: 3px solid transparent; white-space: nowrap; font-size: 14px; font-weight: 400; line-height: 1.4; color: #E9D4CB; }
-.rail button[aria-pressed=true] { color: #fff; border-color: var(--air); }
+.rail button { flex: none; width: min(12.5%, 94px); padding: 6px 0 0; text-align: left; white-space: nowrap; font-size: 14px; font-weight: 400; line-height: 1.4; color: #E9D4CB; }
+.rail .mini { margin: 0 auto 4px 0; }
+.rail span:last-child { display: inline-block; padding-bottom: 8px; border-bottom: 3px solid transparent; }
+.rail button[aria-pressed=true] { color: #fff; }
+.rail button[aria-pressed=true] span:last-child { border-color: var(--air); }
 .rail button:not([aria-pressed=true]) .mini { opacity: .8; }
 .mini { display: block; width: 38px; height: 48px; margin: 0 auto 4px; clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%); transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
 .mini.block { clip-path: none; border-radius: 4px; }
@@ -137,12 +142,13 @@ dialog.big #tray-list li { grid-template-columns: 1fr auto; border-color: rgba(4
 dialog.big #tray-list b, dialog.big .qty { font: 900 clamp(28px, 4vw, 44px)/1.4 Ray; }
 dialog.big .qty span::before { content: "×"; margin-inline-end: 6px; }
 
-@media (max-width: 1080px) {
+@media (max-width: 1240px) {
   .table { grid-template-columns: minmax(0, 1fr); gap: clamp(12px, 2.4vh, 26px); }
   .rail { order: -1; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scroll-padding-inline: var(--pad); }
+}
+@media (max-width: 1080px) {
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rows { grid-template-columns: minmax(0, 1fr); }
-  .info { max-width: none; }
   .find { flex-direction: column; align-items: stretch; gap: 10px; }
   .search { flex: none; }
 }
@@ -157,8 +163,7 @@ dialog.big .qty span::before { content: "×"; margin-inline-end: 6px; }
   .labels small { display: none; }
   .pull { width: auto; font-size: 14px; gap: 8px; }
   .table { padding-block: clamp(10px, 2.2vh, 20px) clamp(12px, 2.4vh, 22px); gap: clamp(8px, 1.8vh, 16px); }
-  .rail { gap: 20px; }
-  .rail button { min-width: 48px; font-size: 13px; }
+  .rail button { width: 80px; font-size: 13px; }
   .rail .mini { width: 32px; height: 40px; }
   .info { flex-direction: column; align-items: stretch; gap: clamp(8px, 1.4vh, 12px); }
   .count { display: flex; justify-content: space-between; align-items: center; }

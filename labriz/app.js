@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s), fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const byId = Object.fromEntries(MENU.map(m => [m.id, m]));
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-let tray = {}; try { tray = JSON.parse(localStorage.getItem('konj-tray')) || {}; } catch {}
+let tray = {}; try { tray = JSON.parse(localStorage.getItem('labriz-tray')) || {}; } catch {}
 for (const k in tray) if (!byId[k] || !(tray[k] > 0)) delete tray[k];
 const INK = '#2A0D08', isDrink = m => !['cake', 'food', 'fast'].includes(m.cat);
 const FAMILY = MENU.filter(m => !m.fill), FOAM_AT = FAMILY.map(m => [m.L[1][1], m.L[2][1]]); // خانواده‌ی شیر و اسپرسو
@@ -217,7 +217,7 @@ function pick(id, dir = 1) {
   try { history.replaceState(null, '', '#' + id); } catch {}
 }
 function go(d) { const L = MENU.filter(m => m.cat === cur.cat), i = L.indexOf(cur); pick(L[(i + d + L.length) % L.length].id, d); }
-function rail() { $('#rail').innerHTML = MENU.filter(m => m.cat === cur.cat).map(m => `<button type="button" data-id="${m.id}">${mini(m)}${m.n}</button>`).join(''); }
+function rail() { $('#rail').innerHTML = MENU.filter(m => m.cat === cur.cat).map(m => `<button type="button" data-id="${m.id}">${mini(m)}<span>${m.n}</span></button>`).join(''); }
 $('#rail').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); };
 $('#cats').innerHTML = CATS.map(c => `<button type="button" data-c="${c.id}">${c.n}</button>`).join('');
 $('#cats').onclick = e => { const b = e.target.closest('button'); if (b) pick(MENU.find(m => m.cat === b.dataset.c).id); };
@@ -278,7 +278,7 @@ $('#list').onclick = e => {
 /* ---------- سینی ---------- */
 const dlg = $('#tray');
 function save() {
-  try { localStorage.setItem('konj-tray', JSON.stringify(tray)); } catch {}
+  try { localStorage.setItem('labriz-tray', JSON.stringify(tray)); } catch {}
   if (cur) count(); document.querySelectorAll('[data-add]').forEach(b => b.dataset.n = tray[b.dataset.add] ? fa(tray[b.dataset.add]) : '');
   const E = Object.entries(tray), n = E.reduce((s, [, q]) => s + q, 0); $('#tray-n').textContent = fa(n);
   $('#tray-list').innerHTML = E.map(([k, q]) => { const m = byId[k]; return `<li>${mini(m)}<div><b>${m.n}</b><small>${fa(m.p * q)} هزار تومان</small></div><div class="qty"><button type="button" data-q="1" data-id="${k}" aria-label="یکی بیشتر ${m.n}">${plus}</button><span>${fa(q)}</span><button type="button" data-q="-1" data-id="${k}" aria-label="یکی کمتر ${m.n}">${plus.replace("M10 3v14","")}</button></div></li>`; }).join('');
@@ -310,6 +310,6 @@ day(); setInterval(day, 60000); addEventListener('resize', day);
 
 list(); save();
 const start = byId[location.hash.slice(1)] ? location.hash.slice(1) : 'latte';
-document.fonts.load('900 100px Ray', 'کنج').catch(() => {}).then(() => { size(); pick(start); });
+document.fonts.load('900 100px Ray', 'لبریز').catch(() => {}).then(() => { size(); pick(start); });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (byId[h] && h !== cur.id) pick(h); });
 })();
