@@ -4,7 +4,7 @@ const byId = Object.fromEntries(MENU.map(m => [m.id, m]));
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 let tray = {}; try { tray = JSON.parse(localStorage.getItem('layeh-tray')) || {}; } catch {}
 for (const k in tray) if (!byId[k] || !(tray[k] > 0)) delete tray[k];
-const INK = '#2A0D08', isDrink = m => m.cat !== 'cake' && m.cat !== 'food';
+const INK = '#2A0D08', isDrink = m => !['cake', 'food', 'fast'].includes(m.cat);
 const FAMILY = MENU.filter(m => !m.fill), FOAM_AT = FAMILY.map(m => [m.L[1][1], m.L[2][1]]); // خانواده‌ی شیر و اسپرسو
 const MAXMILK = 188, FULL = 36 + MAXMILK + 20;
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -105,6 +105,8 @@ function bits(b, bot, lum) { // بافت هر ماده
   else if (b.k === 'chia') { g.fillStyle = l + '.65)'; each(90, (x, y) => blob(x, y + Math.sin(T + x) * 3, 9)); g.fill(); g.beginPath(); g.fillStyle = '#3A2A1C'; each(90, (x, y) => blob(x, y + Math.sin(T + x) * 3, 3)); g.fill(); }
   else if (b.k === 'leaf') { g.fillStyle = lum ? 'rgba(80,120,20,.4)' : 'rgba(10,60,30,.32)'; each(n * .45, (x, y, r, s) => { const a = s * 6.3 + Math.sin(T * .5 + r * 7) * .1, z = 16 + r * 24, c = Math.cos(a), o = Math.sin(a); g.moveTo(x - c * z, y - o * z); g.quadraticCurveTo(x + o * z * .6, y - c * z * .6, x + c * z, y + o * z); g.quadraticCurveTo(x - o * z * .6, y + c * z * .6, x - c * z, y - o * z); }); g.fill(); }
   else if (b.k === 'carrot') { g.lineCap = 'round'; g.lineWidth = 5; g.strokeStyle = 'rgba(255,170,50,.9)'; each(n, (x, y, r, s) => { g.moveTo(x, y); g.lineTo(x + 10 + r * 14, y + (s - .5) * 16); }); g.stroke(); g.beginPath(); g.fillStyle = 'rgba(70,25,5,.4)'; each(n * .5, (x, y, r, s) => blob(W - x, y, 3 + s * 5)); g.fill(); }
+  else if (b.k === 'pep') { const r = Math.min(h * .3, 40); for (const [f, z] of [['#DB5A38', 1], ['#EE7E57', .8]]) { g.beginPath(); g.fillStyle = f; for (let i = 0; i < Math.ceil(W / (r * 3.4)); i++) blob(pad + (small() ? 120 : 130) + r + i * r * 3.4 + PTS[i % PTS.length][0] * r * .6, bot - h * (i % 2 ? .66 : .34), r * z); g.fill(); } }
+  else if (b.k === 'fries') { g.lineCap = 'butt'; g.lineWidth = 13; for (const [f, o] of [['#D9921C', 0], ['#FFD766', 1]]) { g.beginPath(); g.strokeStyle = f; each(clamp(W * h / 5200, 30, 90), (x, y, r, s) => { const a = (s - .5) * 2.2, z = 24 + r * 26; if ((r > .5) == o) { g.moveTo(x - Math.cos(a) * z, y - Math.sin(a) * z); g.lineTo(x + Math.cos(a) * z, y + Math.sin(a) * z); } }); g.stroke(); } }
   else if (b.k === 'egg') { const r = Math.min(h * .4, 58); g.fillStyle = '#FFAE1F'; for (let i = 0; i < Math.ceil(W / 330); i++) { const x = pad + (small() ? 150 : 230) + i * 330 + PTS[i][0] * 40; g.moveTo(x + r * 1.5, bot - h * .5); g.ellipse(x, bot - h * .5, r * 1.5, r, 0, 0, 6.3); } g.fill(); }
   g.globalAlpha = 1;
 }
