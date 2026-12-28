@@ -66,12 +66,12 @@ function setName(txt) {
   names.unshift({ txt, m: cur, a: 0, ...fit(txt) }); names.length = Math.min(names.length, 3);
 }
 function details(n, x, y, bg, col) { // حس و سه میزان، زیر اسم؛ مقدارها برچسب پررنگ ان تا سریع دیده بشن
-  const s = small(), w = W < 350 ? 66 : s ? 78 : 112, m = n.m, fs = s ? 14 : 16, ph = s ? 24 : 28, py = s ? 7 : 10, cy = y + (s ? 68 : 92);
+  const s = small(), w = W < 350 ? 66 : s ? 78 : 112, m = n.m, fs = s ? 14 : 16, ph = s ? 24 : 28, py = s ? 7 : 10, q = m.b ? (s ? 23 : 30) : 0, cy = y + q + (s ? 68 : 92);
   g.textBaseline = 'alphabetic'; g.fillStyle = col;
-  g.font = `500 ${s ? 16 : 20}px Ray`; g.fillText(m.h, x, y + (s ? 18 : 26));
+  g.font = `500 ${s ? 16 : 20}px Ray`; g.fillText(m.h, x, y + (s ? 18 : 26)); if (q) { g.font = `400 ${s ? 14 : 17}px Ray`; g.fillText(m.b, x, y + q + (s ? 18 : 26)); }
   SCALE[m.cat].forEach((t, i) => {
     const r = x - i * w, txt = LEVEL[m.v[i]];
-    g.fillStyle = col; g.font = `400 ${s ? 13 : 15}px Ray`; g.fillText(t, r, y + (s ? 48 : 66));
+    g.fillStyle = col; g.font = `400 ${s ? 13 : 15}px Ray`; g.fillText(t, r, y + q + (s ? 48 : 66));
     g.font = `700 ${fs}px Ray`; const pw = g.measureText(txt).width + py * 2;
     g.beginPath(); g.roundRect(r - pw, cy - ph / 2, pw, ph, 6);
     if (m.v[i]) { g.fill(); g.fillStyle = bg; } else { g.save(); g.clip(); g.strokeStyle = col; g.lineWidth = 3; g.stroke(); g.restore(); }
@@ -195,7 +195,7 @@ function size() {
 /* ---------- انتخاب ---------- */
 const pull = $('#pull');
 function info() {
-  $('#title').textContent = cur.n; $('#feel').textContent = cur.h;
+  $('#title').textContent = cur.n; $('#feel').textContent = cur.b ? `${cur.h}. ${cur.b}` : cur.h;
   $('#scale').innerHTML = SCALE[cur.cat].map((k, i) => `<li>${k} ${LEVEL[cur.v[i]]}</li>`).join('');
   if (shown !== cur.id) { shown = cur.id; qty = 1; } count(); pull.hidden = !!cur.fill;
   pull.setAttribute('aria-valuenow', Math.round(milk)); pull.setAttribute('aria-valuetext', `${cur.n}، ${fa(Math.round(milk))} میلی شیر`);
@@ -262,12 +262,12 @@ new ResizeObserver(() => stage.style.setProperty('--side', $('.bar-end').offsetW
 
 /* ---------- کل منو ---------- */
 const norm = s => s.replace(/ه\u200cی(?![\u0600-\u06ff])/g, 'ه').replace(/[\u200c\s]+/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/نان/g, 'نون').replace(/ۀ/g, 'ه').trim();
-const text = m => norm([m.n, m.g, ...m.L.filter(l => l[1]).map(l => ING[l[0]].n), CATS.find(c => c.id === m.cat).full].join(' '));
+const text = m => norm([m.n, m.g, m.b, ...m.L.filter(l => l[1]).map(l => ING[l[0]].n), CATS.find(c => c.id === m.cat).full].join(' '));
 const on = new Set();
 const plus = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>';
 function list() {
   const q = norm($('#q').value), ok = MENU.filter(m => [...on].every(t => m.tags.includes(t)) && (!q || text(m).includes(q)));
-  $('#list').innerHTML = CATS.map(c => { const L = ok.filter(m => m.cat === c.id); return !L.length ? '' : `<section class="group"><h2>${c.full}</h2><ul class="rows">${L.map(m => `<li>${photo(m)}<div><button class="open" type="button" data-open="${m.id}">${m.n}</button><p class="of">${m.g}</p></div><div class="buy"><span>${fa(m.p)}</span><button class="plus" type="button" data-add="${m.id}" aria-label="اضافه کردن ${m.n} به سبد خرید">${plus}</button></div></li>`).join('')}</ul></section>`; }).join('');
+  $('#list').innerHTML = CATS.map(c => { const L = ok.filter(m => m.cat === c.id); return !L.length ? '' : `<section class="group"><h2>${c.full}</h2><ul class="rows">${L.map(m => `<li>${photo(m)}<div><button class="open" type="button" data-open="${m.id}">${m.n}</button><p class="of">${m.g}</p>${m.b ? `<p class="of mix">${m.b}</p>` : ''}</div><div class="buy"><span>${fa(m.p)}</span><button class="plus" type="button" data-add="${m.id}" aria-label="اضافه کردن ${m.n} به سبد خرید">${plus}</button></div></li>`).join('')}</ul></section>`; }).join('');
   $('#none').hidden = ok.length > 0; document.querySelectorAll('[data-add]').forEach(b => b.dataset.n = tray[b.dataset.add] ? fa(tray[b.dataset.add]) : '');
 }
 $('#chips').innerHTML = Object.entries(TAGS).map(([k, v]) => `<button type="button" aria-pressed="false" data-t="${k}">${v}</button>`).join('');
@@ -280,15 +280,13 @@ $('#list').onclick = e => {
 };
 
 /* ---------- عکس و جزئیات هر آیتم ---------- */
-// مجوز این عکس ها میگه اسم عکاس کنارشون بیاد
-const BY = { omelette: 'やましこ، CC BY-SA 2.0', 'cheese-walnut': 'goodiesfirst، CC BY 2.0', 'persian-plate': 'sayyed shahab-o- din vajedi، CC BY 4.0' };
 const box = $('#item'); let item = null, many = 1;
 function sheet(id) {
   item = byId[id]; many = 1; const im = $('#item-img'), s = SCALE[item.cat];
   im.classList.remove('ok'); im.onload = () => im.classList.add('ok'); im.src = `photos/${id}.webp`; im.alt = item.n; if (im.complete) im.classList.add('ok');
   $('#item-h').textContent = item.n; $('#item-p').textContent = money(item.p); $('#item-g').textContent = item.g; $('#item-f').textContent = item.h;
   $('#item-v').innerHTML = s.map((k, i) => `<li>${k} <b>${LEVEL[item.v[i]]}</b></li>`).join('');
-  $('#item-by').hidden = !BY[id]; $('#item-who').textContent = BY[id] || ''; box.style.setProperty('--tint', item.air); itemCount(); box.showModal(); box.scrollTop = 0;
+  document.querySelectorAll('.bean').forEach(e => e.hidden = !item.b); $('#item-b').textContent = item.b; box.style.setProperty('--tint', item.air); itemCount(); box.showModal(); box.scrollTop = 0;
 }
 function itemCount() {
   const inCart = tray[item.id] || 0, n = inCart || many; $('#item-n').textContent = fa(n);

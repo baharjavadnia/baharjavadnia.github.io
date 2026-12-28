@@ -100,6 +100,8 @@ main { padding: 0 var(--pad) 72px; outline: none; }
 .rows .plus:not([data-n=''])::after { content: attr(data-n); position: absolute; top: -5px; right: -5px; min-width: 21px; height: 21px; padding: 1px 4px 0; border-radius: 11px; background: #FFC93D; color: var(--ink); font-size: 13px; font-weight: 700; line-height: 21px; text-align: center; }
 .plus:active { transform: scale(.88); }
 .none { padding: 70px 0; font-size: 22px; }
+.src { font-size: 14px; color: var(--mut); padding-top: 28px; }
+.src a { display: inline-block; padding: 12px 0; }
 .none button { font-weight: 700; text-decoration: underline; text-underline-offset: 6px; min-height: 44px; }
 
 /* فوتر: ساعت‌های کافه، آدرس و امضا */
@@ -174,7 +176,7 @@ dialog.big .qty span::before { content: "×"; margin-inline-end: 6px; }
 .meter { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 24px 0 28px; font-size: 15px; }
 .meter li { display: grid; gap: 4px; justify-items: start; }
 .meter b { padding: 1px 10px 0; border-radius: 6px; background: var(--ink); color: #fff; }
-.by { font-size: 14px; color: var(--mut); margin: -12px 0 20px; }
+.about [hidden] { display: none; }
 .order { display: flex; gap: 12px; align-items: center; margin-top: auto; }
 .order .add { background: var(--tint); }
 .order .add span { margin-inline: auto; }
@@ -238,3 +240,4 @@ dialog.big .qty span::before { content: "×"; margin-inline-end: 6px; }
 #toast { position: fixed; z-index: 6; bottom: 18px; left: var(--pad); min-height: 52px; padding: 0 24px; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 700; box-shadow: 0 6px 20px rgba(42,13,8,.3); }
 #toast[hidden] { display: none; }
 @media (min-width: 721px) and (max-width: 1240px) { .cats { gap: 0; } .cats button { padding: 0 9px; font-size: 16px; } }
+@media (max-width: 720px) and (max-height: 700px) { .pic { height: min(74vw, 33dvh); } .about h3 { margin-top: 6px; } .meter { margin: 12px 0 14px; } }
