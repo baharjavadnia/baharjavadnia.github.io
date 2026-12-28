@@ -280,13 +280,15 @@ $('#list').onclick = e => {
 };
 
 /* ---------- عکس و جزئیات هر آیتم ---------- */
+// مجوز این عکس ها میگه اسم عکاس کنارشون بیاد
+const BY = { omelette: 'やましこ، CC BY-SA 2.0', 'cheese-walnut': 'goodiesfirst، CC BY 2.0', 'persian-plate': 'sayyed shahab-o- din vajedi، CC BY 4.0' };
 const box = $('#item'); let item = null, many = 1;
 function sheet(id) {
   item = byId[id]; many = 1; const im = $('#item-img'), s = SCALE[item.cat];
   im.classList.remove('ok'); im.onload = () => im.classList.add('ok'); im.src = `photos/${id}.webp`; im.alt = item.n; if (im.complete) im.classList.add('ok');
   $('#item-h').textContent = item.n; $('#item-p').textContent = money(item.p); $('#item-g').textContent = item.g; $('#item-f').textContent = item.h;
   $('#item-v').innerHTML = s.map((k, i) => `<li>${k} <b>${LEVEL[item.v[i]]}</b></li>`).join('');
-  $('#item-by').hidden = id !== 'omelette'; box.style.setProperty('--tint', item.air); itemCount(); box.showModal(); box.scrollTop = 0;
+  $('#item-by').hidden = !BY[id]; $('#item-who').textContent = BY[id] || ''; box.style.setProperty('--tint', item.air); itemCount(); box.showModal(); box.scrollTop = 0;
 }
 function itemCount() {
   const inCart = tray[item.id] || 0, n = inCart || many; $('#item-n').textContent = fa(n);
