@@ -28,7 +28,7 @@ let W = 0, H = 0, dpr = 1, cur = null, milk = 0, dragging = false, stir = 0, sti
 let air = rgb('#FF7A3D'), airT = air, nameY = 0, names = [], sx = 0;
 const B = Array.from({ length: SLOTS }, () => ({ h: 0, v: 0, t: 0, c: rgb('#FFFFFF'), ct: rgb('#FFFFFF'), k: '', key: '', a: 0, soft: 1, u: new Float32Array(N + 1), w: new Float32Array(N + 1), i: rgb(INK), it: rgb(INK) }));
 const small = () => W < 720;
-const room = () => H - (small() ? 178 : 160);
+const room = () => H - (small() ? 170 : 148);
 const foamFor = x => { for (let i = 1; i < FOAM_AT.length; i++) { const [a, f] = FOAM_AT[i - 1], [b, e] = FOAM_AT[i]; if (x <= b) return lerp(f, e, (x - a) / (b - a)); } return FOAM_AT.at(-1)[1]; };
 
 function targets() {
@@ -53,8 +53,8 @@ function fit(txt) { // اندازه‌ی اسم، تا جا برای برچسب 
   const lines = small() && txt.includes(' ') ? txt.split(/ (.*)/).filter(Boolean) : [txt];
   g.font = '900 100px Ray';
   const w = Math.max(...lines.map(l => g.measureText(l).width));
-  const free = W - (small() ? 16 + 112 : W * .034 + 270);
-  return { lines, size: Math.min(free / w * 100, H * (small() ? .21 : .42) , small() ? 150 : 330) };
+  const free = W - (small() ? 16 + 104 : W * .034 + 230);
+  return { lines, size: Math.min(free / w * 100, small() ? 58 : clamp(Math.min(W * .1, H * .24), 84, 168)) };
 }
 function setName(txt) {
   if (names[0]?.txt === txt) return;
@@ -66,7 +66,7 @@ function drawName(off, bg, ink) { // محو شدن با رنگ، نه شفافی
   [...names].reverse().forEach(n => {
     const k = n !== names[0], e = k ? n.a : 1 - (1 - n.a) ** 3; if (e < .01) return;
     g.fillStyle = css(mixc(bg, ink, e)); g.font = `900 ${n.size}px Ray`;
-    const lh = n.size * 1.02, y0 = nameY - (n.lines.length - 1) * lh / 2 + (k ? (1 - e) * 90 : (1 - e) * -70);
+    const lh = n.size * 1.2, y0 = nameY - (n.lines.length - 1) * lh / 2 + (k ? (1 - e) * 90 : (1 - e) * -70);
     n.lines.forEach((l, i) => g.fillText(l, x, y0 + i * lh));
   });
 }
@@ -114,7 +114,7 @@ function step(dt) {
   names.forEach((n, k) => n.a = calm ? (k ? 0 : 1) : k ? Math.max(0, n.a - dt * 4.5) : Math.min(1, n.a + dt * 2.6));
   if (names.length > 1 && names.at(-1).a <= 0) names.pop();
   const tot = B.reduce((s, b) => s + b.h, 0), n = names[0];
-  if (n) { const blk = n.size * (n.lines.length > 1 ? 2 : 1) * .5, want = clamp(H - tot + tot * .36, (small() ? 112 : 92) + blk, H - blk * .86); nameY = calm || !nameY ? want : lerp(nameY, want, 1 - Math.exp(-dt * 6)); }
+  if (n) nameY = small() ? 104 + (H - 104) * .46 : 76 + (H - 76) * .46;
   sx *= Math.exp(-dt * 3);
   return busy;
 }
@@ -134,7 +134,7 @@ function draw() {
   });
   const line = (s, rev) => { for (let j = 0; j <= N; j++) { const q = rev ? N - j : j; g.lineTo(q / N * W, s[q]); } };
   drawName(0, air, rgb(INK));
-  const k0 = small() ? 3 : 7;
+  const k0 = small() ? 1.5 : 3;
   for (let i = 0; i < SLOTS; i++) {
     const b = B[i]; if (b.h < .6) continue;
     const c = mixc(b.c, avg, stir), ink = mixc(b.i, avgInk, stir), lum = c[0] * .3 + c[1] * .59 + c[2] * .11 > 130;
@@ -157,13 +157,13 @@ function buildLabels() {
   }
 }
 function place(bot) {
-  const h = small() ? 38 : 26; let floor = H - 6; const out = [];
+  const h = small() ? 34 : 24; let floor = H - 6; const out = [];
   for (const l of [...labs].reverse()) { const b = B[l.i], y = Math.min(bot[l.i] - b.h / 2 - h / 2, floor - h); floor = y; out.push([l, y]); }
   for (const [l, y] of out) {
     const mid = y + h / 2, own = B.findIndex((b, i) => b.h > 1 && mid <= bot[i] && mid > bot[i] - b.h), c = own < 0 ? rgb(INK) : B[own].i;
     l.li.style.transform = `translateY(${y.toFixed(1)}px)`; l.li.style.color = css(c); l.li.style.opacity = 1 - stir;
   }
-  if (!pull.hidden) { const top = Math.min(H - B.reduce((s, b) => s + b.h, 0), floor); pull.style.transform = `translateY(${(top - (small() ? 54 : 64)).toFixed(1)}px)`; }
+  if (!pull.hidden) { const top = Math.min(H - B.reduce((s, b) => s + b.h, 0), floor); pull.style.transform = `translateY(${(top - (small() ? 50 : 52)).toFixed(1)}px)`; }
 }
 function frame(t) {
   raf = 0; const dt = Math.min(.1, (t - last) / 1000 || .016); last = t; T += dt;
