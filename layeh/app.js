@@ -24,7 +24,7 @@ function mini(m) {
 
 /* ---------- صحنه ---------- */
 const cv = $('#cv'), g = cv.getContext('2d'), stage = $('#stage'), N = 56, SLOTS = 6;
-let W = 0, H = 0, dpr = 1, cur = null, milk = 0, dragging = false, stir = 0, stirUntil = 0, raf = 0, seen = true, last = 0, T = 0;
+let W = 0, H = 0, dpr = 1, cur = null, milk = 0, dragging = false, pad = 16, raf = 0, seen = true, last = 0, T = 0;
 let air = rgb('#FF7A3D'), airT = air, nameY = 0, names = [], sx = 0;
 const B = Array.from({ length: SLOTS }, () => ({ h: 0, v: 0, t: 0, c: rgb('#FFFFFF'), ct: rgb('#FFFFFF'), k: '', key: '', a: 0, soft: 1, u: new Float32Array(N + 1), w: new Float32Array(N + 1), i: rgb(INK), it: rgb(INK) }));
 const small = () => W < 720;
@@ -53,7 +53,7 @@ function fit(txt) { // اندازه‌ی اسم، تا جا برای برچسب 
   const lines = small() && txt.includes(' ') ? txt.split(/ (.*)/).filter(Boolean) : [txt];
   g.font = '900 100px Ray';
   const w = Math.max(...lines.map(l => g.measureText(l).width));
-  const free = W - (small() ? 16 + 104 : W * .034 + 230);
+  const free = W - pad * 2 - (small() ? 96 : 190);
   return { lines, size: Math.min(free / w * 100, small() ? 58 : clamp(Math.min(W * .1, H * .24), 84, 168)) };
 }
 function setName(txt) {
@@ -62,7 +62,7 @@ function setName(txt) {
 }
 function drawName(off, bg, ink) { // محو شدن با رنگ، نه شفافیت؛ وگرنه محل اتصال حرف‌ها تیره می‌شه
   g.textAlign = 'right'; g.textBaseline = 'middle'; g.direction = 'rtl';
-  const x = W - (small() ? 16 : Math.max(16, W * .034)) + off;
+  const x = W - pad + off;
   [...names].reverse().forEach(n => {
     const k = n !== names[0], e = k ? n.a : 1 - (1 - n.a) ** 3; if (e < .01) return;
     g.fillStyle = css(mixc(bg, ink, e)); g.font = `900 ${n.size}px Ray`;
@@ -73,7 +73,7 @@ function drawName(off, bg, ink) { // محو شدن با رنگ، نه شفافی
 const blob = (x, y, r) => { g.moveTo(x + r, y); g.arc(x, y, r, 0, 6.3); };
 function bits(b, bot, lum) { // بافت هر ماده
   const h = b.h, top = bot - h, d = `rgba(60,15,5,`, l = `rgba(255,255,255,`, n = Math.round(clamp(W * h / 9000, 8, 80));
-  g.globalAlpha = b.a * (1 - stir * .8);
+  g.globalAlpha = b.a;
   const each = (m, f) => { for (let i = 0; i < Math.min(m, 90); i++) { const [p, q, r, s] = PTS[i]; f(p * W, bot - q * h, r, s, i); } };
   g.beginPath();
   if (b.k === 'foam') { g.fillStyle = d + (lum ? '.07)' : '.12)'); each(n, (x, y, r) => blob(x, y, 3 + r * Math.min(13, h * .2))); g.fill(); }
@@ -88,15 +88,12 @@ function bits(b, bot, lum) { // بافت هر ماده
   else if (b.k === 'chia') { g.fillStyle = l + '.65)'; each(90, (x, y) => blob(x, y + Math.sin(T + x) * 3, 9)); g.fill(); g.beginPath(); g.fillStyle = '#3A2A1C'; each(90, (x, y) => blob(x, y + Math.sin(T + x) * 3, 3)); g.fill(); }
   else if (b.k === 'leaf') { g.fillStyle = lum ? 'rgba(80,120,20,.4)' : 'rgba(10,60,30,.32)'; each(n * .45, (x, y, r, s) => { const a = s * 6.3 + Math.sin(T * .5 + r * 7) * .1, z = 16 + r * 24, c = Math.cos(a), o = Math.sin(a); g.moveTo(x - c * z, y - o * z); g.quadraticCurveTo(x + o * z * .6, y - c * z * .6, x + c * z, y + o * z); g.quadraticCurveTo(x - o * z * .6, y + c * z * .6, x - c * z, y - o * z); }); g.fill(); }
   else if (b.k === 'carrot') { g.lineCap = 'round'; g.lineWidth = 5; g.strokeStyle = 'rgba(255,170,50,.9)'; each(n, (x, y, r, s) => { g.moveTo(x, y); g.lineTo(x + 10 + r * 14, y + (s - .5) * 16); }); g.stroke(); g.beginPath(); g.fillStyle = 'rgba(70,25,5,.4)'; each(n * .5, (x, y, r, s) => blob(W - x, y, 3 + s * 5)); g.fill(); }
-  else if (b.k === 'egg') { const r = Math.min(h * .4, 58); g.fillStyle = '#FFAE1F'; for (let i = 0; i < Math.ceil(W / 330); i++) { const x = (i + .5) * 330 + PTS[i][0] * 60 - 30; g.moveTo(x + r * 1.5, bot - h * .5); g.ellipse(x, bot - h * .5, r * 1.5, r, 0, 0, 6.3); } g.fill(); }
+  else if (b.k === 'egg') { const r = Math.min(h * .4, 58); g.fillStyle = '#FFAE1F'; for (let i = 0; i < Math.ceil(W / 330); i++) { const x = pad + (small() ? 150 : 230) + i * 330 + PTS[i][0] * 40; g.moveTo(x + r * 1.5, bot - h * .5); g.ellipse(x, bot - h * .5, r * 1.5, r, 0, 0, 6.3); } g.fill(); }
   g.globalAlpha = 1;
 }
 
 function step(dt) {
   const calm = still.matches; let busy = calm ? 0 : 1;
-  const mt = T < stirUntil ? 1 : 0; stir = calm ? mt : lerp(stir, mt, 1 - Math.exp(-dt * (mt ? 3.2 : 1.6)));
-  if (stir > .004 && mt) busy = 1;
-  if (mt && !calm) { const x = (Math.sin(T * 7) * .42 + .5) * W; splash(x, Math.cos(T * 7) * 62, 6); }
   const e = 1 - Math.exp(-dt * 7);
   const sub = Math.ceil(dt / .009), sd = dt / sub;
   air = calm ? airT : mixc(air, airT, e);
@@ -113,15 +110,13 @@ function step(dt) {
   }
   names.forEach((n, k) => n.a = calm ? (k ? 0 : 1) : k ? Math.max(0, n.a - dt * 4.5) : Math.min(1, n.a + dt * 2.6));
   if (names.length > 1 && names.at(-1).a <= 0) names.pop();
-  const tot = B.reduce((s, b) => s + b.h, 0), n = names[0];
+  const n = names[0];
   if (n) nameY = small() ? 104 + (H - 104) * .46 : 76 + (H - 76) * .46;
   sx *= Math.exp(-dt * 3);
   return busy;
 }
 function draw() {
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = css(air); g.fillRect(0, 0, W, H);
-  const tot = B.reduce((s, b) => s + b.h, 0) || 1, avg = [0, 1, 2].map(i => B.reduce((s, b) => s + b.c[i] * b.h, 0) / tot);
-  const avgInk = avg[0] * .3 + avg[1] * .59 + avg[2] * .11 > 130 ? rgb(INK) : rgb('#FFF3E0');
   const S = []; let base = H, low = null; const bot = [];
   B.forEach((b, i) => {
     bot[i] = base; base -= b.h; const s = new Float32Array(N + 1), z = clamp(b.h / 16, 0, 1);
@@ -137,7 +132,7 @@ function draw() {
   const k0 = small() ? 1.5 : 3;
   for (let i = 0; i < SLOTS; i++) {
     const b = B[i]; if (b.h < .6) continue;
-    const c = mixc(b.c, avg, stir), ink = mixc(b.i, avgInk, stir), lum = c[0] * .3 + c[1] * .59 + c[2] * .11 > 130;
+    const c = b.c, ink = b.i, lum = c[0] * .3 + c[1] * .59 + c[2] * .11 > 130;
     g.save(); g.beginPath(); g.moveTo(0, S[i][0]); line(S[i]); if (i) line(S[i - 1], true); else { g.lineTo(W, H + 2); g.lineTo(0, H + 2); } g.closePath();
     g.fillStyle = css(c); g.fill(); g.strokeStyle = css(c); g.lineWidth = 1; g.stroke(); g.clip();
     if (b.k) bits(b, bot[i], lum);
@@ -157,21 +152,21 @@ function buildLabels() {
   }
 }
 function place(bot) {
-  const h = small() ? 34 : 24; let floor = H - 6; const out = [];
+  const h = small() ? 22 : 24; let floor = H - 6; const out = [];
   for (const l of [...labs].reverse()) { const b = B[l.i], y = Math.min(bot[l.i] - b.h / 2 - h / 2, floor - h); floor = y; out.push([l, y]); }
   for (const [l, y] of out) {
     const mid = y + h / 2, own = B.findIndex((b, i) => b.h > 1 && mid <= bot[i] && mid > bot[i] - b.h), c = own < 0 ? rgb(INK) : B[own].i;
-    l.li.style.transform = `translateY(${y.toFixed(1)}px)`; l.li.style.color = css(c); l.li.style.opacity = 1 - stir;
+    l.li.style.transform = `translateY(${y.toFixed(1)}px)`; l.li.style.color = css(c);
   }
   if (!pull.hidden) { const top = Math.min(H - B.reduce((s, b) => s + b.h, 0), floor); pull.style.transform = `translateY(${(top - (small() ? 50 : 52)).toFixed(1)}px)`; }
 }
 function frame(t) {
   raf = 0; const dt = Math.min(.1, (t - last) / 1000 || .016); last = t; T += dt;
-  const busy = step(dt); draw(); if ((busy || T < stirUntil) && seen && !document.hidden) wake();
+  const busy = step(dt); draw(); if (busy && seen && !document.hidden) wake();
 }
 function wake() { if (!raf) raf = requestAnimationFrame(frame); }
 function size() {
-  const r = stage.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1);
+  const r = stage.getBoundingClientRect(); W = r.width; H = r.height; pad = parseFloat(getComputedStyle($('.bar')).paddingRight); dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = W * dpr; cv.height = H * dpr; names = names.slice(0, 1).map(n => ({ ...n, ...fit(n.txt) })); nameY = 0; if (cur) targets();
 }
 
@@ -180,7 +175,7 @@ const pull = $('#pull');
 function info() {
   $('#title').textContent = cur.n; $('#feel').textContent = cur.h;
   $('#scale').innerHTML = SCALE[cur.cat].map((k, i) => `<li>${k} ${LEVEL[cur.v[i]]}</li>`).join('');
-  $('#price').textContent = fa(cur.p) + ' هزار تومان'; $('#stir').hidden = !isDrink(cur) || cur.L.length < 2; pull.hidden = !!cur.fill;
+  $('#price').textContent = fa(cur.p) + ' هزار تومان'; pull.hidden = !!cur.fill;
   pull.setAttribute('aria-valuenow', Math.round(milk)); pull.setAttribute('aria-valuetext', `${cur.n}، ${fa(Math.round(milk))} میلی شیر`);
   airT = rgb(cur.air); document.documentElement.style.setProperty('--air', cur.air); $('meta[name=theme-color]').content = cur.air;
   setName(cur.n); buildLabels();
@@ -188,7 +183,7 @@ function info() {
     if (on) { const R = $('#rail'), a = b.getBoundingClientRect(), c = R.getBoundingClientRect(); R.scrollBy({ left: a.left + a.width / 2 - c.left - c.width / 2, behavior: still.matches ? 'auto' : 'smooth' }); } });
 }
 function pick(id, dir = 1) {
-  const m = byId[id]; if (!m) return; const newCat = !cur || cur.cat !== m.cat; cur = m; stirUntil = 0;
+  const m = byId[id]; if (!m) return; const newCat = !cur || cur.cat !== m.cat; cur = m;
   if (!m.fill) milk = m.L[1][1];
   if (newCat) { rail(); document.querySelectorAll('#cats button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === m.cat)); }
   info(); targets(); if (!still.matches) slosh(130 * dir);
@@ -199,7 +194,6 @@ function rail() { $('#rail').innerHTML = MENU.filter(m => m.cat === cur.cat).map
 $('#rail').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); };
 $('#cats').innerHTML = CATS.map(c => `<button type="button" data-c="${c.id}">${c.n}</button>`).join('');
 $('#cats').onclick = e => { const b = e.target.closest('button'); if (b) pick(MENU.find(m => m.cat === b.dataset.c).id); };
-$('#stir').onclick = () => { stirUntil = T + 2.1; wake(); if (still.matches) setTimeout(() => { stirUntil = 0; T += 3; wake(); }, 1500); };
 
 /* کشیدن مرز شیر */
 const nearest = () => FAMILY.reduce((a, m) => Math.abs(m.L[1][1] - milk) < Math.abs(a.L[1][1] - milk) ? m : a);
@@ -288,7 +282,7 @@ function day() {
 day(); setInterval(day, 60000); addEventListener('resize', day);
 
 list(); save();
-const start = byId[location.hash.slice(1)] ? location.hash.slice(1) : 'cappuccino';
+const start = byId[location.hash.slice(1)] ? location.hash.slice(1) : 'latte';
 document.fonts.load('900 100px Ray', 'لایه').catch(() => {}).then(() => { size(); pick(start); });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (byId[h] && h !== cur.id) pick(h); });
 })();
