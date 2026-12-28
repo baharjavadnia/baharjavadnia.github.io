@@ -179,7 +179,7 @@ function size() {
 const pull = $('#pull');
 function info() {
   $('#title').textContent = cur.n; $('#feel').textContent = cur.h;
-  $('#scale').innerHTML = SCALE[cur.cat].map((k, i) => `<div><dt>${k}</dt><dd>${LEVEL[cur.v[i]]}</dd><span class="lv" aria-hidden="true">${[1, 2, 3, 4, 5].map(x => `<i${x <= cur.v[i] ? ' class="on"' : ''}></i>`).join('')}</span></div>`).join('');
+  $('#scale').innerHTML = SCALE[cur.cat].map((k, i) => `<li>${k} ${LEVEL[cur.v[i]]}</li>`).join('');
   $('#price').textContent = fa(cur.p) + ' هزار تومان'; $('#stir').hidden = !isDrink(cur) || cur.L.length < 2; pull.hidden = !!cur.fill;
   pull.setAttribute('aria-valuenow', Math.round(milk)); pull.setAttribute('aria-valuetext', `${cur.n}، ${fa(Math.round(milk))} میلی شیر`);
   airT = rgb(cur.air); document.documentElement.style.setProperty('--air', cur.air); $('meta[name=theme-color]').content = cur.air;
