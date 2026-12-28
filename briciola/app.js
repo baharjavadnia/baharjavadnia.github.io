@@ -320,9 +320,10 @@ $('#tray-list').onclick = e => { const b = e.target.closest('[data-q]'); if (!b)
 
 /* ---------- مسیر خرید: سبد، تحویل، پرداخت، درگاه، ثبت ---------- */
 const flow = $('#flow'), F = flow.elements, COURIER = 90, HEAD = { cart: 'سبد خرید', how: 'تحویل', pay: 'پرداخت', bank: 'درگاه پرداخت', done: 'سفارشت ثبت شد' };
-let step3 = 'cart', people = 2, order = null, busy = 0, clockT = 0, left = 0;
-try { order = JSON.parse(localStorage.getItem('briciola-order')); if (!order || Date.now() > order.due + 3 * 36e5 || !order.items || Object.keys(order.items).some(k => !byId[k])) order = null; } catch { order = null; }
+let step3 = 'cart', order = null, busy = 0, clockT = 0, left = 0;
+try { order = JSON.parse(localStorage.getItem('briciola-order')); if (!order || Date.now() > order.due + 3 * 36e5 || !order.items || order.v !== 2 || Object.keys(order.items).some(k => !byId[k])) order = null; } catch { order = null; }
 const how = () => F.how.value, fee = () => how() === 'courier' ? COURIER : 0, pay = () => how() === 'courier' ? 'online' : F.pay.value;
+const here = () => how() === 'cafe' && F.at.value === 'here', atTable = () => here() && F.eat.value === 'in';
 const digits = v => v.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const mobile = v => digits(v).replace(/[\s-]/g, '').replace(/^(\+98|0098)/, '0').replace(/^9/, '09');
 const esc = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -337,7 +338,7 @@ function foot() {
   b.textContent = busy ? 'در حال پرداخت…' : { cart: 'ادامه خرید', how: 'ادامه و پرداخت', pay: pay() === 'online' ? `پرداخت ${money(all)}` : 'ثبت سفارش', bank: 'پرداخت آزمایشی', done: 'برگشت به منو' }[s];
 }
 function show(s, focus = true) {
-  step3 = s; clearInterval(clockT);
+  step3 = s; dlg.dataset.s = s; clearInterval(clockT);
   flow.querySelectorAll('[data-p]').forEach(p => p.hidden = p.dataset.p !== s);
   $('#tray-h').textContent = HEAD[s]; $('#steps').hidden = s === 'done' || (s === 'cart' && !Object.keys(tray).length);
   const at = ['cart', 'how', 'pay'].indexOf(s === 'bank' ? 'pay' : s);
@@ -353,36 +354,37 @@ const tehran = () => { const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZon
 const hm = t => fa(`${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`);
 function times() { // کافه ۸ تا ۲۳ بازه؛ بیرون از این ساعت فقط میشه برای بعد سفارش داد
   const t = tehran(), was = F.time.value, now = t >= 480 && t <= 1350, O = [];
-  if (now) O.push(['now', how() === 'courier' ? 'هر چه زودتر (حدود ۴۵ دقیقه)' : 'تا نیم ساعت دیگه']);
+  if (now) O.push(...(how() === 'courier' ? [['m45', 'هر چه زودتر (حدود ۴۵ دقیقه)']] : [10, 20, 30, 45].map(m => ['m' + m, `${fa(m)} دقیقه دیگه`])));
   for (let k = Math.max(510, Math.ceil((t + 60) / 30) * 30); k <= 1350; k += 30) O.push([k, `امروز ساعت ${hm(k)}`]);
   if (t > 1200) for (let k = 510; k <= 1350; k += 30) O.push([k + 1440, `فردا ساعت ${hm(k)}`]);
   F.time.innerHTML = O.map(([v, l]) => `<option value="${v}">${l}</option>`).join(''); if (O.some(o => String(o[0]) === was)) F.time.value = was;
+  const inn = flow.querySelector('[name=at][value=here]'); inn.disabled = !now; $('#shut').hidden = now; if (!now) flow.querySelector('[name=at][value=way]').checked = true;
 }
-function howUI() {
-  flow.querySelectorAll('[data-for]').forEach(d => d.hidden = d.dataset.for !== how()); $('#l-time').textContent = how() === 'courier' ? 'کی برسه دستت؟' : 'کی میرسی؟';
-  $('#people').textContent = fa(people); $('#p-less').disabled = people < 2; $('#p-more').disabled = people > 11;
-  const yard = flow.querySelector('[name=seat][value=yard]'); yard.disabled = people > 6; if (people > 6 && yard.checked) flow.querySelector('[name=seat][value=in]').checked = true; $('#yard-hint').hidden = people <= 6;
+function howUI() { // فقط چیزی که برای همین نوع سفارش لازمه پرسیده میشه
+  flow.querySelectorAll('[data-for]').forEach(d => d.hidden = d.dataset.for !== how());
+  $('#w-table').hidden = !atTable(); $('#w-time').hidden = $('#w-phone').hidden = here(); $('#l-time').textContent = how() === 'courier' ? 'کی برسه دستت؟' : 'کی میرسی؟';
 }
-$('#p-more').onclick = () => { people++; howUI(); }; $('#p-less').onclick = () => { people--; howUI(); };
 const RULES = {
   name: v => v.trim().length > 1 ? '' : 'اسمت رو بنویس.',
-  phone: v => /^09\d{9}$/.test(mobile(v)) ? '' : 'شماره موبایل باید ۱۱ رقم باشه و با ۰۹ شروع بشه.',
+  table: v => !atTable() || (+digits(v) >= 1 && +digits(v) <= 12) ? '' : 'شماره میز از ۱ تا ۱۲ه.',
+  phone: v => here() || /^09\d{9}$/.test(mobile(v)) ? '' : 'شماره موبایل باید ۱۱ رقم باشه و با ۰۹ شروع بشه.',
   address: v => how() !== 'courier' || v.trim().length > 7 ? '' : 'آدرس رو کامل بنویس؛ محله، خیابون و کوچه.',
   plate: v => how() !== 'courier' || v.trim() ? '' : 'پلاک رو بنویس.'
 };
 function check(k) { const e = RULES[k](F[k].value); $('#e-' + k).textContent = e; e ? F[k].setAttribute('aria-invalid', 'true') : F[k].removeAttribute('aria-invalid'); return !e; }
 flow.addEventListener('focusout', e => { const k = e.target.name; if (RULES[k] && e.target.value) check(k); });
 flow.addEventListener('input', e => { const k = e.target.name; if (RULES[k] && e.target.hasAttribute('aria-invalid')) check(k); draft(); });
-flow.addEventListener('change', e => { if (e.target.name === 'how') { times(); howUI(); } foot(); draft(); });
-const KEEP = ['name', 'phone', 'address', 'plate', 'unit', 'note'];
+flow.addEventListener('change', e => { if (['how', 'at', 'eat'].includes(e.target.name)) { if (e.target.name === 'how') F.time.value = ''; times(); howUI(); } foot(); draft(); });
+const KEEP = ['name', 'table', 'phone', 'address', 'plate', 'unit', 'note'];
 function draft() { try { sessionStorage.setItem('briciola-form', JSON.stringify(Object.fromEntries(KEEP.map(k => [k, F[k].value])))); } catch {} }
 try { const d = JSON.parse(sessionStorage.getItem('briciola-form')) || {}; KEEP.forEach(k => { if (d[k]) F[k].value = d[k]; }); } catch {}
 
 /* پرداخت */
-const where3 = o => o.how === 'courier' ? `${o.address}، پلاک ${fa(digits(o.plate))}${o.unit ? `، واحد ${fa(digits(o.unit))}` : ''}` : `${fa(o.people)} نفر، ${o.seat === 'yard' ? 'حیاط' : 'داخل کافه'}`;
-const form = () => ({ how: how(), name: F.name.value.trim(), phone: mobile(F.phone.value), address: F.address.value.trim(), plate: F.plate.value.trim(), unit: F.unit.value.trim(), note: F.note.value.trim(), people, seat: F.seat.value, when: F.time.selectedOptions[0].textContent });
+const TITLE = o => o.how === 'courier' ? 'ارسال با پیک' : 'خرید حضوری';
+const where3 = o => o.how === 'courier' ? `${o.address}، پلاک ${fa(digits(o.plate))}${o.unit ? `، واحد ${fa(digits(o.unit))}` : ''}` : o.table ? `میز ${fa(o.table)}` : o.eat === 'in' ? 'همین جا میخوری' : 'میبری';
+const form = () => ({ v: 2, how: how(), at: F.at.value, eat: F.eat.value, table: atTable() ? +digits(F.table.value) : 0, name: F.name.value.trim(), phone: here() ? '' : mobile(F.phone.value), address: F.address.value.trim(), plate: F.plate.value.trim(), unit: F.unit.value.trim(), note: F.note.value.trim(), when: here() ? 'الان' : F.time.selectedOptions[0].textContent });
 function recap() {
-  const o = form(); $('#r-how').textContent = o.how === 'courier' ? 'ارسال با پیک' : 'میل کردن تو کافه'; $('#r-where').textContent = where3(o); $('#r-when').textContent = o.when;
+  const o = form(); $('#r-how').textContent = TITLE(o); $('#r-where').textContent = where3(o); $('#r-when').textContent = here() ? '' : o.how === 'courier' ? o.when : `میرسی: ${o.when}`;
   $('#opt-cafe').hidden = o.how === 'courier'; if (o.how === 'courier') flow.querySelector('[name=pay][value=online]').checked = true; $('#bill').innerHTML = bill(tray, fee());
 }
 function alert3(t) { const a = $('#pay-alert'); a.hidden = !t; a.textContent = t || ''; }
@@ -393,20 +395,20 @@ function bank() {
 function wait(fn) { busy = setTimeout(() => { busy = 0; if (dlg.open && step3 === 'bank') fn(); else foot(); }, 1400); clearInterval(clockT); foot(); }
 $('#bank-fail').onclick = () => wait(() => { alert3('پرداخت انجام نشد و پولی کم نشد. سبدت سر جاشه، دوباره امتحان کن.'); show('pay'); });
 function place3(paid) {
-  const v = F.time.value, t = tehran(), o = form(), rush = o.how === 'courier' ? 45 : 30;
-  order = { ...o, no: 1000 + Math.floor(Math.random() * 9000), paid, ref: paid ? 100000 + Math.floor(Math.random() * 900000) : 0, fee: fee(), items: { ...tray }, at: Date.now(), due: Date.now() + (v === 'now' ? rush : +v - t) * 6e4 };
+  const v = F.time.value, t = tehran(), o = form(), mins = here() ? 15 : v[0] === 'm' ? +v.slice(1) : +v - t;
+  order = { ...o, no: 1000 + Math.floor(Math.random() * 9000), paid, ref: paid ? 100000 + Math.floor(Math.random() * 900000) : 0, fee: fee(), items: { ...tray }, placed: Date.now(), due: Date.now() + mins * 6e4 };
   try { localStorage.setItem('briciola-order', JSON.stringify(order)); } catch {}
   tray = {}; many = qty = 1; alert3(''); step3 = 'done'; save(); show('done');
 }
 
 /* ثبت و پیگیری */
-const stages = o => o.how === 'courier' ? ['سفارشت رو گرفتیم', 'داریم آمادش میکنیم', 'پیک راه افتاد', 'رسید دستت'] : ['سفارشت رو گرفتیم', 'داریم آمادش میکنیم', 'میزت آماده ست'];
-const stage3 = o => { const m = (o.due - Date.now()) / 6e4; return o.how === 'courier' ? (m > 40 ? 0 : m > 20 ? 1 : m > 0 ? 2 : 3) : (m > 25 ? 0 : m > 3 ? 1 : 2); };
+const stages = o => ['سفارشت رو گرفتیم', 'داریم آمادش میکنیم', ...(o.how === 'courier' ? ['پیک راه افتاد', 'رسید دستت'] : [o.table ? 'آوردیم سر میزت' : o.eat === 'in' ? 'آماده ست، بیا بشین' : 'آماده ست، بیا تحویل بگیر'])];
+const stage3 = o => { const m = (o.due - Date.now()) / 6e4; return o.how === 'courier' ? (m > 40 ? 0 : m > 20 ? 1 : m > 0 ? 2 : 3) : o.at === 'here' ? (m > 13 ? 0 : m > 0 ? 1 : 2) : (m > 20 ? 0 : m > 2 ? 1 : 2); };
 function done() {
-  const o = order, at = stage3(o); $('#tray-h').textContent = Date.now() - o.at < 6e4 ? HEAD.done : 'پیگیری سفارش';
-  $('#d-no').textContent = fa(o.no); $('#d-pay').textContent = o.paid ? `${money(total(o.items) + o.fee)} پرداخت شد. شماره پیگیری: ${fa(o.ref)}` : `${money(total(o.items))} رو موقع رسیدن تو کافه پرداخت میکنی.`;
+  const o = order, at = stage3(o); $('#tray-h').textContent = Date.now() - o.placed < 6e4 ? HEAD.done : 'پیگیری سفارش';
+  $('#d-no').textContent = fa(o.no); $('#d-pay').textContent = o.paid ? `${money(total(o.items) + o.fee)} پرداخت شد. شماره پیگیری: ${fa(o.ref)}` : `${money(total(o.items))} رو سر صندوق پرداخت میکنی.`;
   $('#d-track').innerHTML = stages(o).map((t, i) => `<li class="${i < at ? 'was' : ''}"${i === at ? ' aria-current="step"' : ''}>${t}</li>`).join('');
-  $('#d-info').innerHTML = [[o.how === 'courier' ? 'ارسال به' : 'میز', where3(o)], ['زمان', o.when], ['به اسم', `${o.name}، ${fa(o.phone)}`], ...(o.note ? [['توضیح', o.note]] : [])].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+  $('#d-info').innerHTML = [[TITLE(o), where3(o)], ...(o.how === 'cafe' && o.at === 'here' ? [] : [[o.how === 'courier' ? 'زمان تحویل' : 'میرسی', o.when]]), ['به اسم', o.phone ? `${o.name}، ${fa(o.phone)}` : o.name], ...(o.note ? [['توضیح', o.note]] : [])].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
   $('#d-bill').innerHTML = bill(o.items, o.fee);
 }
 setInterval(() => { if (dlg.open && step3 === 'done' && order) done(); }, 30000);
@@ -414,7 +416,7 @@ setInterval(() => { if (dlg.open && step3 === 'done' && order) done(); }, 30000)
 flow.onsubmit = e => {
   e.preventDefault(); if (busy) return;
   if (step3 === 'cart') { if (Object.keys(tray).length) show('how'); }
-  else if (step3 === 'how') { const bad = Object.keys(RULES).filter(k => !check(k)); if (bad.length) F[bad[0]].focus(); else { alert3(''); show('pay'); } }
+  else if (step3 === 'how') { const bad = ['table', 'name', 'phone', 'address', 'plate'].filter(k => !check(k)); if (bad.length) F[bad[0]].focus(); else { alert3(''); show('pay'); } }
   else if (step3 === 'pay') { alert3(''); pay() === 'online' ? show('bank') : place3(false); }
   else if (step3 === 'bank') wait(() => place3(true));
   else dlg.close();

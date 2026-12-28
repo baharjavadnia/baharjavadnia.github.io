@@ -75,8 +75,9 @@
 </footer>
 
 <dialog id="tray" aria-labelledby="tray-h">
-  <div class="tray-head"><h2 id="tray-h" tabindex="-1">سبد خرید</h2><button type="button" class="x" id="close-tray">بستن</button></div>
+  <header class="tray-top"><div class="tray-head"><h2 id="tray-h" tabindex="-1">سبد خرید</h2><button type="button" class="x" id="close-tray">بستن</button></div>
   <ol class="steps" id="steps" aria-label="مراحل خرید"><li data-s="cart">سبد خرید</li><li data-s="how">تحویل</li><li data-s="pay">پرداخت</li></ol>
+  <svg class="wave" viewBox="0 0 480 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H480V8C440 17 405 15 365 9S285 2 240 9 150 18 105 11 35 3 0 10Z"/></svg></header>
   <form id="flow" novalidate>
     <div class="pane" id="pane">
       <section data-p="cart">
@@ -85,12 +86,25 @@
         <div class="empty" id="tray-empty"><p>سبد خریدت خالیه.</p><button type="button" class="ghost" id="to-menu">دیدن منو</button></div>
       </section>
       <section data-p="how" hidden>
-        <fieldset class="opts"><legend>چطوری میخوای سفارشت رو بگیری؟</legend>
-          <label class="opt"><input type="radio" name="how" value="courier" checked><span><b>ارسال با پیک</b><small>حدود ۴۵ دقیقه، هزینه پیک ۹۰ هزار تومان</small></span></label>
-          <label class="opt"><input type="radio" name="how" value="cafe"><span><b>میل کردن تو کافه</b><small>میزت رو تا رسیدنت نگه میداریم</small></span></label>
+        <fieldset class="opts tiles"><legend>چطوری سفارش میدی؟</legend>
+          <label class="opt"><input type="radio" name="how" value="courier" checked><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M14 8h17v15H14z" fill="var(--c)"/><path d="M44 8h6l7 25M10 33c0-7 5-10 11-10h13l5 10h8c0-8 4-12 9-12M23 33h16"/><circle cx="16" cy="35" r="5.5" fill="#fff"/><circle cx="54" cy="35" r="5.5" fill="#fff"/></svg><span><b>ارسال با پیک</b><small>میفرستیم در خونه</small></span></label>
+          <label class="opt"><input type="radio" name="how" value="cafe"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M16 13h28v11a11 11 0 0 1-11 11h-6a11 11 0 0 1-11-11z" fill="var(--c)"/><path d="M44 17h4a5.500 5.500 0 0 1 0 11h-5M10 40h40M25 8c-2-2 2-3 0-6M35 8c-2-2 2-3 0-6"/></svg><span><b>خرید حضوری</b><small>تو کافه تحویل میگیری</small></span></label>
         </fieldset>
+        <div data-for="cafe" hidden>
+          <fieldset class="opts seg"><legend>الان کجایی؟</legend>
+            <label class="opt"><input type="radio" name="at" value="here" checked><b>تو کافه ام</b></label>
+            <label class="opt"><input type="radio" name="at" value="way"><b>هنوز نرسیدم</b></label>
+          </fieldset>
+          <p class="hint" id="shut" hidden>الان بسته ایم، ولی میتونی برای بعد سفارش بدی.</p>
+          <fieldset class="opts seg"><legend>همین جا میخوری یا میبری؟</legend>
+            <label class="opt"><input type="radio" name="eat" value="in" checked><b>همین جا</b></label>
+            <label class="opt"><input type="radio" name="eat" value="out"><b>میبرم</b></label>
+          </fieldset>
+        </div>
+        <div class="f" id="w-table" hidden><label for="f-table">شماره میز</label><input id="f-table" name="table" inputmode="numeric" autocomplete="off" placeholder="روی میز نوشته شده" aria-describedby="e-table"><p class="err" id="e-table"></p></div>
+        <div class="f" id="w-time"><label for="f-time" id="l-time">کی برسه؟</label><select id="f-time" name="time"></select></div>
         <div class="f"><label for="f-name">اسمت</label><input id="f-name" name="name" autocomplete="name" aria-describedby="e-name"><p class="err" id="e-name"></p></div>
-        <div class="f"><label for="f-phone">شماره موبایل</label><input id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" dir="ltr" placeholder="۰۹۱۲۳۴۵۶۷۸۹" aria-describedby="e-phone"><p class="err" id="e-phone"></p></div>
+        <div class="f" id="w-phone"><label for="f-phone">شماره موبایل</label><input id="f-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" dir="ltr" placeholder="۰۹۱۲۳۴۵۶۷۸۹" aria-describedby="e-phone"><p class="err" id="e-phone"></p></div>
         <div data-for="courier">
           <div class="f"><label for="f-address">آدرس (فقط داخل تهران)</label><textarea id="f-address" name="address" rows="2" autocomplete="street-address" aria-describedby="e-address"></textarea><p class="err" id="e-address"></p></div>
           <div class="two">
@@ -98,15 +112,6 @@
             <div class="f"><label for="f-unit">واحد (اختیاری)</label><input id="f-unit" name="unit" inputmode="numeric"></div>
           </div>
         </div>
-        <div data-for="cafe" hidden>
-          <div class="f count-row"><span id="l-people">چند نفرید؟</span><div class="qty" role="group" aria-labelledby="l-people"><button type="button" id="p-more" aria-label="یکی بیشتر"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button><output id="people">۲</output><button type="button" id="p-less" aria-label="یکی کمتر"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14"/></svg></button></div></div>
-          <fieldset class="opts row"><legend>کجا میشینید؟</legend>
-            <label class="opt"><input type="radio" name="seat" value="in" checked><span><b>داخل</b></span></label>
-            <label class="opt"><input type="radio" name="seat" value="yard"><span><b>حیاط</b></span></label>
-          </fieldset>
-          <p class="hint" id="yard-hint" hidden>حیاط فقط برای ۶ نفر جا داره.</p>
-        </div>
-        <div class="f"><label for="f-time" id="l-time">کی برسه؟</label><select id="f-time" name="time"></select></div>
         <div class="f"><label for="f-note">توضیح (اختیاری)</label><input id="f-note" name="note" autocomplete="off"></div>
       </section>
       <section data-p="pay" hidden>
@@ -114,7 +119,7 @@
         <div class="recap"><div><b id="r-how"></b><p id="r-where"></p><p id="r-when"></p></div><button type="button" class="link" data-go="how">تغییر</button></div>
         <fieldset class="opts"><legend>چطوری پرداخت میکنی؟</legend>
           <label class="opt"><input type="radio" name="pay" value="online" checked><span><b>پرداخت آنلاین</b><small>با کارت بانکی، از درگاه پرداخت</small></span></label>
-          <label class="opt" id="opt-cafe"><input type="radio" name="pay" value="cafe"><span><b>پرداخت تو کافه</b><small>موقع رسیدن، با کارت یا نقد</small></span></label>
+          <label class="opt" id="opt-cafe"><input type="radio" name="pay" value="cafe"><span><b>پرداخت حضوری</b><small>سر صندوق، با کارت یا نقد</small></span></label>
         </fieldset>
         <h3>سفارشت</h3>
         <ul class="bill" id="bill"></ul>
