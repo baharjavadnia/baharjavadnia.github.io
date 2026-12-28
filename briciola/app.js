@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s), fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const byId = Object.fromEntries(MENU.map(m => [m.id, m]));
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-let tray = {}; try { tray = JSON.parse(localStorage.getItem('labriz-tray')) || {}; } catch {}
+let tray = {}; try { tray = JSON.parse(localStorage.getItem('briciola-tray')) || {}; } catch {}
 for (const k in tray) if (!byId[k] || !(tray[k] > 0)) delete tray[k];
 const INK = '#2A0D08', isDrink = m => !['cake', 'food', 'fast'].includes(m.cat);
 const FAMILY = MENU.filter(m => !m.fill), FOAM_AT = FAMILY.map(m => [m.L[1][1], m.L[2][1]]); // خانواده‌ی شیر و اسپرسو
@@ -17,10 +17,11 @@ const PTS = Array.from({ length: 90 }, () => [rnd(), rnd(), rnd(), rnd()]);
 /* ---------- لیوان کوچک ---------- */
 const shares = m => { const t = m.L.reduce((s, l) => s + l[1], 0), f = m.fill || .12 + .8 * t / FULL; return m.L.map(l => [l[0], l[1] / t * f]); };
 function mini(m) {
+  // غذاها کل قد رو پر می‌کنن که بالای همه‌شون توی یه خط باشه؛ لیوان‌ها جای خالی دارن
+  const L = shares(m).filter(l => l[1]).map(([k, s]) => [k, Math.max(s, .05)]), all = isDrink(m) ? 1 : L.reduce((t, l) => t + l[1], 0);
   let y = 0, st = [];
-  for (const [k, s] of shares(m)) { if (!s) continue; const a = y * 100; y += Math.max(s, .05); st.push(`${ING[k].c} ${a}% ${y * 100}%`); }
-  const rest = isDrink(m) ? 'rgba(150,120,110,.28)' : 'transparent';
-  st.push(`${rest} ${y * 100}% 100%`);
+  for (const [k, s] of L) { const a = y * 100; y += s / all; st.push(`${ING[k].c} ${a}% ${y * 100}%`); }
+  if (isDrink(m)) st.push(`rgba(150,120,110,.28) ${y * 100}% 100%`);
   return `<span class="mini${isDrink(m) ? '' : ' block'}" aria-hidden="true" style="background-image:linear-gradient(to top,${st.join(',')})"></span>`;
 }
 
@@ -301,7 +302,7 @@ box.onclick = e => { if (e.target !== box) return; const r = box.getBoundingClie
 /* ---------- سینی ---------- */
 const dlg = $('#tray');
 function save() {
-  try { localStorage.setItem('labriz-tray', JSON.stringify(tray)); } catch {}
+  try { localStorage.setItem('briciola-tray', JSON.stringify(tray)); } catch {}
   if (cur) count(); if (item) itemCount(); document.querySelectorAll('[data-add]').forEach(b => b.dataset.n = tray[b.dataset.add] ? fa(tray[b.dataset.add]) : '');
   const E = Object.entries(tray), n = E.reduce((s, [, q]) => s + q, 0); $('#tray-n').textContent = fa(n);
   $('#tray-list').innerHTML = E.map(([k, q]) => { const m = byId[k]; return `<li>${photo(m)}<div><b>${m.n}</b><small>${fa(m.p * q)} هزار تومان</small></div><div class="qty"><button type="button" data-q="1" data-id="${k}" aria-label="یکی بیشتر ${m.n}">${plus}</button><span>${fa(q)}</span><button type="button" data-q="-1" data-id="${k}" aria-label="یکی کمتر ${m.n}">${plus.replace("M10 3v14","")}</button></div></li>`; }).join('');
@@ -333,6 +334,6 @@ day(); setInterval(day, 60000); addEventListener('resize', day);
 
 list(); save();
 const start = byId[location.hash.slice(1)] ? location.hash.slice(1) : 'latte';
-document.fonts.load('900 100px Ray', 'لبریز').catch(() => {}).then(() => { size(); pick(start); });
+document.fonts.load('900 100px Ray', 'بریچولا').catch(() => {}).then(() => { size(); pick(start); });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (byId[h] && h !== cur.id) pick(h); });
 })();
