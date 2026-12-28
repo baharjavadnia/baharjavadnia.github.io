@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s), fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const byId = Object.fromEntries(MENU.map(m => [m.id, m]));
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-let tray = {}; try { tray = JSON.parse(localStorage.getItem('layeh-tray')) || {}; } catch {}
+let tray = {}; try { tray = JSON.parse(localStorage.getItem('konj-tray')) || {}; } catch {}
 for (const k in tray) if (!byId[k] || !(tray[k] > 0)) delete tray[k];
 const INK = '#2A0D08', isDrink = m => !['cake', 'food', 'fast'].includes(m.cat);
 const FAMILY = MENU.filter(m => !m.fill), FOAM_AT = FAMILY.map(m => [m.L[1][1], m.L[2][1]]); // خانواده‌ی شیر و اسپرسو
@@ -278,7 +278,7 @@ $('#list').onclick = e => {
 /* ---------- سینی ---------- */
 const dlg = $('#tray');
 function save() {
-  try { localStorage.setItem('layeh-tray', JSON.stringify(tray)); } catch {}
+  try { localStorage.setItem('konj-tray', JSON.stringify(tray)); } catch {}
   if (cur) count(); document.querySelectorAll('[data-add]').forEach(b => b.dataset.n = tray[b.dataset.add] ? fa(tray[b.dataset.add]) : '');
   const E = Object.entries(tray), n = E.reduce((s, [, q]) => s + q, 0); $('#tray-n').textContent = fa(n);
   $('#tray-list').innerHTML = E.map(([k, q]) => { const m = byId[k]; return `<li>${mini(m)}<div><b>${m.n}</b><small>${fa(m.p * q)} هزار تومان</small></div><div class="qty"><button type="button" data-q="1" data-id="${k}" aria-label="یکی بیشتر ${m.n}">${plus}</button><span>${fa(q)}</span><button type="button" data-q="-1" data-id="${k}" aria-label="یکی کمتر ${m.n}">${plus.replace("M10 3v14","")}</button></div></li>`; }).join('');
@@ -310,6 +310,6 @@ day(); setInterval(day, 60000); addEventListener('resize', day);
 
 list(); save();
 const start = byId[location.hash.slice(1)] ? location.hash.slice(1) : 'latte';
-document.fonts.load('900 100px Ray', 'لایه').catch(() => {}).then(() => { size(); pick(start); });
+document.fonts.load('900 100px Ray', 'کنج').catch(() => {}).then(() => { size(); pick(start); });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (byId[h] && h !== cur.id) pick(h); });
 })();
