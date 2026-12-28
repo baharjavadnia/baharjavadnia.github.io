@@ -178,8 +178,8 @@ function size() {
 /* ---------- انتخاب ---------- */
 const pull = $('#pull');
 function info() {
-  $('#title').textContent = cur.n; $('#desc').textContent = cur.d;
-  $('#tags').textContent = cur.tags.map(t => TAGS[t]).join('، ');
+  $('#title').textContent = cur.n; $('#feel').textContent = cur.h;
+  $('#scale').innerHTML = SCALE[cur.cat].map((k, i) => `<div><dt>${k}</dt><dd>${LEVEL[cur.v[i]]}</dd><span class="lv" aria-hidden="true">${[1, 2, 3, 4, 5].map(x => `<i${x <= cur.v[i] ? ' class="on"' : ''}></i>`).join('')}</span></div>`).join('');
   $('#price').textContent = fa(cur.p) + ' هزار تومان'; $('#stir').hidden = !isDrink(cur) || cur.L.length < 2; pull.hidden = !!cur.fill;
   pull.setAttribute('aria-valuenow', Math.round(milk)); pull.setAttribute('aria-valuetext', `${cur.n}، ${fa(Math.round(milk))} میلی شیر`);
   airT = rgb(cur.air); document.documentElement.style.setProperty('--air', cur.air); $('meta[name=theme-color]').content = cur.air;
@@ -236,12 +236,12 @@ document.addEventListener('visibilitychange', wake); new ResizeObserver(size).ob
 
 /* ---------- کل منو ---------- */
 const norm = s => s.replace(/[\u200c\s]+/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/زعفران/g, 'زعفرون').replace(/نان/g, 'نون').replace(/ه‌ی|ۀ/g, 'ه').trim();
-const text = m => norm([m.n, m.d, ...m.L.filter(l => l[1]).map(l => ING[l[0]].n), CATS.find(c => c.id === m.cat).full].join(' '));
+const text = m => norm([m.n, m.g, ...m.L.filter(l => l[1]).map(l => ING[l[0]].n), CATS.find(c => c.id === m.cat).full].join(' '));
 const on = new Set();
 const plus = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>';
 function list() {
   const q = norm($('#q').value), ok = MENU.filter(m => [...on].every(t => m.tags.includes(t)) && (!q || text(m).includes(q)));
-  $('#list').innerHTML = CATS.map(c => { const L = ok.filter(m => m.cat === c.id); return !L.length ? '' : `<section class="group"><h2>${c.full}</h2><ul class="rows">${L.map(m => `<li>${mini(m)}<div><button class="open" type="button" data-open="${m.id}">${m.n}</button><p class="of">${[...new Set([...m.L].filter(l => l[1]).map(l => ING[l[0]].n))].join('، ')}</p>${m.tags.length ? `<p class="tg">${m.tags.map(t => TAGS[t]).join('، ')}</p>` : ''}</div><div class="buy"><span>${fa(m.p)}</span><button class="plus" type="button" data-add="${m.id}" aria-label="${m.n} رو بذار توی سینی">${plus}</button></div></li>`).join('')}</ul></section>`; }).join('');
+  $('#list').innerHTML = CATS.map(c => { const L = ok.filter(m => m.cat === c.id); return !L.length ? '' : `<section class="group"><h2>${c.full}</h2><ul class="rows">${L.map(m => `<li>${mini(m)}<div><button class="open" type="button" data-open="${m.id}">${m.n}</button><p class="of">${m.g}</p></div><div class="buy"><span>${fa(m.p)}</span><button class="plus" type="button" data-add="${m.id}" aria-label="${m.n} رو بذار توی سینی">${plus}</button></div></li>`).join('')}</ul></section>`; }).join('');
   $('#none').hidden = ok.length > 0;
 }
 $('#chips').innerHTML = Object.entries(TAGS).map(([k, v]) => `<button type="button" aria-pressed="false" data-t="${k}">${v}</button>`).join('');
