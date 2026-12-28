@@ -217,7 +217,7 @@ function pick(id, dir = 1) {
   try { history.replaceState(null, '', '#' + id); } catch {}
 }
 function go(d) { const L = MENU.filter(m => m.cat === cur.cat), i = L.indexOf(cur); pick(L[(i + d + L.length) % L.length].id, d); }
-function rail() { $('#rail').innerHTML = MENU.filter(m => m.cat === cur.cat).map(m => `<button type="button" data-id="${m.id}">${mini(m)}<span>${m.n}</span></button>`).join(''); }
+function rail() { $('#rail').innerHTML = MENU.filter(m => m.cat === cur.cat).map(m => `<button type="button" data-id="${m.id}">${mini(m)}<span>${m.n.length > 8 ? m.n.replace(' ', ' <br>') : m.n}</span></button>`).join(''); }
 $('#rail').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); };
 $('#cats').innerHTML = CATS.map(c => `<button type="button" data-c="${c.id}">${c.n}</button>`).join('');
 $('#cats').onclick = e => { const b = e.target.closest('button'); if (b) pick(MENU.find(m => m.cat === b.dataset.c).id); };

@@ -55,12 +55,12 @@ ul, ol { list-style: none; padding: 0; }
 .add.in { background: #fff; }
 .add:active { transform: scale(.97); }
 /* هر آیتم یه جای هم‌اندازه داره و ردیف از چپ پر می‌شه؛ با عوض شدن دسته چیزی نمی‌پره */
-.rail { display: flex; overflow-x: auto; scrollbar-width: none; }
+.rail { --g: 38px; display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: -10px; padding-inline: 10px; }
 .rail button:first-child { margin-inline-start: auto; }
 .rail::-webkit-scrollbar { display: none; }
-.rail button { flex: none; width: min(12.5%, 94px); padding: 6px 0 0; text-align: left; white-space: nowrap; font-size: 14px; font-weight: 400; line-height: 1.4; color: #E9D4CB; }
-.rail .mini { margin: 0 auto 4px 0; }
-.rail span:last-child { display: inline-block; padding-bottom: 8px; border-bottom: 3px solid transparent; }
+.rail button { flex: none; width: min(12.5%, 94px); min-height: 109px; padding: 6px 0 0; display: grid; grid-template-columns: var(--g); justify-content: end; justify-items: center; align-content: start; text-align: center; white-space: nowrap; font-size: 14px; font-weight: 400; line-height: 1.4; color: #E9D4CB; }
+.rail .mini { width: var(--g); margin: 0 0 4px; }
+.rail span:last-child { min-width: var(--g); padding-bottom: 6px; border-bottom: 3px solid transparent; }
 .rail button[aria-pressed=true] { color: #fff; }
 .rail button[aria-pressed=true] span:last-child { border-color: var(--air); }
 .rail button:not([aria-pressed=true]) .mini { opacity: .8; }
@@ -163,8 +163,9 @@ dialog.big .qty span::before { content: "×"; margin-inline-end: 6px; }
   .labels small { display: none; }
   .pull { width: auto; font-size: 14px; gap: 8px; }
   .table { padding-block: clamp(10px, 2.2vh, 20px) clamp(12px, 2.4vh, 22px); gap: clamp(8px, 1.8vh, 16px); }
-  .rail button { width: 80px; font-size: 13px; }
-  .rail .mini { width: 32px; height: 40px; }
+  .rail { --g: 36px; }
+  .rail button { width: 80px; min-height: 92px; padding-top: 2px; font-size: 13px; }
+  .rail .mini { height: 40px; }
   .info { flex-direction: column; align-items: stretch; gap: clamp(8px, 1.4vh, 12px); }
   .count { display: flex; justify-content: space-between; align-items: center; }
   .count-l { display: block; }
