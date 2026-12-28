@@ -24,7 +24,7 @@ function mini(m) {
 
 /* ---------- صحنه ---------- */
 const cv = $('#cv'), g = cv.getContext('2d'), stage = $('#stage'), N = 56, SLOTS = 6;
-let W = 0, H = 0, dpr = 1, cur = null, milk = 0, dragging = false, pad = 16, raf = 0, seen = true, last = 0, T = 0;
+let qty = 1, shown = '', W = 0, H = 0, dpr = 1, cur = null, milk = 0, dragging = false, pad = 16, raf = 0, seen = true, last = 0, T = 0;
 let air = rgb('#FF7A3D'), airT = air, nameY = 0, names = [], sx = 0;
 const B = Array.from({ length: SLOTS }, () => ({ h: 0, v: 0, t: 0, c: rgb('#FFFFFF'), ct: rgb('#FFFFFF'), k: '', key: '', a: 0, soft: 1, u: new Float32Array(N + 1), w: new Float32Array(N + 1), i: rgb(INK), it: rgb(INK) }));
 const small = () => W < 720;
@@ -60,13 +60,19 @@ function setName(txt) {
   if (names[0]?.txt === txt) return;
   names.unshift({ txt, m: cur, a: 0, ...fit(txt) }); names.length = Math.min(names.length, 3);
 }
-function details(n, x, y, col) { // حس و سه میزان، زیر اسم
-  const s = small(), w = W < 350 ? 62 : s ? 74 : 112, m = n.m; g.fillStyle = col;
-  g.font = `500 ${s ? 16 : 20}px Ray`; g.fillText(m.h, x, y + (s ? 14 : 20));
+function details(n, x, y, bg, col) { // حس و سه میزان، زیر اسم؛ مقدارها برچسب پررنگ‌ان تا سریع دیده بشن
+  const s = small(), w = W < 350 ? 66 : s ? 78 : 112, m = n.m, fs = s ? 14 : 16, ph = s ? 24 : 28, py = s ? 7 : 10, cy = y + (s ? 68 : 92);
+  g.textBaseline = 'alphabetic'; g.fillStyle = col;
+  g.font = `500 ${s ? 16 : 20}px Ray`; g.fillText(m.h, x, y + (s ? 18 : 26));
   SCALE[m.cat].forEach((t, i) => {
-    g.font = `400 ${s ? 13 : 15}px Ray`; g.fillText(t, x - i * w, y + (s ? 44 : 60));
-    g.font = `500 ${s ? 14 : 17}px Ray`; g.fillText(LEVEL[m.v[i]], x - i * w, y + (s ? 64 : 84));
+    const r = x - i * w, txt = LEVEL[m.v[i]];
+    g.fillStyle = col; g.font = `400 ${s ? 13 : 15}px Ray`; g.fillText(t, r, y + (s ? 48 : 66));
+    g.font = `700 ${fs}px Ray`; const pw = g.measureText(txt).width + py * 2;
+    g.beginPath(); g.roundRect(r - pw, cy - ph / 2, pw, ph, 6);
+    if (m.v[i]) { g.fill(); g.fillStyle = bg; } else { g.save(); g.clip(); g.strokeStyle = col; g.lineWidth = 3; g.stroke(); g.restore(); }
+    g.fillText(txt, r - py, cy + fs * .2);
   });
+  g.textBaseline = 'middle';
 }
 function drawName(off, bg, ink) { // محو شدن با رنگ، نه شفافیت؛ وگرنه محل اتصال حرف‌ها تیره می‌شه
   g.textAlign = 'right'; g.textBaseline = 'middle'; g.direction = 'rtl';
@@ -76,7 +82,7 @@ function drawName(off, bg, ink) { // محو شدن با رنگ، نه شفافی
     g.fillStyle = css(mixc(bg, ink, e)); g.font = `900 ${n.size}px Ray`;
     const lh = n.size * 1.2, y0 = nameY - (n.lines.length - 1) * lh / 2 + (k ? (1 - e) * 90 : (1 - e) * -70);
     n.lines.forEach((l, i) => g.fillText(l, x - n.edge[i] * n.size, y0 + i * lh)); // لبه‌ی واقعی حرف، روی خط صفحه
-    if (!k) details(n, x, y0 + (n.lines.length - 1) * lh + n.size * .56, g.fillStyle);
+    if (!k) details(n, x, y0 + (n.lines.length - 1) * lh + n.size * .56, css(bg), g.fillStyle);
   });
 }
 const blob = (x, y, r) => { g.moveTo(x + r, y); g.arc(x, y, r, 0, 6.3); };
@@ -183,13 +189,16 @@ const pull = $('#pull');
 function info() {
   $('#title').textContent = cur.n; $('#feel').textContent = cur.h;
   $('#scale').innerHTML = SCALE[cur.cat].map((k, i) => `<li>${k} ${LEVEL[cur.v[i]]}</li>`).join('');
-  $('#price').textContent = fa(cur.p) + ' هزار تومان'; pull.hidden = !!cur.fill;
+  if (shown !== cur.id) { shown = cur.id; qty = 1; } count(); pull.hidden = !!cur.fill;
   pull.setAttribute('aria-valuenow', Math.round(milk)); pull.setAttribute('aria-valuetext', `${cur.n}، ${fa(Math.round(milk))} میلی شیر`);
   airT = rgb(cur.air); document.documentElement.style.setProperty('--air', cur.air); $('meta[name=theme-color]').content = cur.air;
   setName(cur.n); buildLabels();
   document.querySelectorAll('#rail button').forEach(b => { const on = b.dataset.id === cur.id; b.setAttribute('aria-pressed', on);
     if (on) { const R = $('#rail'), a = b.getBoundingClientRect(), c = R.getBoundingClientRect(); R.scrollBy({ left: a.left + a.width / 2 - c.left - c.width / 2, behavior: still.matches ? 'auto' : 'smooth' }); } });
 }
+const money = n => fa(String(n).replace(/\B(?=(\d{3})+$)/g, '٬')) + ' هزار تومان';
+function count() { $('#num').textContent = fa(qty); $('#price').textContent = money(cur.p * qty); $('#less').disabled = qty < 2; $('#more').disabled = qty > 19; }
+$('#more').onclick = () => { qty++; count(); }; $('#less').onclick = () => { qty--; count(); };
 function pick(id, dir = 1) {
   const m = byId[id]; if (!m) return; const newCat = !cur || cur.cat !== m.cat; cur = m;
   if (!m.fill) milk = m.L[1][1];
@@ -266,15 +275,15 @@ function save() {
   $('#tray-list').hidden = !n; $('#tray-empty').hidden = !!n; $('#tray-foot').hidden = !n;
   $('#sum').textContent = fa(E.reduce((s, [k, q]) => s + byId[k].p * q, 0).toString().replace(/\B(?=(\d{3})+$)/g, '٬')) + ' هزار تومان';
 }
-function add(id) {
-  tray[id] = (tray[id] || 0) + 1; save(); $('#say').textContent = byId[id].n + ' به سبد خرید اضافه شد';
+function add(id, n = 1) {
+  tray[id] = (tray[id] || 0) + n; save(); $('#say').textContent = `${fa(n)} ${byId[id].n} به سبد خرید اضافه شد`;
   const b = $('#open-tray'); b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); fly();
 }
 function fly() { if (scrollY > innerHeight * .6) { const t = $('#toast') || Object.assign(document.body.appendChild(document.createElement('button')), { id: 'toast', type: 'button', onclick: openTray }); t.textContent = `${$('#tray-n').textContent} مورد در سبد خرید`; t.hidden = false; } }
 addEventListener('scroll', () => { const t = $('#toast'); if (t) t.hidden = scrollY < innerHeight * .6 || $('#tray-n').textContent === '۰'; }, { passive: true });
 function openTray() { big(false); dlg.showModal(); }
 function big(v) { dlg.classList.toggle('big', v); $('#show').textContent = v ? 'برگشت به سبد خرید' : 'نمایش سفارش به صندوق'; $('#tray-h').textContent = v ? 'سفارش من' : 'سبد خرید'; }
-$('#add').onclick = () => { add(cur.id); if (!still.matches) splash(W / 2, 330, 4); };
+$('#add').onclick = () => { add(cur.id, qty); qty = 1; count(); if (!still.matches) splash(W / 2, 330, 4); };
 $('#open-tray').onclick = openTray; $('#close-tray').onclick = () => dlg.close(); $('#show').onclick = () => big(!dlg.classList.contains('big'));
 dlg.onclick = e => { if (e.target === dlg && !dlg.classList.contains('big')) { const r = dlg.getBoundingClientRect(); if (e.clientX > r.right) dlg.close(); } };
 $('#tray-list').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; const { id, q } = b.dataset; tray[id] += +q; if (tray[id] < 1) delete tray[id]; save(); ($(`#tray-list [data-id="${id}"][data-q="${q}"]`) || $('#close-tray')).focus(); };
