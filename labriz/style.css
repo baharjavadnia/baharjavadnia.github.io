@@ -58,7 +58,7 @@ ul, ol { list-style: none; padding: 0; }
 .rail { --g: 38px; display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: -10px; padding-inline: 10px; }
 .rail button:first-child { margin-inline-start: auto; }
 .rail::-webkit-scrollbar { display: none; }
-.rail button { flex: none; width: min(12.5%, 94px); min-height: 109px; padding: 6px 0 0; display: grid; grid-template-columns: var(--g); justify-content: end; justify-items: center; align-content: start; text-align: center; white-space: nowrap; font-size: 14px; font-weight: 400; line-height: 1.4; color: #E9D4CB; }
+.rail button { flex: none; width: clamp(54px, 8.33%, 76px); min-height: 109px; padding: 6px 0 0; display: grid; grid-template-columns: var(--g); justify-content: end; justify-items: center; align-content: start; text-align: center; white-space: nowrap; font-size: 14px; font-weight: 400; line-height: 1.4; color: #E9D4CB; }
 .rail .mini { width: var(--g); margin: 0 0 4px; }
 .rail span:last-child { min-width: var(--g); padding-bottom: 6px; border-bottom: 3px solid transparent; }
 .rail button[aria-pressed=true] { color: #fff; }
