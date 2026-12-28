@@ -61,20 +61,17 @@
   <p class="none" id="none" hidden>چیزی نداریم که به همه‌ی اینا بخوره. <button type="button" id="clear">از اول بگردیم</button></p>
 </main>
 
-<section class="day" id="visit" aria-labelledby="day-h">
-  <div class="day-in">
-    <h2 id="day-h">از صبح تا شب اینجاییم</h2>
-    <p class="now" id="now"></p>
-    <ol class="hours" id="hours"></ol>
-    <dl class="facts">
-      <div><dt>کجاییم</dt><dd>تهران، خیابون ایرانشهر، کوچه‌ی چینه، پلاک ۴</dd></div>
-      <div><dt>جا هست؟</dt><dd>برای ۳۲ نفر، با شش تا میز توی حیاط. جمعه عصرها یه کم زودتر بیا.</dd></div>
-      <div><dt>با لپ‌تاپ میای؟</dt><dd>برو طبقه‌ی بالا؛ کنار همه‌ی میزها پریز هست.</dd></div>
-      <div><dt>سگ یا گربه داری؟</dt><dd>بیارش توی حیاط، براش آب می‌ذاریم.</dd></div>
-    </dl>
-  </div>
-</section>
-<footer><span>کافه بریچولا (<bdi>Briciola</bdi>) واقعی نیست، پس دنبال آدرسش نگرد. این سایت رو <a href="../fa/">بهار جوادنیا</a> طراحی کرده. <a href="photos/credits.html">منبع عکس‌ها</a></span><a href="#top">برگرد بالا</a></footer>
+<footer id="visit" aria-labelledby="day-h">
+  <div class="foot-top"><h2 id="day-h">از صبح تا شب اینجاییم</h2><p class="now" id="now"></p></div>
+  <ol class="hours" id="hours"></ol>
+  <dl class="facts">
+    <div><dt>آدرس</dt><dd>تهران، خیابان ایرانشهر، کوچه‌ی چینه، پلاک ۴</dd></div>
+    <div><dt>چقدر جا داریم؟</dt><dd>۳۲ تا صندلی، شش تا میز هم توی حیاط. جمعه عصرها شلوغه.</dd></div>
+    <div><dt>با لپ‌تاپ میای؟</dt><dd>برو طبقه‌ی بالا؛ کنار همه‌ی میزها پریز هست.</dd></div>
+    <div><dt>سگ یا گربه داری؟</dt><dd>بیارش توی حیاط، براش آب می‌ذاریم.</dd></div>
+  </dl>
+  <div class="foot-end"><p>طراحی شده توسط <a href="../fa/">بهار جوادنیا</a></p><a href="#top">برگرد بالا</a></div>
+</footer>
 
 <dialog id="tray" aria-labelledby="tray-h">
   <div class="tray-head"><h2 id="tray-h">سبد خرید</h2><button type="button" class="x" id="close-tray">بستن</button></div>
@@ -97,6 +94,7 @@
     <h3>حسش</h3>
     <p id="item-f"></p>
     <ul class="meter" id="item-v"></ul>
+    <p class="by" id="item-by" hidden>عکس: <a href="photos/credits.html"><bdi>やましこ، CC BY-SA 2.0</bdi></a>، پس‌زمینه‌ش برداشته شده</p>
     <div class="order">
       <button class="add" type="button" id="item-add"><span id="item-t"></span></button>
       <div class="qty" role="group" aria-label="تعداد"><button type="button" id="item-more" aria-label="یکی بیشتر"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg></button><output id="item-n">۱</output><button type="button" id="item-less" aria-label="یکی کمتر"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14"/></svg></button></div>

@@ -286,7 +286,7 @@ function sheet(id) {
   im.classList.remove('ok'); im.onload = () => im.classList.add('ok'); im.src = `photos/${id}.webp`; im.alt = item.n; if (im.complete) im.classList.add('ok');
   $('#item-h').textContent = item.n; $('#item-p').textContent = money(item.p); $('#item-g').textContent = item.g; $('#item-f').textContent = item.h;
   $('#item-v').innerHTML = s.map((k, i) => `<li>${k} <b>${LEVEL[item.v[i]]}</b></li>`).join('');
-  box.style.setProperty('--tint', item.air); itemCount(); box.showModal(); box.scrollTop = 0;
+  $('#item-by').hidden = id !== 'omelette'; box.style.setProperty('--tint', item.air); itemCount(); box.showModal(); box.scrollTop = 0;
 }
 function itemCount() {
   const inCart = tray[item.id] || 0, n = inCart || many; $('#item-n').textContent = fa(n);
@@ -323,14 +323,16 @@ dlg.onclick = e => { if (e.target === dlg && !dlg.classList.contains('big')) { c
 $('#tray-list').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; const { id, q } = b.dataset; tray[id] += +q; if (tray[id] < 1) delete tray[id]; save(); ($(`#tray-list [data-id="${id}"][data-q="${q}"]`) || $('#close-tray')).focus(); };
 
 /* ---------- روز ---------- */
-const DAY = [[8, 12, 'صبحانه', 'نون داغه و تخم‌مرغ به راهه', '#FF7A3D'], [12, 17, 'کار و قهوه', 'خلوته، لپ‌تاپت رو بیار', '#FFF3DF'], [17, 21, 'کیک و گپ', 'این موقع‌ها شلوغ می‌شیم', '#F0355A', '#fff'], [21, 23, 'قبل از خواب', 'قهوه و دمنوش داریم', '#3B140E', '#fff']];
+const DAY = [[8, 12, 'صبحانه', 'نون داغه و تخم‌مرغ به راهه', 'english-plate'], [12, 17, 'کار و قهوه', 'خلوته، لپ‌تاپت رو بیار', 'cappuccino'], [17, 21, 'کیک و گپ', 'این موقع‌ها شلوغ می‌شیم', 'carrot-cake'], [21, 23, 'قبل از خواب', 'قهوه و دمنوش داریم', 'verbena']];
+$('#hours').innerHTML = DAY.map(d => `<li><img src="photos/day/${d[4]}.webp" alt="" loading="lazy"><i></i><b>${d[2]}</b><span class="at">${fa(d[0])} تا ${fa(d[1])}</span><span>${d[3]}</span></li>`).join('');
 function day() {
   const [h, mi] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format().split(':').map(Number), t = h + mi / 60;
-  const s = DAY.find(d => t >= d[0] && t < d[1]), clock = fa(`${h}:${String(mi).padStart(2, '0')}`);
-  $('#now').textContent = s ? `الان ساعت ${clock} به وقت تهرانه و بازیم. ${s[3]}.` : `الان ساعت ${clock} به وقت تهرانه و بسته‌ایم. ${t < 8 ? 'ساعت ۸ بیا، نون هم داغه.' : 'فردا از ۸ صبح دوباره هستیم.'}`;
-  $('#hours').innerHTML = DAY.map(d => `<li style="flex:${d[1] - d[0]} 1 0;background:${d[4]};color:${d[5] || INK}"><b>${d[2]}</b><span>${d[3]}<br>${fa(d[0])} تا ${fa(d[1])}</span></li>`).join('') + (s ? `<li class="pin" aria-hidden="true" style="${innerWidth <= 720 ? 'top' : 'right'}:${(t - 8) / 15 * 100}%"></li>` : '');
+  const open = t >= 8 && t < 23, clock = fa(`${h}:${String(mi).padStart(2, '0')}`);
+  $('#now').textContent = open ? `الان ساعت ${clock} به وقت تهرانه و بازیم.` : `الان ساعت ${clock} به وقت تهرانه و بسته‌ایم. ${t < 8 ? 'از ۸ صبح باز می‌شیم.' : 'فردا از ۸ صبح بازیم.'}`;
+  // خط زیر هر عکس نشون می‌ده چقدر از اون ساعت‌ها گذشته
+  [...$('#hours').children].forEach((li, i) => { const [a, b] = DAY[i]; li.classList.toggle('on', t >= a && t < b); li.style.setProperty('--f', (open ? clamp((t - a) / (b - a), 0, 1) * 100 : 0) + '%'); });
 }
-day(); setInterval(day, 60000); addEventListener('resize', day);
+day(); setInterval(day, 60000);
 
 list(); save();
 const start = byId[location.hash.slice(1)] ? location.hash.slice(1) : 'latte';
