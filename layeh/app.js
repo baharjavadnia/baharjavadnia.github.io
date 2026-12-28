@@ -2,6 +2,8 @@
 const $ = s => document.querySelector(s), fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const byId = Object.fromEntries(MENU.map(m => [m.id, m]));
 const still = matchMedia('(prefers-reduced-motion: reduce)');
+let tray = {}; try { tray = JSON.parse(localStorage.getItem('layeh-tray')) || {}; } catch {}
+for (const k in tray) if (!byId[k] || !(tray[k] > 0)) delete tray[k];
 const INK = '#2A0D08', isDrink = m => m.cat !== 'cake' && m.cat !== 'food';
 const FAMILY = MENU.filter(m => !m.fill), FOAM_AT = FAMILY.map(m => [m.L[1][1], m.L[2][1]]); // خانواده‌ی شیر و اسپرسو
 const MAXMILK = 188, FULL = 36 + MAXMILK + 20;
@@ -197,8 +199,14 @@ function info() {
     if (on) { const R = $('#rail'), a = b.getBoundingClientRect(), c = R.getBoundingClientRect(); R.scrollBy({ left: a.left + a.width / 2 - c.left - c.width / 2, behavior: still.matches ? 'auto' : 'smooth' }); } });
 }
 const money = n => fa(String(n).replace(/\B(?=(\d{3})+$)/g, '٬')) + ' هزار تومان';
-function count() { $('#num').textContent = fa(qty); $('#price').textContent = money(cur.p * qty); $('#less').disabled = qty < 2; $('#more').disabled = qty > 19; }
-$('#more').onclick = () => { qty++; count(); }; $('#less').onclick = () => { qty--; count(); };
+/* تعداد کنار دکمه و سبد خرید یه عددن: اگه نوشیدنی توی سبده، + و − خود سبد رو عوض می‌کنن */
+function count() {
+  const inCart = tray[cur.id] || 0, n = inCart || qty; $('#num').textContent = fa(n); $('#price').textContent = money(cur.p * n);
+  $('#add-t').textContent = inCart ? 'مشاهده سبد خرید' : 'اضافه کردن به سبد خرید'; $('#add').classList.toggle('in', !!inCart);
+  $('#less').disabled = !inCart && qty < 2; $('#more').disabled = n > 19;
+}
+function step1(d) { const id = cur.id; if (!tray[id]) { qty = clamp(qty + d, 1, 20); return count(); } tray[id] += d; if (tray[id] < 1) { delete tray[id]; qty = 1; } save(); }
+$('#more').onclick = () => step1(1); $('#less').onclick = () => step1(-1);
 function pick(id, dir = 1) {
   const m = byId[id]; if (!m) return; const newCat = !cur || cur.cat !== m.cat; cur = m;
   if (!m.fill) milk = m.L[1][1];
@@ -244,6 +252,7 @@ addEventListener('keydown', e => {
 });
 new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }).observe(stage);
 document.addEventListener('visibilitychange', wake); new ResizeObserver(size).observe(stage);
+new ResizeObserver(() => stage.style.setProperty('--side', $('.bar-end').offsetWidth + 'px')).observe($('.bar-end')); // ستون برچسب‌ها هم‌عرض گوشه‌ی هدر
 
 /* ---------- کل منو ---------- */
 const norm = s => s.replace(/[\u200c\s]+/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/نان/g, 'نون').replace(/ه‌ی|ۀ/g, 'ه').trim();
@@ -253,7 +262,7 @@ const plus = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10
 function list() {
   const q = norm($('#q').value), ok = MENU.filter(m => [...on].every(t => m.tags.includes(t)) && (!q || text(m).includes(q)));
   $('#list').innerHTML = CATS.map(c => { const L = ok.filter(m => m.cat === c.id); return !L.length ? '' : `<section class="group"><h2>${c.full}</h2><ul class="rows">${L.map(m => `<li>${mini(m)}<div><button class="open" type="button" data-open="${m.id}">${m.n}</button><p class="of">${m.g}</p></div><div class="buy"><span>${fa(m.p)}</span><button class="plus" type="button" data-add="${m.id}" aria-label="اضافه کردن ${m.n} به سبد خرید">${plus}</button></div></li>`).join('')}</ul></section>`; }).join('');
-  $('#none').hidden = ok.length > 0;
+  $('#none').hidden = ok.length > 0; document.querySelectorAll('[data-add]').forEach(b => b.dataset.n = tray[b.dataset.add] ? fa(tray[b.dataset.add]) : '');
 }
 $('#chips').innerHTML = Object.entries(TAGS).map(([k, v]) => `<button type="button" aria-pressed="false" data-t="${k}">${v}</button>`).join('');
 $('#chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t; on.has(t) ? on.delete(t) : on.add(t); b.setAttribute('aria-pressed', on.has(t)); list(); };
@@ -265,11 +274,10 @@ $('#list').onclick = e => {
 };
 
 /* ---------- سینی ---------- */
-let tray = {}; try { tray = JSON.parse(localStorage.getItem('layeh-tray')) || {}; } catch {}
-for (const k in tray) if (!byId[k] || !(tray[k] > 0)) delete tray[k];
 const dlg = $('#tray');
 function save() {
   try { localStorage.setItem('layeh-tray', JSON.stringify(tray)); } catch {}
+  if (cur) count(); document.querySelectorAll('[data-add]').forEach(b => b.dataset.n = tray[b.dataset.add] ? fa(tray[b.dataset.add]) : '');
   const E = Object.entries(tray), n = E.reduce((s, [, q]) => s + q, 0); $('#tray-n').textContent = fa(n);
   $('#tray-list').innerHTML = E.map(([k, q]) => { const m = byId[k]; return `<li>${mini(m)}<div><b>${m.n}</b><small>${fa(m.p * q)} هزار تومان</small></div><div class="qty"><button type="button" data-q="1" data-id="${k}" aria-label="یکی بیشتر ${m.n}">${plus}</button><span>${fa(q)}</span><button type="button" data-q="-1" data-id="${k}" aria-label="یکی کمتر ${m.n}">${plus.replace("M10 3v14","")}</button></div></li>`; }).join('');
   $('#tray-list').hidden = !n; $('#tray-empty').hidden = !!n; $('#tray-foot').hidden = !n;
@@ -283,7 +291,7 @@ function fly() { if (scrollY > innerHeight * .6) { const t = $('#toast') || Obje
 addEventListener('scroll', () => { const t = $('#toast'); if (t) t.hidden = scrollY < innerHeight * .6 || $('#tray-n').textContent === '۰'; }, { passive: true });
 function openTray() { big(false); dlg.showModal(); }
 function big(v) { dlg.classList.toggle('big', v); $('#show').textContent = v ? 'برگشت به سبد خرید' : 'نمایش سفارش به صندوق'; $('#tray-h').textContent = v ? 'سفارش من' : 'سبد خرید'; }
-$('#add').onclick = () => { add(cur.id, qty); qty = 1; count(); if (!still.matches) splash(W / 2, 330, 4); };
+$('#add').onclick = () => { if (tray[cur.id]) return openTray(); add(cur.id, qty); qty = 1; if (!still.matches) splash(W / 2, 330, 4); };
 $('#open-tray').onclick = openTray; $('#close-tray').onclick = () => dlg.close(); $('#show').onclick = () => big(!dlg.classList.contains('big'));
 dlg.onclick = e => { if (e.target === dlg && !dlg.classList.contains('big')) { const r = dlg.getBoundingClientRect(); if (e.clientX > r.right) dlg.close(); } };
 $('#tray-list').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; const { id, q } = b.dataset; tray[id] += +q; if (tray[id] < 1) delete tray[id]; save(); ($(`#tray-list [data-id="${id}"][data-q="${q}"]`) || $('#close-tray')).focus(); };
