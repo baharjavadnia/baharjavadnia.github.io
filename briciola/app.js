@@ -323,15 +323,24 @@ dlg.onclick = e => { if (e.target === dlg && !dlg.classList.contains('big')) { c
 $('#tray-list').onclick = e => { const b = e.target.closest('[data-q]'); if (!b) return; const { id, q } = b.dataset; tray[id] += +q; if (tray[id] < 1) delete tray[id]; save(); ($(`#tray-list [data-id="${id}"][data-q="${q}"]`) || $('#close-tray')).focus(); };
 
 /* ---------- روز ---------- */
-const DAY = [[8, 12, 'صبحانه', 'نون داغه و تخم‌مرغ به راهه', 'english-plate'], [12, 17, 'کار و قهوه', 'خلوته، لپ‌تاپت رو بیار', 'cappuccino'], [17, 21, 'کیک و گپ', 'این موقع‌ها شلوغ می‌شیم', 'carrot-cake'], [21, 23, 'قبل از خواب', 'قهوه و دمنوش داریم', 'verbena']];
-$('#hours').innerHTML = DAY.map(d => `<li><img src="photos/day/${d[4]}.webp" alt="" loading="lazy"><i></i><b>${d[2]}</b><span class="at">${fa(d[0])} تا ${fa(d[1])}</span><span>${d[3]}</span></li>`).join('');
+const DAY = [[8, 12, 'صبحانه', 'نون داغه و تخم‌مرغ به راهه', '#FF7A3D'], [12, 17, 'کار و قهوه', 'خلوته، لپ‌تاپت رو بیار', '#FFF3DF'], [17, 21, 'کیک و گپ', 'این موقع‌ها شلوغ می‌شیم', '#F64B6C'], [21, 23, 'قبل از خواب', 'قهوه و دمنوش داریم', '#3B140E', '#fff']];
+$('#hours').innerHTML = DAY.map(d => `<li style="--w:${d[1] - d[0]};color:${d[5] || INK}"><b>${d[2]}<em>الان</em></b><span>${d[3]}</span><strong>${fa(d[0])} تا ${fa(d[1])}</strong></li>`).join('');
 function day() {
   const [h, mi] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format().split(':').map(Number), t = h + mi / 60;
   const open = t >= 8 && t < 23, clock = fa(`${h}:${String(mi).padStart(2, '0')}`);
   $('#now').textContent = open ? `الان ساعت ${clock} به وقت تهرانه و بازیم.` : `الان ساعت ${clock} به وقت تهرانه و بسته‌ایم. ${t < 8 ? 'از ۸ صبح باز می‌شیم.' : 'فردا از ۸ صبح بازیم.'}`;
-  // خط زیر هر عکس نشون می‌ده چقدر از اون ساعت‌ها گذشته
-  [...$('#hours').children].forEach((li, i) => { const [a, b] = DAY[i]; li.classList.toggle('on', t >= a && t < b); li.style.setProperty('--f', (open ? clamp((t - a) / (b - a), 0, 1) * 100 : 0) + '%'); });
+  $('#pin').hidden = !open; $('#pin').style.setProperty('--t', (t - 8) / 15);
+  [...$('#hours').children].forEach((li, i) => li.classList.toggle('on', t >= DAY[i][0] && t < DAY[i][1]));
 }
+// مرز رنگ‌ها موج داره، مثل لایه‌های لیوان بالای صفحه: توی دسکتاپ عمودی، توی موبایل افقی
+function waves() {
+  const st = $('#strip').getBoundingClientRect(), W = st.width, H = st.height, row = innerWidth > 1080, L = row ? H : W;
+  const edge = at => { const p = []; for (let k = -10; k <= L + 10; k += 10) p.push([k, at + Math.sin(k / (row ? 34 : 62) + at) * (row ? 7 : 5) + Math.sin(k / (row ? 15 : 27) + at * 2) * 2]); return p.map(([k, v]) => row ? `${v.toFixed(1)} ${k}` : `${k} ${v.toFixed(1)}`).join('L'); };
+  const lis = [...$('#hours').children].map(li => li.getBoundingClientRect());
+  // هر رنگ از مرز خودش تا ته نوار کشیده می‌شه و رنگ بعدی روش می‌افته
+  $('#waves').innerHTML = `<rect width="${W}" height="${H}" fill="${DAY[0][4]}"/>` + DAY.slice(1).map((d, i) => { const at = row ? lis[i + 1].right - st.left : lis[i + 1].top - st.top; return `<path fill="${d[4]}" d="M${edge(at)}L${row ? `0 ${H + 10}L0 -10` : `${W + 10} ${H}L-10 ${H}`}Z"/>`; }).join('');
+}
+new ResizeObserver(waves).observe($('#strip'));
 day(); setInterval(day, 60000);
 
 list(); save();
