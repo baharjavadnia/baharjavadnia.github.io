@@ -56,7 +56,7 @@ function fit(txt) { // اندازه‌ی اسم، تا جا برای برچسب 
   g.font = '900 100px Ray';
   const M = lines.map(l => g.measureText(l)), w = Math.max(...M.map(m => m.width));
   const free = W - pad * 2 - (small() ? 96 : 190);
-  return { lines, edge: M.map(m => m.actualBoundingBoxRight / 100), size: Math.min(free / w * 100, small() ? 58 : clamp(Math.min(W * .1, H * .24), 84, 168)) };
+  return { lines, edge: M.map(m => m.actualBoundingBoxRight / 100), size: Math.min(free / w * 100, small() ? 58 : clamp(Math.min(W * .092, H * .22), 80, 148)) };
 }
 function setName(txt) {
   if (names[0]?.txt === txt) return;
