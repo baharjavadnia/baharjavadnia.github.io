@@ -16,7 +16,7 @@ ul, ol { list-style: none; padding: 0; }
 .skip { position: absolute; top: -80px; right: 16px; z-index: 9; background: var(--ink); color: #fff; padding: 10px 18px; }
 .skip:focus { top: 12px; }
 
-/* لیوان: کل صفحه برش مقطع نوشیدنیه */
+/* دکمه خرید و تعداد هم قد هر آیتم ردیفن: از بالای لیوان تا زیر اسم، پس وسطشون یکیه */
 .glass { height: 100vh; height: 100svh; min-height: 600px; display: flex; flex-direction: column; background: var(--air); overflow: hidden; }
 .stage { position: relative; flex: 1; min-height: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 #cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -44,13 +44,16 @@ ul, ol { list-style: none; padding: 0; }
 .pull:active { cursor: grabbing; }
 .pull svg { width: 44px; height: 44px; padding: 11px; border-radius: 50%; background: var(--ink); stroke: #fff; stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
-.table { position: relative; z-index: 3; background: var(--ink); color: #fff; display: grid; grid-template-columns: var(--col) minmax(0, 1fr); gap: var(--gap); padding: clamp(18px, 4.4vh, 44px) var(--pad); align-items: start; }
+.table { position: relative; z-index: 3; background: var(--ink); color: #fff; display: grid; grid-template-columns: clamp(460px, 37vw, 490px) minmax(0, 1fr); gap: var(--gap); padding: clamp(18px, 4.4vh, 44px) var(--pad); align-items: start; }
 .info { display: flex; gap: 12px; align-items: center; }
 .count-l { display: none; }
-.table .qty { height: 48px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); gap: 0; }
-.table .qty button { background: none; }
+.table { --h: 72px; }
+.table .qty { height: var(--h); border-radius: 12px; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); gap: 0; }
+.table .qty button { background: none; width: 48px; height: var(--h); }
+.table .qty svg { width: 21px; }
 .table .qty button:disabled { opacity: .35; cursor: default; }
-.table .qty output { min-width: 24px; text-align: center; font-size: 18px; line-height: 48px; }
+.table .qty output { min-width: 26px; text-align: center; font-size: 23px; line-height: var(--h); }
+.table .add { min-height: var(--h); padding: 0 22px; font-size: 19px; border-radius: 14px; }
 .add { flex: 1; min-width: 0; min-height: 48px; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; white-space: nowrap; font-size: 16px; background: var(--air); color: var(--ink); font-weight: 700; border-radius: 12px; transition: background .4s, transform .15s; }
 .add.in { background: #fff; }
 .add:active { transform: scale(.97); }
@@ -260,7 +263,7 @@ dialog::backdrop { background: rgba(42,13,8,.55); }
 .close svg { width: 18px; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 
 @media (max-width: 1240px) {
-  .table { grid-template-columns: minmax(0, 1fr); gap: clamp(12px, 2.4vh, 26px); }
+  .table { --h: 60px; grid-template-columns: minmax(0, 1fr); gap: clamp(12px, 2.4vh, 26px); }
   .rail { order: -1; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scroll-padding-inline: var(--pad); }
 }
 @media (max-width: 1080px) {
@@ -287,7 +290,11 @@ dialog::backdrop { background: rgba(42,13,8,.55); }
   .info { flex-direction: column; align-items: stretch; gap: clamp(8px, 1.4vh, 12px); }
   .count { display: flex; justify-content: space-between; align-items: center; }
   .count-l { display: block; }
-  .table .qty, .table .qty output { height: 44px; line-height: 44px; }
+  .table { --h: 52px; }
+  .table .add { font-size: 18px; padding-inline: 18px; }
+  .table .qty { height: 48px; }
+  .table .qty button { height: 48px; }
+  .table .qty output { line-height: 48px; font-size: 20px; }
     .group { padding-top: 32px; }
   .group h2 { font-size: 27px; }
   .foot-top h2 { font-size: 27px; }
