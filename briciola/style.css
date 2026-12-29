@@ -240,7 +240,7 @@ dialog::backdrop { background: rgba(42,13,8,.55); }
 .pic::before { content: ""; display: block; padding-top: 100%; }
 .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s; }
 .pic img.on { opacity: 1; }
-.about { display: flex; flex-direction: column; padding: 48px 12px 32px 40px; }
+.about { display: flex; flex-direction: column; padding: 48px 40px 32px 40px; }
 .about h2 { font: 900 38px/1.35 Ray; padding-left: 44px; outline: none; }
 .about .cost { display: flex; flex-wrap: wrap; gap: 0 20px; font-weight: 500; font-size: 20px; margin-bottom: 14px; }
 .about h3 { font: 400 15px/1.6 Ray; color: var(--mut); margin-top: 12px; }
@@ -269,6 +269,7 @@ dialog::backdrop { background: rgba(42,13,8,.55); }
   .find { flex-direction: column; align-items: stretch; gap: 10px; }
   .search { flex: none; }
 }
+@media (max-width: 920px) { .about { padding-inline: 28px; } .order .add { padding-inline: 14px; } }
 @media (max-width: 720px) {
   body { font-size: 16px; }
   .bar { grid-template-columns: 1fr auto; padding-top: 10px; gap: 4px 0; }
@@ -295,7 +296,7 @@ dialog::backdrop { background: rgba(42,13,8,.55); }
   #item[open] { grid-template-columns: minmax(0, 1fr); }
   .pic { height: min(74vw, 36dvh); }
   .pic::before { content: none; }
-  .about { padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .about { padding: 16px 24px calc(16px + env(safe-area-inset-bottom)); }
   .about h2 { font-size: 30px; padding: 0; }
   .about .cost { font-size: 18px; margin-bottom: 4px; }
   .about h3 { margin-top: 8px; }
