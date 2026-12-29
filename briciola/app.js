@@ -25,7 +25,7 @@ function mini(m) {
   return `<span class="mini${isDrink(m) ? '' : ' block'}" aria-hidden="true" style="background-image:linear-gradient(to top,${st.join(',')})"></span>`;
 }
 
-const photo = m => `<img class="ph" src="photos/s/${m.id}.webp" width="192" height="192" alt="" loading="lazy">`;
+const photo = m => `<img class="ph" src="photos/s/${m.id}.webp?v=5" width="192" height="192" alt="" loading="lazy">`;
 
 /* ---------- صحنه ---------- */
 const cv = $('#cv'), g = cv.getContext('2d'), stage = $('#stage'), N = 56, SLOTS = 6;
@@ -283,7 +283,7 @@ $('#list').onclick = e => {
 const box = $('#item'); let item = null, many = 1;
 function sheet(id) {
   item = byId[id]; many = 1; const im = $('#item-img'), s = SCALE[item.cat];
-  im.classList.remove('ok'); im.onload = () => im.classList.add('ok'); im.src = `photos/${id}.webp`; im.alt = item.n; if (im.complete) im.classList.add('ok');
+  im.classList.remove('on'); im.onload = () => im.classList.add('on'); im.src = `photos/${matchMedia('(max-width: 720px)').matches ? 'w/' : ''}${id}.webp?v=5`; im.alt = item.n; if (im.complete) im.classList.add('on');
   $('#item-h').textContent = item.n; $('#item-p').textContent = money(item.p); $('#item-g').textContent = item.g; $('#item-f').textContent = item.h;
   $('#item-v').innerHTML = s.map((k, i) => `<li>${k} <b>${LEVEL[item.v[i]]}</b></li>`).join('');
   document.querySelectorAll('.bean').forEach(e => e.hidden = !item.b); $('#item-b').textContent = item.b; box.style.setProperty('--tint', item.air); itemCount(); box.showModal(); box.scrollTop = 0;
