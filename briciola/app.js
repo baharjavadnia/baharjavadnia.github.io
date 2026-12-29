@@ -65,16 +65,16 @@ function setName(txt) {
   if (names[0]?.txt === txt) return;
   names.unshift({ txt, m: cur, a: 0, ...fit(txt) }); names.length = Math.min(names.length, 3);
 }
-function details(n, x, y, bg, col) { // حس و سه میزان، زیر اسم؛ مقدارها برچسب پررنگ ان تا سریع دیده بشن
-  const s = small(), w = W < 350 ? 66 : s ? 78 : 112, m = n.m, fs = s ? 14 : 16, ph = s ? 24 : 28, py = s ? 7 : 10, q = m.b ? (s ? 23 : 30) : 0, cy = y + q + (s ? 68 : 92);
+function details(n, x, y, bg, col) { // حس و حجم و کالری، زیر اسم؛ مقدارها برچسب پررنگ ان تا سریع دیده بشن
+  const s = small(), w = W < 350 ? 74 : s ? 78 : 112, m = n.m, fs = s ? 14 : 16, ph = s ? 24 : 28, py = s ? 7 : 10, q = m.b ? (s ? 23 : 30) : 0, cy = y + q + (s ? 68 : 92);
   g.textBaseline = 'alphabetic'; g.fillStyle = col;
   g.font = `500 ${s ? 16 : 20}px Ray`; g.fillText(m.h, x, y + (s ? 18 : 26)); if (q) { g.font = `400 ${s ? 14 : 17}px Ray`; g.fillText(m.b, x, y + q + (s ? 18 : 26)); }
-  SCALE[m.cat].forEach((t, i) => {
-    const r = x - i * w, txt = LEVEL[m.v[i]];
+  facts(m).forEach(([t, txt], i) => {
+    const r = x - i * w;
     g.fillStyle = col; g.font = `400 ${s ? 13 : 15}px Ray`; g.fillText(t, r, y + q + (s ? 48 : 66));
     g.font = `700 ${fs}px Ray`; const pw = g.measureText(txt).width + py * 2;
     g.beginPath(); g.roundRect(r - pw, cy - ph / 2, pw, ph, 6);
-    if (m.v[i]) { g.fill(); g.fillStyle = bg; } else { g.save(); g.clip(); g.strokeStyle = col; g.lineWidth = 3; g.stroke(); g.restore(); }
+    if (txt !== LEVEL[0]) { g.fill(); g.fillStyle = bg; } else { g.save(); g.clip(); g.strokeStyle = col; g.lineWidth = 3; g.stroke(); g.restore(); }
     g.fillText(txt, r - py, cy + fs * .2);
   });
   g.textBaseline = 'middle';
@@ -196,7 +196,7 @@ function size() {
 const pull = $('#pull');
 function info() {
   $('#title').textContent = cur.n; $('#feel').textContent = cur.b ? `${cur.h}. ${cur.b}` : cur.h;
-  $('#scale').innerHTML = SCALE[cur.cat].map((k, i) => `<li>${k} ${LEVEL[cur.v[i]]}</li>`).join('');
+  $('#scale').innerHTML = facts(cur).map(([k, v]) => `<li>${k} ${v}</li>`).join('');
   if (shown !== cur.id) { shown = cur.id; qty = 1; } count(); pull.hidden = !!cur.fill;
   pull.setAttribute('aria-valuenow', Math.round(milk)); pull.setAttribute('aria-valuetext', `${cur.n}، ${fa(Math.round(milk))} میلی شیر`);
   airT = rgb(cur.air); document.documentElement.style.setProperty('--air', cur.air); $('meta[name=theme-color]').content = cur.air;
@@ -282,10 +282,10 @@ $('#list').onclick = e => {
 /* ---------- عکس و جزئیات هر آیتم ---------- */
 const box = $('#item'); let item = null, many = 1;
 function sheet(id) {
-  item = byId[id]; many = 1; const im = $('#item-img'), s = SCALE[item.cat];
+  item = byId[id]; many = 1; const im = $('#item-img');
   im.classList.remove('on'); im.onload = () => im.classList.add('on'); im.src = `photos/${matchMedia('(max-width: 720px)').matches ? 'w/' : ''}${id}.webp?v=8`; im.alt = item.n; if (im.complete) im.classList.add('on');
-  $('#item-h').textContent = item.n; $('#item-p').textContent = money(item.p); $('#item-g').textContent = item.g; $('#item-f').textContent = item.h;
-  $('#item-v').innerHTML = s.map((k, i) => `<li>${k} <b>${LEVEL[item.v[i]]}</b></li>`).join('');
+  $('#item-h').textContent = item.n; $('#item-p').textContent = money(item.p); $('#item-g').textContent = item.g;
+  $('#item-v').innerHTML = facts(item).map(([k, v]) => `<li>${k} <b>${v}</b></li>`).join('');
   document.querySelectorAll('.bean').forEach(e => e.hidden = !item.b); $('#item-b').textContent = item.b; box.style.setProperty('--tint', item.air); itemCount(); box.showModal(); box.scrollTop = 0;
 }
 function itemCount() {
