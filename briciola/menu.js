@@ -25,9 +25,7 @@ const ING = {
   sourtea: { n: 'چای ترش', c: '#C8102E', t: '#FFD5DC' },
   borage: { n: 'گل گاوزبان', c: '#6B2F7A', t: '#F3D9FA' },
   chamomile: { n: 'بابونه', c: '#F2B92E', t: '#4E2A00' },
-  drip: { n: 'قهوه کمکس', c: '#9A4418', t: '#FFD9A0' },
   press: { n: 'قهوه فرنچ پرس', c: '#5C2410', t: '#FFD08A' },
-  aero: { n: 'قهوه ایروپرس', c: '#74300F', t: '#FFD08A' },
   chai: { n: 'چای ماسالا', c: '#C97A3C', t: '#3F1404' },
   verbena: { n: 'به لیمو', c: '#D9D65A', k: 'leaf', t: '#3E4305' },
   honey: { n: 'عسل', c: '#F09A12', t: '#4E1D00' },
@@ -117,9 +115,7 @@ const MENU = [
   M('chia', 'cold', 'بهارنارنج', 270, '#FFA98F', .9, [['orange', 30, '۳۰ میلی'], ['lemonade', 46, '۱۸۰ میلی'], ['ice', 24, '۴ تکه']], 'عرق بهارنارنج، لیمو، نعنا، شکر، آب، یخ', [0, 0, 4], 'معطر، خنک، سبک'),
 
   M('v60', 'brew', 'قهوه دمی', 320, '#FFC2A1', .84, [['brew', 100, '۲۴۰ میلی']], 'قهوه تک خاستگاه، آب', [5, 3, 0], 'شفاف، سبک، کمی ترش'),
-  M('chemex', 'brew', 'کمکس', 380, '#BFD3F5', .86, [['drip', 100, '۳۰۰ میلی']], 'قهوه تک خاستگاه، آب', [5, 2, 0], 'تمیز، سبک، میوه ای'),
   M('french-press', 'brew', 'فرنچ پرس', 330, '#FFC93D', .86, [['press', 90, '۲۵۰ میلی'], ['crema', 10]], 'قهوه با آسیاب درشت، آب', [5, 4, 0], 'غلیظ، پررنگ، گرم'),
-  M('aeropress', 'brew', 'ایروپرس', 350, '#A6DDB9', .74, [['aero', 100, '۲۰۰ میلی']], 'قهوه تک خاستگاه، آب', [4, 3, 0], 'نرم، متعادل، کم اسید'),
   M('black-tea', 'brew', 'چای دمی', 150, '#FFD1BD', .86, [['blacktea', 100, '۲۵۰ میلی']], 'چای سیاه لاهیجان، آب', [3, 2, 0], 'ساده، پررنگ، گرم'),
   M('tea', 'brew', 'چای هل', 180, '#F9D65C', .86, [['tea', 100, '۲۵۰ میلی']], 'چای سیاه لاهیجان، هل، آب', [2, 2, 0], 'معطر، گرم، سبک'),
   M('green-tea', 'brew', 'چای سبز', 190, '#BDEBCB', .86, [['greentea', 100, '۲۵۰ میلی']], 'چای سبز، آب', [2, 2, 0], 'سبک، گیاهی، تازه'),
@@ -157,6 +153,6 @@ const MENU = [
 ];
 
 // ترکیب دانه: درصد عربیکا، بقیه ش روبوستاست
-const ARABICA = { espresso: 80, macchiato: 80, americano: 80, tonic: 80, cortado: 70, cappuccino: 70, latte: 70, 'ice-latte': 70, tiramisu: 70, 'caramel-macchiato': 60, mocha: 60, v60: 100, chemex: 100, aeropress: 100, 'french-press': 80 };
+const ARABICA = { espresso: 80, macchiato: 80, americano: 80, tonic: 80, cortado: 70, cappuccino: 70, latte: 70, 'ice-latte': 70, tiramisu: 70, 'caramel-macchiato': 60, mocha: 60, v60: 100, 'french-press': 80 };
 const pct = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]) + '٪';
 MENU.forEach(m => { const a = ARABICA[m.id]; m.b = a ? `${pct(a)} عربیکا${a < 100 ? `، ${pct(100 - a)} روبوستا` : ''}` : ''; });
