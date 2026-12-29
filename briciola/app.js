@@ -258,7 +258,7 @@ addEventListener('keydown', e => {
 });
 new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }).observe(stage);
 document.addEventListener('visibilitychange', wake); new ResizeObserver(size).observe(stage);
-new ResizeObserver(() => stage.style.setProperty('--side', $('.bar-end').offsetWidth + 'px')).observe($('.bar-end')); // ستون برچسب ها هم عرض گوشه هدر
+new ResizeObserver(() => stage.style.setProperty('--side', Math.max(180, $('.bar-end').offsetWidth) + 'px')).observe($('.bar-end')); // ستون برچسب ها هم عرض گوشه هدر
 
 /* ---------- کل منو ---------- */
 const norm = s => s.replace(/ه\u200cی(?![\u0600-\u06ff])/g, 'ه').replace(/[\u200c\s]+/g, ' ').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/نان/g, 'نون').replace(/ۀ/g, 'ه').trim();

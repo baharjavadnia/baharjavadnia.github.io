@@ -15,7 +15,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 3h24l-3 26H7z' fill='%23FFFAF2'/%3E%3Cpath d='M5 11h22l-1 9H6z' fill='%23FF7A3D'/%3E%3Cpath d='M6 20h20l-1 9H7z' fill='%233B140E'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/ray-extrablack.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/ray.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <a class="skip" href="#menu">رفتن به کل منو</a>
@@ -27,7 +27,6 @@
       <a class="logo" href="#top">بریچولا</a>
       <nav class="cats" id="cats" aria-label="دسته ها"></nav>
       <div class="bar-end">
-        <a class="all" href="#menu">کل منو</a>
         <button class="tray-btn" type="button" id="open-tray">سبد خرید <b id="tray-n">۰</b></button>
       </div>
     </header>
@@ -70,11 +69,11 @@
     <div><dt>با لپ تاپ میای؟</dt><dd>برو طبقه بالا؛ کنار همه میزها پریز هست.</dd></div>
     <div><dt>سگ یا گربه داری؟</dt><dd>بیارش توی حیاط، براش آب میذاریم.</dd></div>
   </dl>
-  <div class="foot-end"><p>طراحی شده توسط <a href="https://baharjavadnia.github.io/fa/">بهار جوادنیا</a></p><a href="#top">برگرد بالا</a></div>
+  <div class="foot-end"><p>طراحی شده توسط <a href="https://baharjavadnia.github.io/fa/">بهار جوادنیا</a></p><a class="up" href="#top" aria-label="برگشت به بالا"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17V3M4 9l6-6 6 6"/></svg></a></div>
 </footer>
 
 <dialog id="tray" aria-labelledby="tray-h">
-  <header class="tray-top"><div class="tray-head"><h2 id="tray-h" tabindex="-1">سبد خرید</h2><button type="button" class="x" id="close-tray">بستن</button></div>
+  <header class="tray-top"><div class="tray-head"><h2 id="tray-h" tabindex="-1">سبد خرید</h2><button type="button" class="x" id="close-tray" aria-label="بستن"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
   <ol class="steps" id="steps" aria-label="مراحل خرید"><li data-s="cart">سبد خرید</li><li data-s="how">تحویل</li><li data-s="pay">پرداخت</li></ol>
   <svg class="wave" viewBox="0 0 480 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H480V8C440 17 405 15 365 9S285 2 240 9 150 18 105 11 35 3 0 10Z"/></svg></header>
   <form id="flow" novalidate>
@@ -165,6 +164,6 @@
 </dialog>
 <p class="vh" role="status" id="say"></p>
 <script src="menu.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
