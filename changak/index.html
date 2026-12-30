@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changak: discount codes for apps</title>
+<meta name="description" content="A design concept for a discount code website, with a claw machine that hands out extra codes. By Bahar Javadnia.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Changak: discount codes for apps">
+<meta property="og:description" content="A design concept for a discount code website, with a claw machine that hands out extra codes. By Bahar Javadnia.">
+<meta property="og:image" content="https://baharjavadnia.github.io/assets/work/changak-en-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header class="hero" id="top">
+  <div class="wrap top">
+    <a class="logo show" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1v8" stroke="currentColor" stroke-width="3"/><rect x="10" y="8" width="12" height="7" fill="var(--yellow)"/><path d="M11 14L4 21l3 9 5-1M21 14l7 7-3 9-5-1" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"/></svg>Changak</a>
+    <a class="lang" href="fa/index.html" lang="fa" hreflang="fa">فارسی</a>
+    <button type="button" class="mine-btn" id="open-mine">My codes <b id="mine-n">0</b></button>
+  </div>
+  <div class="wrap lead">
+    <div>
+      <h1 class="show">Discount codes for Uber, Airbnb and other apps</h1>
+      <p>Take a code, copy it and use it when you pay. Each one shows how often it has worked for other people.</p>
+      <div class="quick"><h2>Popular apps</h2><div id="quick"></div></div>
+    </div>
+    <div class="cab" id="cabinet">
+      <div class="box">
+        <svg id="machine" viewBox="0 0 440 548" role="img" aria-label="Claw machine with coloured capsules in a glass tank. Each capsule holds a discount code.">
+          <defs>
+            <clipPath id="tankClip"><rect x="30" y="90" width="380" height="360"/></clipPath>
+            <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.5" fill="#0B0B0C" opacity=".22"/></pattern>
+          </defs>
+          <rect width="440" height="548" fill="var(--yellow)"/>
+          <!-- marquee -->
+          <rect width="440" height="78" fill="var(--ink)"/>
+          <g id="bulbs"></g>
+          <text x="220" y="50" text-anchor="middle" style="font-family:var(--show);font-weight:400" font-size="30" fill="var(--yellow)">CHANGAK</text>
+          <!-- tank -->
+          <rect x="30" y="90" width="380" height="360" fill="var(--glass)"/>
+          <rect x="30" y="90" width="380" height="360" fill="url(#dots)"/>
+          <rect x="30" y="90" width="70" height="360" fill="#0B0B0C" opacity=".13"/>
+          <path d="M65 338v62m-12-14 12 14 12-14" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="square"/>
+          <rect x="38" y="438" width="56" height="12" fill="var(--ink)"/>
+          <g clip-path="url(#tankClip)">
+            <g id="caps"></g>
+            <rect x="99" y="330" width="8" height="124" fill="var(--yellow)" stroke="var(--ink)" stroke-width="3"/>
+            <rect x="26" y="99" width="388" height="10" fill="var(--yellow)" stroke="var(--ink)" stroke-width="3"/>
+            <g id="carriage" transform="translate(66 0)">
+              <rect x="-24" y="92" width="48" height="24" fill="var(--ink)"/>
+              <circle cx="-12" cy="104" r="4" fill="var(--yellow)"/><circle cx="12" cy="104" r="4" fill="var(--yellow)"/>
+            </g>
+            <g id="rig" transform="translate(66 116)">
+              <line id="cable" x1="0" y1="0" x2="0" y2="24" stroke="var(--ink)" stroke-width="4"/>
+              <g id="head" transform="translate(0 34)">
+                <g id="pl" transform="translate(-8 4) rotate(24)"><path d="M0 0L-16 20L-8 46L1 51" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g>
+                <g id="pr" transform="translate(8 4) rotate(-24)"><path d="M0 0L16 20L8 46L-1 51" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g>
+                <rect x="-15" y="-11" width="30" height="19" fill="var(--red)" stroke="var(--ink)" stroke-width="3"/>
+                <circle cx="0" cy="-1.5" r="3.5" fill="var(--ink)"/>
+              </g>
+            </g>
+          </g>
+          <!-- glass glare and frame -->
+          <path d="M306 90h44l-92 360h-44z" fill="#fff" opacity=".2" pointer-events="none"/>
+          <path d="M366 90h14l-92 360h-14z" fill="#fff" opacity=".2" pointer-events="none"/>
+          <rect x="30" y="90" width="380" height="360" fill="none" stroke="var(--ink)" stroke-width="4"/>
+          <!-- lower cabinet -->
+          <rect x="34" y="468" width="100" height="64" fill="var(--ink)"/>
+          <rect x="41" y="475" width="86" height="50" fill="#2b2b2e"/>
+          <g id="trayCap">
+            <circle cx="84" cy="501" r="20" fill="#fff" stroke="var(--ink)" stroke-width="3"/>
+            <path id="trayTop" d="M64 501a20 20 0 0 1 40 0z" fill="var(--red)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="64" y="498.5" width="40" height="5" fill="var(--ink)"/>
+          </g>
+          <path d="M150 500l12-8v16z" fill="var(--ink)"/>
+          <g transform="translate(296 500)"><path d="M-104 -28H104V-9a9 9 0 0 0 0 18V28H-104V9a9 9 0 0 0 0 -18Z" fill="#fff" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><path d="M58 -20V22" stroke="var(--ink)" stroke-width="3" stroke-dasharray="4 5"/><text x="-23" y="10" text-anchor="middle" style="font-family:var(--show);font-weight:400" font-size="26" fill="var(--ink)">FREE</text><text x="81" y="8" text-anchor="middle" style="font-family:var(--body);font-weight:700" font-size="22" fill="var(--red)">%</text></g>
+        </svg>
+        <div class="deck" id="deck">
+          <div class="led" id="led" aria-hidden="true"></div>
+          <div class="keys">
+            <div>
+              <button type="button" class="arc dir" id="btnL" aria-label="Move the claw left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3 5 12l11 9z"/></svg></button>
+              <button type="button" class="arc dir" id="btnR" aria-label="Move the claw right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 11 9-11 9z"/></svg></button>
+            </div>
+            <button type="button" class="arc go" id="btnDrop">Grab</button>
+          </div>
+        </div>
+      </div>
+      <div class="under"><span>Each ball holds a code that isn’t in the list below.</span><button type="button" id="btnSound" aria-pressed="false">Sound on</button></div>
+      <p class="vh" id="live" role="status"></p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap list" id="list">
+  <div class="head">
+    <h2 class="show">All codes</h2>
+    <div class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg><input type="search" id="q" aria-label="Search for an app, such as Uber" placeholder="Search for an app, such as Uber" autocomplete="off"></div>
+  </div>
+  <div class="tools">
+    <div class="cats" id="cats"></div>
+    <div class="side">
+      <label><input type="checkbox" id="old">Hide codes for new customers</label>
+      <select id="sort" aria-label="Sort by"><option value="">Recommended</option><option value="rate">Works most often</option><option value="days">Ends soonest</option></select>
+    </div>
+  </div>
+  <p class="count"><span id="count" role="status"></span> Design concept: these are sample codes and won’t work in the apps.</p>
+  <div class="grid" id="grid"></div>
+  <div class="none" id="none" hidden><p>No codes match this.</p><button type="button" id="clear">Show all codes</button></div>
+</main>
+
+<footer><div class="wrap"><p>This is a design concept. The offers and codes are made up, and the apps named here have nothing to do with it.</p><p>Designed by <a href="../index.html">Bahar Javadnia</a></p></div></footer>
+
+<dialog id="won" aria-labelledby="won-h">
+  <div id="won-card"></div>
+  <svg class="big" viewBox="-110 -110 220 220" aria-hidden="true"><g class="b"><path d="M-92 0a92 92 0 0 0 184 0z" fill="#fff" stroke="#0B0B0C" stroke-width="8" stroke-linejoin="round"/></g><g class="t"><path d="M-92 0a92 92 0 0 1 184 0z" fill="var(--cap)" stroke="#0B0B0C" stroke-width="8" stroke-linejoin="round"/><rect x="-96" y="-9" width="192" height="18" fill="#0B0B0C"/></g></svg>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+</dialog>
+
+<dialog id="mine" aria-labelledby="mine-h">
+  <div class="mine-h"><h2 class="show" id="mine-h">My codes</h2><button type="button" class="x" id="close-mine" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
+  <div class="mine-b" id="mine-b"></div>
+</dialog>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+<script src="claw.js?v=1"></script>
+</body>
+</html>
