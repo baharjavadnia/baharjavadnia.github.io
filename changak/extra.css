@@ -15,7 +15,7 @@
 
 @font-face { font-family: Pinar; font-weight: 500; font-display: swap; src: url(../assets/fonts/Pinar-Medium.woff2) format("woff2"); }
 @font-face { font-family: Pinar; font-weight: 700; font-display: swap; src: url(../assets/fonts/Pinar-Bold.woff2) format("woff2"); }
-@font-face { font-family: Pinar; font-weight: 800; font-display: swap; src: url(../assets/fonts/Pinar-ExtraBold.woff2) format("woff2"); }
+@font-face { font-family: Pinar; font-weight: 800; font-display: block; src: url(../assets/fonts/Pinar-ExtraBold.woff2) format("woff2"); }
 html[lang=fa] body { font-family: Pinar, Tahoma, sans-serif; font-weight: 500; }
 [lang=fa] :is(.font-display, .font-mono) { font-family: Pinar, Tahoma, sans-serif; }
 [lang=fa] .font-display { font-weight: 800; line-height: 1.4; }
