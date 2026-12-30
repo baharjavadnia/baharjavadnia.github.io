@@ -6,7 +6,7 @@
   function n(x) { x = String(x); return fa ? x.replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }).replace(/(.)\.(.)/g, '$1٫$2') : x; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function money(u) { return fa ? n(String(Math.round(u * 46) * 1000).replace(/\B(?=(\d{3})+$)/g, '٬')) + ' تومان' : '$' + u.toFixed(2); }
-  function gb(x) { return n(Math.round(x * 10) / 10) + L(' GB', ' گیگابایت'); }
+  function gb(x) { return n(Math.round(x * 10) / 10) + L(' GB', ' گیگ'); }
   function date(t, o) { return new Date(t).toLocaleDateString(fa ? 'fa-IR' : 'en-GB', o || { day: 'numeric', month: 'long' }); }
   var P = {
     home: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z', places: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z', devices: 'M3 5h13v10H3zM7 19h5M18 9h3v10h-5v-3', plan: 'M4 7h16v12H4zM4 11h16M8 15h3', help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17v.01',
@@ -24,14 +24,14 @@
   function devs(d) { return n(d) + L(d > 1 ? ' devices' : ' device', ' دستگاه'); }
   function builder(p, cta) {
     function row(k, t, f) { return '<fieldset><legend>' + t + '</legend><div class="pick">' + OPT[k].map(function (v) { return '<label><input type="radio" name="b-' + k + '" value="' + v + '"' + (p[k] === v ? ' checked' : '') + '><span>' + f(v) + '</span></label>'; }).join('') + '</div></fieldset>'; }
-    return '<div class="opts">' + row('m', L('For how long?', 'مدت اشتراک'), function (v) { return months(v) + (OFF[v] ? '<small>' + L(OFF[v] + '% off', n(OFF[v]) + '٪ تخفیف') + '</small>' : ''); }) + row('g', L('Data each month', 'حجم ماهانه'), function (v) { return n(v) + L(' GB', ' گیگابایت'); }) + row('d', L('Devices at the same time', 'تعداد دستگاه هم‌زمان'), function (v) { return devs(v); }) + '</div><div class="sum" id="sum">' + summary(p, cta) + '</div>';
+    return '<div class="opts">' + row('m', L('How long?', 'مدت اشتراک'), function (v) { return months(v) + (OFF[v] ? '<small>' + L(OFF[v] + '% off', n(OFF[v]) + '٪ تخفیف') + '</small>' : ''); }) + row('g', L('Data per month', 'حجم ماهانه'), function (v) { return n(v) + L(' GB', ' گیگ'); }) + row('d', L('Devices at once', 'تعداد دستگاه هم‌زمان'), function (v) { return devs(v); }) + '</div><div class="sum" id="sum">' + summary(p, cta) + '</div>';
   }
-  function summary(p, cta) { var t = price(p); return '<strong class="num">' + money(t) + '</strong><p>' + (p.m > 1 ? L('That’s ' + money(t / p.m) + ' a month. ', 'معادل ماهانه ' + money(t / p.m) + '. ') : '') + L(p.g + ' GB a month on ' + devs(p.d) + ', in all ' + LOC.length + ' locations.', n(p.g) + ' گیگابایت در ماه، ' + devs(p.d) + ' هم‌زمان و دسترسی به هر ' + n(LOC.length) + ' سرور.') + '</p>' + cta(p, t); }
+  function summary(p, cta) { var t = price(p); return '<strong class="num">' + money(t) + '</strong><p>' + (p.m > 1 ? L('Works out at ' + money(t / p.m) + ' a month. ', 'می‌شه ماهی ' + money(t / p.m) + '. ') : '') + L(p.g + ' GB a month, ' + devs(p.d) + ', all ' + LOC.length + ' countries.', 'ماهی ' + n(p.g) + ' گیگ، ' + devs(p.d) + '، همه‌ی ' + n(LOC.length) + ' کشور.') + '</p>' + cta(p, t); }
 
   function seed() {
     var t = Date.now();
     return { v: 1, on: false, loc: 'DE', since: 0, m: 1, g: 100, d: 3, used: 61.6, end: t + 12 * D, bal: 8, fav: ['DE', 'TR'], use: [3.1, 4.4, 2.2, 5.8, 6.1, 3.9, 2.7, 4.8, 3.3, 7.2, 5.1, 4.2, 5.6, 3.2],
-      dev: [{ id: 1, k: 'phone', name: L('My phone', 'گوشی من'), t: t }, { id: 2, k: 'laptop', name: L('Work laptop', 'لپ‌تاپ محل کار'), t: t - 5 * 36e5 }],
+      dev: [{ id: 1, k: 'phone', name: L('My phone', 'گوشی من'), t: t }, { id: 2, k: 'laptop', name: L('Work laptop', 'لپ‌تاپ کار'), t: t - 5 * 36e5 }],
       tx: [{ t: t - 18 * D, k: 'plan', a: -4.7, x: [1, 100, 3] }, { t: t - 18 * D - 6e5, k: 'top', a: 10 }, { t: t - 48 * D, k: 'plan', a: -4.7, x: [1, 100, 3] }],
       set: { auto: true, kill: true, ads: false }, msg: [] };
   }
@@ -70,5 +70,6 @@
     document.addEventListener('visibilitychange', go); addEventListener('resize', go); go();
     return { set: function (a, b) { X = a; Pw = b; go(); }, stop: function () { dead = true; }, at: function () { return { x: x, p: p }; } };
   }
-  window.PT = { fa: fa, L: L, n: n, esc: esc, money: money, gb: gb, date: date, ico: ico, LOC: LOC, loc: loc, price: price, months: months, devs: devs, builder: builder, summary: summary, load: load, save: save, seed: seed, set: function (s) { S = s; save(); return S; }, theme: theme, sky: sky, D: D };
+  function sunTop(x, W, H, h) { var w = W / H, r = 2.5 + w * .35, cx = w * (fa ? .42 : .58), s = x * w - cx; return 1 - (h - r + Math.sqrt(r * r - s * s)); }
+  window.PT = { sunTop: sunTop, fa: fa, L: L, n: n, esc: esc, money: money, gb: gb, date: date, ico: ico, LOC: LOC, loc: loc, price: price, months: months, devs: devs, builder: builder, summary: summary, load: load, save: save, seed: seed, set: function (s) { S = s; save(); return S; }, theme: theme, sky: sky, D: D };
 })();
