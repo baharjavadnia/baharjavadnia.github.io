@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var P = PT, L = P.L, p = { m: 3, g: 100, d: 3 }, $ = function (i) { return document.getElementById(i); };
-  function cta() { return '<button type="button" class="btn" id="buy">' + L('Continue with this plan', 'ادامه با همین اشتراک') + '</button>'; }
+  function cta() { return '<button type="button" class="btn" id="buy">' + L('Continue with this plan', 'خرید این اشتراک') + '</button>'; }
   $('bl').innerHTML = P.builder(p, cta);
   $('bl').addEventListener('input', function (e) { p[e.target.name.slice(2)] = +e.target.value; $('sum').innerHTML = P.summary(p, cta); });
   $('bl').addEventListener('click', function (e) { if (e.target.id !== 'buy') return; try { sessionStorage.setItem('partow-pick', JSON.stringify(p)); } catch (x) {} location.href = 'app.html#plan'; });
