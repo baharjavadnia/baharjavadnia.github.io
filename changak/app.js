@@ -77,10 +77,10 @@ $('tick').innerHTML = run + run;
 
 /* saved codes */
 const box = $('mine');
-$('open-mine').addEventListener('click', () => {
+document.querySelectorAll('[data-mine]').forEach(b => b.addEventListener('click', () => {
   $('mine-b').innerHTML = mine.length ? '<ul>' + mine.map(byId).map(o => `<li><p class="font-display text-lg uppercase">${o.app} ${o.off}</p><p class="leading-snug">${o.what}${T.sep}${T.left(o.days)}</p><div class="mt-3">${codebox(o)}</div></li>`).join('') + '</ul>' : `<p class="text-lg leading-snug">${T.empty}</p>`;
   box.showModal();
-});
+}));
 $('close-mine').addEventListener('click', () => box.close());
 box.addEventListener('click', e => { if (e.target === box) box.close(); });
 
