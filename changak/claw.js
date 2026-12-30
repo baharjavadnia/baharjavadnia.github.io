@@ -7,10 +7,10 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const INK = '#0B0B0C';
 const M = CH.fa ? {
   tips: ['مجانیه، شروع کن', 'چنگک رو ببر بالای یه توپ', 'بعد دکمه قرمز رو بزن'], down: 'داره میره پایین', got: 'گرفتیش', clip: 'خورد بهش، ولی نگرفت', air: 'چیزی نگرفت',
-  home: 'داره میارتش', again: 'دوباره امتحان کن', fall: 'افتاد', door: 'کدت رسید', left: n => CH.num(n) + ' تا توپ مونده', stock: 'دستگاه دوباره پر شد', on: 'صدا خاموش', off: 'صدا روشن', had: 'این کد رو قبلا گرفتی', next: 'یه بار دیگه', end: 'برگشت'
+  home: 'داره میارتش', again: 'دوباره امتحان کن', fall: 'افتاد', door: 'کدت رسید', left: n => CH.num(n) + ' تا توپ مونده', stock: 'دستگاه دوباره پر شد', on: 'صدا روشن', off: 'صدا خاموش', next: 'یه بار دیگه', end: 'بستن', hidden: 'هنوز پیداش نکردی'
 } : {
   tips: ['It’s free. Have a go', 'Line up over a ball', 'Then press the red button'], down: 'Going down', got: 'Got one', clip: 'Touched it, but no grab', air: 'Missed',
-  home: 'Bringing it back', again: 'Try again', fall: 'Dropping it', door: 'Your code is here', left: n => n + (n === 1 ? ' ball left' : ' balls left'), stock: 'The machine is full again', on: 'Sound off', off: 'Sound on', had: 'You already have this code', next: 'Play again', end: 'Back'
+  home: 'Bringing it back', again: 'Try again', fall: 'Dropping it', door: 'Your code is here', left: n => n + (n === 1 ? ' ball left' : ' balls left'), stock: 'The machine is full again', on: 'Sound on', off: 'Sound off', next: 'Play again', end: 'Close', hidden: 'Prize not found yet'
 };
 
 /* ---------- geometry (SVG units) ---------- */
@@ -29,7 +29,7 @@ let heroVisible = true, revealOpen = false, crackTimer = 0, soundOn = false, ac 
 const claw = { x: CHUTE_X, y: REST_Y, vx: 0, open: 1, openTarget: 1, swing: 0, swingV: 0 };
 const input = { l: false, r: false };
 const el = { caps: $('caps'), carriage: $('carriage'), rig: $('rig'), cable: $('cable'), head: $('head'), pl: $('pl'), pr: $('pr'),
-  deck: $('deck'), led: $('led'), live: $('live'), tray: $('trayCap'), trayTop: $('trayTop'), won: $('won') };
+  deck: $('deck'), led: $('led'), live: $('live'), tray: $('trayCap'), trayTop: $('trayTop'), reveal: $('reveal'), stage: $('stage'), card: $('card') };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function say(msg, quiet) { el.led.textContent = msg; if (!quiet) el.live.textContent = msg; idleT = 0; }
@@ -221,30 +221,59 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-/* ---------- opening a capsule ---------- */
-function openReveal(o, col) {
-  const isNew = CH.take(o.id);
+/* ---------- prize reveal ---------- */
+const BG = { ride: 'var(--yellow)', food: 'var(--pink)', shop: 'var(--glass)', watch: 'var(--mint)', book: '#fff', trip: 'var(--glass)' };
+function openReveal(o, col, fresh = true) {
+  const isNew = fresh && CH.take(o.id);
+  if (isNew) renderHaul(o.id);
   revealOpen = true;
-  $('won-card').innerHTML = CH.ticket(o, 'h2', CH.codebox(o) + `<button type="button" class="plain" id="next">${M.next}</button>`);
-  if (!isNew) $('won-card').querySelector('.rate').textContent = M.had;
-  el.won.style.setProperty('--cap', col); el.won.classList.remove('open', 'shake'); el.won.showModal();
-  $('next').addEventListener('click', () => el.won.close());
+  $('cardTag').textContent = CH.T.left(o.days); $('cardBig').textContent = o.off; $('cardUnit').textContent = CH.T.cats[o.cat];
+  $('cardTitle').textContent = o.app; $('cardBody').textContent = o.what + CH.T.sep + (CH.fa ? o.cond : o.cond[0].toLowerCase() + o.cond.slice(1));
+  $('cardCode').innerHTML = CH.codebox(o); $('cardNote').hidden = !fresh || isNew; $('btnAgain').textContent = fresh ? M.next : M.end;
+  el.card.style.background = BG[o.cat];
+  el.reveal.hidden = false; document.body.style.overflow = 'hidden';
+  el.stage.style.setProperty('--cap', col);
+  el.stage.classList.remove('cracked', 'shake'); el.card.inert = true;
   const crack = () => {
-    el.won.classList.remove('shake'); el.won.classList.add('open');
-    burst(innerWidth / 2, innerHeight / 2);
-    [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.14, 'square', 0, i * 0.08));
-    const c = el.won.querySelector('[data-copy]'); if (c) c.focus({ preventScroll: true });
+    el.stage.classList.remove('shake'); el.stage.classList.add('cracked'); el.card.inert = false;
+    if (fresh) {
+      const r = el.stage.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2);
+      [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.14, 'square', 0, i * 0.08));
+      el.live.textContent = CH.T.got(o.app, o.code);
+    }
+    $('btnAgain').focus({ preventScroll: true });
   };
-  void el.won.offsetWidth;
-  if (reduce) crack(); else { el.won.classList.add('shake'); crackTimer = setTimeout(crack, 700); }
+  void el.stage.offsetWidth;
+  if (fresh && !reduce) { el.stage.classList.add('shake'); crackTimer = setTimeout(crack, 760); }
+  else crackTimer = setTimeout(crack, 30);
 }
-el.won.addEventListener('click', e => { if (e.target === el.won) el.won.close(); });
-el.won.addEventListener('close', () => {
-  clearTimeout(crackTimer); revealOpen = false; bits = [];
-  caps = caps.filter(c => c !== held); held.g.remove(); held = null; el.tray.classList.remove('on');
-  if (!caps.length) { stock(); say(M.stock); } else say(M.left(caps.length));
-  setPhase('idle'); $('btnDrop').focus({ preventScroll: true });
-});
+function closeReveal() {
+  if (!revealOpen) return;
+  clearTimeout(crackTimer); revealOpen = false;
+  el.reveal.hidden = true; document.body.style.overflow = '';
+  if (phase === 'reveal') {
+    caps = caps.filter(c => c !== held); held.g.remove(); held = null; el.tray.classList.remove('on');
+    if (!caps.length) { stock(); say(M.stock); } else say(M.left(caps.length));
+    setPhase('idle');
+  }
+  $('btnDrop').focus({ preventScroll: true });
+}
+function renderHaul(justWon) {
+  const box = $('haul'); box.textContent = '';
+  CH.extras.forEach(o => {
+    const won = CH.has(o.id), b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'slot flex aspect-[4/3] flex-col items-center justify-center border-4 border-ink px-1 text-center ' + (won ? 'won shadow-hardsm' : 'border-dashed opacity-60');
+    if (won) {
+      b.style.background = BG[o.cat];
+      b.innerHTML = `<span class="font-display text-xl leading-none sm:text-2xl">${o.off}</span><span class="mt-1 font-mono text-[9px] font-bold uppercase leading-tight tracking-wider">${o.app}</span>`;
+      b.addEventListener('click', () => { if (phase === 'idle') openReveal(o, '#FFD60A', false); });
+      if (o.id === justWon) b.classList.add('pop');
+    } else { b.disabled = true; b.setAttribute('aria-label', M.hidden); b.innerHTML = `<span class="font-display text-2xl leading-none">${CH.fa ? '؟' : '?'}</span>`; }
+    box.appendChild(b);
+  });
+  $('haulCount').textContent = CH.num(CH.extras.filter(o => CH.has(o.id)).length);
+}
 
 /* ---------- confetti ---------- */
 const cv = $('confetti'), ctx = cv.getContext('2d');
@@ -297,16 +326,19 @@ function holdButton(btn, key, dir) {
 let bulbs = '';
 for (let i = 0; i < 12; i++) for (const y of [13, 65]) bulbs += `<circle class="bulb ${(i + (y > 20 ? 1 : 0)) % 2 ? 'a' : 'b'}" cx="${22 + i * 36}" cy="${y}" r="4.5"/>`;
 $('bulbs').innerHTML = bulbs;
-stock(); render(); say(M.tips[tipI++], true);
+stock(); renderHaul(); render(); say(M.tips[tipI++], true);
 holdButton($('btnL'), 'l', -1); holdButton($('btnR'), 'r', 1);
 $('btnDrop').addEventListener('click', drop);
-$('btnSound').addEventListener('click', e => { soundOn = !soundOn; e.currentTarget.textContent = soundOn ? M.on : M.off; beep(880, 0.08); });
-$('btnSound').removeAttribute('aria-pressed');
+$('btnSound').addEventListener('click', e => { soundOn = !soundOn; e.currentTarget.textContent = soundOn ? M.on : M.off; e.currentTarget.setAttribute('aria-pressed', soundOn); beep(880, 0.08); });
+$('btnAgain').addEventListener('click', closeReveal);
+$('revealBg').addEventListener('click', closeReveal);
 const busyTarget = t => t.closest && t.closest('input,textarea,select,dialog');
 addEventListener('keydown', e => {
-  if (revealOpen || !heroVisible || busyTarget(e.target) || document.querySelector('dialog[open]')) return;
+  if (revealOpen) { if (e.key === 'Escape') closeReveal(); return; }
+  if (!heroVisible || busyTarget(e.target) || document.querySelector('dialog[open]')) return;
   if (e.key === 'ArrowLeft') { input.l = true; e.preventDefault(); }
   else if (e.key === 'ArrowRight') { input.r = true; e.preventDefault(); }
+  else if (e.key === ' ' && !e.target.closest('button,a')) { e.preventDefault(); if (!e.repeat) drop(); }
 });
 addEventListener('keyup', e => { if (e.key === 'ArrowLeft') input.l = false; if (e.key === 'ArrowRight') input.r = false; });
 addEventListener('blur', () => { input.l = input.r = false; });

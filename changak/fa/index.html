@@ -5,30 +5,79 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>چنگک: کد تخفیف اپ ها</title>
 <meta name="description" content="یه نمونه کار: سایت کد تخفیف، با یه دستگاه چنگک که کد های بیشتری میده. طراحی بهار جوادنیا.">
-<meta name="robots" content="noindex">
 <meta property="og:title" content="چنگک: کد تخفیف اپ ها">
 <meta property="og:description" content="یه نمونه کار: سایت کد تخفیف، با یه دستگاه چنگک که کد های بیشتری میده. طراحی بهار جوادنیا.">
 <meta property="og:image" content="https://baharjavadnia.github.io/assets/work/changak-fa-cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../style.css?v=1">
+<link rel="stylesheet" href="../app.css?v=2">
+<link rel="stylesheet" href="../extra.css?v=2">
+<style>
+/* Plan: arcade primaries on paper, black 4px rules, hard offset shadows. One loud object (the machine), everything else flat and typographic. */
+:root{--paper:#EFEFE9;--ink:#0B0B0C;--red:#FF3A20;--blue:#2440FF;--yellow:#FFD60A;--pink:#FF8AD8;--mint:#2FD08A;--glass:#CFDCFF;color-scheme:light}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif}
+h1,h2,h3{text-wrap:balance}
+:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body>
-<header class="hero" id="top">
-  <div class="wrap top">
-    <a class="logo show" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1v8" stroke="currentColor" stroke-width="3"/><rect x="10" y="8" width="12" height="7" fill="var(--yellow)"/><path d="M11 14L4 21l3 9 5-1M21 14l7 7-3 9-5-1" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"/></svg>چنگک</a>
-    <a class="lang" href="../index.html" lang="en" hreflang="en">English</a>
-    <button type="button" class="mine-btn" id="open-mine">کد های من <b id="mine-n">0</b></button>
+<body class="antialiased overflow-x-hidden">
+
+<!-- ============ TOP BAR ============ -->
+<header class="border-b-4 border-ink bg-paper">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <a href="#top" class="font-display text-xl leading-none tracking-tight sm:text-2xl">چنگک</a>
+    <nav class="flex items-center gap-3 font-mono text-[11px] font-bold uppercase tracking-widest sm:gap-6" aria-label="Main">
+      <a href="#how" class="hidden hover:underline sm:inline">چطوری کار میکنه</a>
+      <a href="#specs" class="hidden hover:underline sm:inline">روی هر کوپن</a>
+      <a href="#shop" class="hidden sm:inline whitespace-nowrap border-4 border-ink bg-sun px-2 py-2 shadow-hardsm sm:px-3">دیدن کد ها</a>
+      <a href="../index.html" lang="en" hreflang="en" class="other tap underline underline-offset-4">English</a>
+      <button type="button" id="open-mine" class="tap whitespace-nowrap font-bold">کد های من <span id="mine-n" class="inline-block min-w-[1.6em] bg-ink px-1 text-center text-paper">0</span></button>
+    </nav>
   </div>
-  <div class="wrap lead">
-    <div>
-      <h1 class="show">کد تخفیف اسنپ، تپسی و بقیه اپ ها</h1>
-      <p>کد رو بگیر، کپی کن و موقع پرداخت بزن. کنار هر کد نوشته برای چند درصد آدم ها کار کرده.</p>
-      <div class="quick"><h2>اپ های پرطرفدار</h2><div id="quick"></div></div>
+</header>
+
+<!-- ============ HERO: THE MACHINE ============ -->
+<style>
+.arc{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .06s,box-shadow .06s}
+.arc:active,.arc.is-down{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+#deck.busy .arc{opacity:.5}
+.bulb{fill:var(--yellow)}
+.bulb.b{animation:blink 1s steps(1) infinite}
+.bulb.a{animation:blink 1s steps(1) infinite .5s}
+@keyframes blink{50%{fill:#57480a}}
+#trayCap{opacity:0;transform-box:fill-box;transform-origin:center}
+#trayCap.on{opacity:1;animation:thunk .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes thunk{from{transform:translateY(-26px) scale(.6)}}
+.slot{transition:transform .15s}
+.slot.won:hover{transform:translate(-2px,-2px)}
+.slot.pop{animation:slotpop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes slotpop{from{transform:scale(.4) rotate(-12deg)}}
+</style>
+<main id="top">
+<section class="border-b-4 border-ink">
+  <div class="mx-auto max-w-6xl gap-x-12 gap-y-8 px-4 py-8 sm:px-6 lg:grid lg:grid-cols-2 lg:py-14">
+
+    <div class="lg:col-start-1 lg:row-start-1">
+      <p class="flex flex-wrap gap-2 font-mono text-[11px] font-bold uppercase tracking-widest">
+        <span class="bg-ink px-2 py-1 text-paper">کد های مجانی</span>
+        <span class="border-2 border-ink px-2 py-[2px]">نمونه کار: سایت کد تخفیف</span>
+      </p>
+      <h1 class="mt-5 font-display uppercase leading-[0.98]" style="font-size:clamp(2.3rem,5.2vw,4.3rem)">کد تخفیف میخوای؟ یکی <span class="bg-sun px-2" style="display:inline-block;line-height:1.35">بگیر.</span></h1>
+      <p class="mt-5 max-w-[34rem] text-lg font-medium leading-snug sm:text-xl">اینجا کد تخفیف اسنپ، تپسی، دیجی کالا و بقیه اپ ها رو مجانی میگیری. با دستگاه هم میتونی کد هایی ببری که تو لیست نیستن.</p>
+      <ol class="mt-6 flex flex-wrap gap-x-6 gap-y-3 font-mono text-xs font-bold uppercase tracking-wider">
+        <li class="flex items-center gap-2"><span dir="ltr" class="border-2 border-ink bg-paper px-2 py-1">&larr; &rarr;</span> چنگک رو ببر</li>
+        <li class="flex items-center gap-2"><span class="border-2 border-ink bg-hot px-2 py-1">بگیر</span> یکی بردار</li>
+        <li class="flex items-center gap-2"><span class="border-2 border-ink bg-sun px-2 py-1">خروجی</span> کد رو ببین</li>
+      </ol>
     </div>
-    <div class="cab" id="cabinet">
-      <div class="box">
-        <svg id="machine" viewBox="0 0 440 548" role="img" aria-label="دستگاه چنگک با توپ های رنگی. توی هر توپ یه کد تخفیفه.">
+
+    <!-- The cabinet -->
+    <div class="mx-auto mt-8 w-full max-w-[460px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0" id="cabinet">
+      <div class="border-4 border-ink bg-sun shadow-hard">
+        <svg id="machine" direction="rtl" viewBox="0 0 440 548" class="block h-auto w-full" role="img" aria-label="دستگاه چنگک. توی هر توپ رنگی یه کد تخفیفه.">
           <defs>
             <clipPath id="tankClip"><rect x="30" y="90" width="380" height="360"/></clipPath>
             <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.5" fill="#0B0B0C" opacity=".22"/></pattern>
@@ -37,11 +86,12 @@
           <!-- marquee -->
           <rect width="440" height="78" fill="var(--ink)"/>
           <g id="bulbs"></g>
-          <text x="220" y="51" text-anchor="middle" style="font-family:var(--show);font-weight:800" font-size="40" fill="var(--yellow)">چنگک</text>
+          <text x="220" y="50" text-anchor="middle" font-family="Pinar, Tahoma, sans-serif" font-size="34" font-weight="800" fill="var(--yellow)" >دستگاه کد</text>
           <!-- tank -->
           <rect x="30" y="90" width="380" height="360" fill="var(--glass)"/>
           <rect x="30" y="90" width="380" height="360" fill="url(#dots)"/>
           <rect x="30" y="90" width="70" height="360" fill="#0B0B0C" opacity=".13"/>
+          <text text-anchor="end" transform="translate(71 324) rotate(-90)" font-family="Pinar, Tahoma, sans-serif" font-weight="700" font-size="16" fill="var(--ink)">خروجی</text>
           <path d="M65 338v62m-12-14 12 14 12-14" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="square"/>
           <rect x="38" y="438" width="56" height="12" fill="var(--ink)"/>
           <g clip-path="url(#tankClip)">
@@ -74,57 +124,187 @@
             <path id="trayTop" d="M64 501a20 20 0 0 1 40 0z" fill="var(--red)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
             <rect x="64" y="498.5" width="40" height="5" fill="var(--ink)"/>
           </g>
-          <path d="M150 500l12-8v16z" fill="var(--ink)"/>
-          <g transform="translate(296 500)"><path d="M-104 -28H104V-9a9 9 0 0 0 0 18V28H-104V9a9 9 0 0 0 0 -18Z" fill="#fff" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><path d="M58 -20V22" stroke="var(--ink)" stroke-width="3" stroke-dasharray="4 5"/><text x="-23" y="9" text-anchor="middle" style="font-family:var(--show);font-weight:800" font-size="28" fill="var(--ink)">مجانی</text><text x="81" y="8" text-anchor="middle" style="font-family:var(--body);font-weight:700" font-size="22" fill="var(--red)">٪</text></g>
+          <path d="M146 500l10-7v14z" fill="var(--ink)"/>
+          <text x="162" y="505" text-anchor="end" font-family="Pinar, Tahoma, sans-serif" font-weight="700" font-size="15"  fill="var(--ink)">جایزه</text>
+          <rect x="226" y="472" width="30" height="56" fill="#fff" stroke="var(--ink)" stroke-width="3"/>
+          <rect x="238" y="484" width="6" height="26" fill="var(--ink)"/>
+          <path d="M220 532l42-64" stroke="var(--red)" stroke-width="6"/>
+          <g transform="translate(340 500) rotate(-6)">
+            <rect x="-66" y="-21" width="132" height="42" fill="var(--pink)" stroke="var(--ink)" stroke-width="3"/>
+            <text y="-3" text-anchor="middle" font-family="Pinar, Tahoma, sans-serif" font-size="15" font-weight="800" fill="var(--ink)">مجانیه</text>
+            <text y="14" text-anchor="middle" font-family="Pinar, Tahoma, sans-serif" font-weight="700" font-size="16" fill="var(--ink)">سکه نمیخواد</text>
+          </g>
         </svg>
-        <div class="deck" id="deck">
-          <div class="led" id="led" aria-hidden="true"></div>
-          <div class="keys">
-            <div>
-              <button type="button" class="arc dir" id="btnL" aria-label="بردن چنگک به چپ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3 5 12l11 9z"/></svg></button>
-              <button type="button" class="arc dir" id="btnR" aria-label="بردن چنگک به راست"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 11 9-11 9z"/></svg></button>
+
+        <!-- control deck -->
+        <div id="deck" class="border-t-4 border-ink p-3 sm:p-4">
+          <div id="led" aria-hidden="true" class="truncate bg-ink px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-widest text-mint sm:text-xs">Free play. No coins.</div>
+          <div class="mt-3 flex items-center justify-between gap-3 sm:mt-4">
+            <div class="flex gap-3">
+              <button id="btnL" type="button" aria-label="بردن چنگک به چپ" class="arc grid h-16 w-16 place-items-center border-4 border-ink bg-paper shadow-hardsm sm:h-[72px] sm:w-[72px]">
+                <svg viewBox="0 0 24 24" class="h-8 w-8" aria-hidden="true"><path d="M16 3 5 12l11 9z" fill="var(--ink)"/></svg>
+              </button>
+              <button id="btnR" type="button" aria-label="بردن چنگک به راست" class="arc grid h-16 w-16 place-items-center border-4 border-ink bg-paper shadow-hardsm sm:h-[72px] sm:w-[72px]">
+                <svg viewBox="0 0 24 24" class="h-8 w-8" aria-hidden="true"><path d="m8 3 11 9-11 9z" fill="var(--ink)"/></svg>
+              </button>
             </div>
-            <button type="button" class="arc go" id="btnDrop">بگیر</button>
+            <button id="btnDrop" type="button" class="arc h-24 w-24 shrink-0 rounded-full border-4 border-ink bg-hot font-display text-xl uppercase leading-none shadow-hardsm sm:h-28 sm:w-28 sm:text-2xl">بگیر</button>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-wider">
+            <span class="hidden sm:inline"><bdi dir="rtl"><bdi dir="ltr">&larr; &rarr;</bdi> برای حرکت، Space برای گرفتن</bdi></span>
+            <span class="sm:hidden">فلش رو نگه دار</span>
+            <button id="btnSound" type="button" aria-pressed="false" class="border-2 border-ink bg-paper px-2 py-1 uppercase">صدا خاموش</button>
           </div>
         </div>
       </div>
-      <div class="under"><span>تو هر توپ یه کده که تو لیست پایین نیست.</span><button type="button" id="btnSound" aria-pressed="false">صدا روشن</button></div>
-      <p class="vh" id="live" role="status"></p>
+      <p id="live" class="sr-only" role="status" aria-live="polite"></p>
     </div>
-  </div>
-</header>
 
-<main class="wrap list" id="list">
-  <div class="head">
-    <h2 class="show">همه کد ها</h2>
-    <div class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg><input type="search" id="q" aria-label="اسم اپ، مثلا اسنپ" placeholder="اسم اپ، مثلا اسنپ" autocomplete="off"></div>
-  </div>
-  <div class="tools">
-    <div class="cats" id="cats"></div>
-    <div class="side">
-      <label><input type="checkbox" id="old">بدون کد های مشتری جدید</label>
-      <select id="sort" aria-label="ترتیب"><option value="">پیشنهادی</option><option value="rate">بیشتر کار کرده</option><option value="days">زودتر تموم میشه</option></select>
+    <!-- haul -->
+    <div class="mt-10 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:self-end">
+      <div class="flex items-baseline justify-between border-b-4 border-ink pb-2">
+        <h2 class="font-display text-xl uppercase">جایزه هات</h2>
+        <p class="font-mono text-xs font-bold uppercase tracking-widest"><span id="haulCount">۰</span> از ۶</p>
+      </div>
+      <div id="haul" class="mt-4 grid grid-cols-3 gap-3"></div>
+      <p id="haulNote" class="mt-3 font-mono text-[11px] uppercase tracking-wider">شش تا کد که تو لیست پایین نیستن. روی هر کدوم که بردی بزن تا دوباره ببینیش.</p>
     </div>
   </div>
-  <p class="count"><span id="count" role="status"></span> این سایت یه نمونه کاره و کد ها تو اپ ها کار نمیکنن.</p>
-  <div class="grid" id="grid"></div>
-  <div class="none" id="none" hidden><p>کدی با این مشخصات نداریم.</p><button type="button" id="clear">دیدن همه کد ها</button></div>
+</section>
+
+<!-- ============ TICKER ============ -->
+<style>
+.tick{animation:tick 26s linear infinite}
+@keyframes tick{to{transform:translateX(-50%)}}
+</style>
+<div class="overflow-hidden border-b-4 border-ink bg-ink py-3 text-sun" aria-hidden="true">
+  <div id="tick" class="tick flex w-max whitespace-nowrap font-display text-lg uppercase sm:text-2xl"></div>
+</div>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section id="how" class="border-b-4 border-ink">
+  <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+    <h2 class="max-w-3xl font-display uppercase leading-none" style="font-size:clamp(1.9rem,4.4vw,3.4rem)">چطوری از کد استفاده کنم؟</h2>
+    <ol class="mt-10 grid border-4 border-ink md:grid-cols-3">
+      <li class="border-b-4 border-ink p-6 md:border-b-0 md:border-r-4">
+        <p class="font-display text-5xl leading-none text-cobalt">۱</p>
+        <h3 class="mt-4 font-display text-xl uppercase">اپ رو پیدا کن</h3>
+        <p class="mt-2 max-w-[38ch] leading-snug">اسمش رو جستجو کن یا یه دسته مثل غذا و سفر رو انتخاب کن.</p>
+      </li>
+      <li class="border-b-4 border-ink p-6 md:border-b-0 md:border-r-4">
+        <p class="font-display text-5xl leading-none text-cobalt">۲</p>
+        <h3 class="mt-4 font-display text-xl uppercase">کد رو بگیر</h3>
+        <p class="mt-2 max-w-[38ch] leading-snug">خودش کپی میشه و تو «کد های من» هم میمونه.</p>
+      </li>
+      <li class="p-6">
+        <p class="font-display text-5xl leading-none text-cobalt">۳</p>
+        <h3 class="mt-4 font-display text-xl uppercase">موقع پرداخت بزن</h3>
+        <p class="mt-2 max-w-[38ch] leading-snug">تو اپ، تو قسمت کد تخفیف واردش کن و ببین قیمت کم شده یا نه.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ SPEC SHEET ============ -->
+<section id="specs" class="border-b-4 border-ink bg-ink text-paper">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12">
+    <div class="lg:col-span-5">
+      <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-sun">روی هر کوپن</p>
+      <h2 class="mt-3 font-display uppercase leading-none" style="font-size:clamp(1.9rem,4.4vw,3.4rem)">قبل از گرفتن، شرایطش رو ببین.</h2>
+      <p class="mt-5 max-w-[42ch] text-lg leading-snug">همه شرایط روی خود کوپن نوشته شده که موقع پرداخت غافلگیر نشی.</p>
+    </div>
+    <dl class="font-mono text-sm lg:col-span-7">
+      <div class="grid grid-cols-[8.5rem_1fr] gap-4 border-t-4 border-paper py-4"><dt class="font-bold uppercase tracking-wider text-sun">تخفیف</dt><dd>درصدی یا یه مبلغ ثابت</dd></div>
+      <div class="grid grid-cols-[8.5rem_1fr] gap-4 border-t-2 border-paper py-4"><dt class="font-bold uppercase tracking-wider text-sun">سقف</dt><dd>بیشترین مبلغی که کم میشه</dd></div>
+      <div class="grid grid-cols-[8.5rem_1fr] gap-4 border-t-2 border-paper py-4"><dt class="font-bold uppercase tracking-wider text-sun">حداقل خرید</dt><dd>اگه لازم باشه، نوشته چقدر باید خرید کنی</dd></div>
+      <div class="grid grid-cols-[8.5rem_1fr] gap-4 border-t-2 border-paper py-4"><dt class="font-bold uppercase tracking-wider text-sun">زمان</dt><dd>چند روز دیگه تموم میشه</dd></div>
+      <div class="grid grid-cols-[8.5rem_1fr] gap-4 border-t-2 border-paper py-4"><dt class="font-bold uppercase tracking-wider text-sun">کار کرده</dt><dd>برای چند درصد آدم ها جواب داده</dd></div>
+      <div class="grid grid-cols-[8.5rem_1fr] gap-4 border-t-2 border-paper py-4"><dt class="font-bold uppercase tracking-wider text-sun">برای کی</dt><dd>همه، یا فقط مشتری جدید</dd></div>
+      <div class="grid grid-cols-[8.5rem_1fr] gap-4 border-y-2 border-paper py-4"><dt class="font-bold uppercase tracking-wider text-sun">قیمت</dt><dd>همه کد ها مجانی ان</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ SHOP ============ -->
+<section id="shop" class="border-b-4 border-ink">
+  <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <h2 class="font-display uppercase leading-none" style="font-size:clamp(1.9rem,4.4vw,3.4rem)">کد کدوم اپ رو میخوای؟</h2>
+      <form id="codeForm" class="w-full max-w-md" novalidate>
+        <label for="code" class="font-mono text-[11px] font-bold uppercase tracking-widest">جستجوی اپ</label>
+        <div class="mt-2 flex">
+          <input id="code" name="code" type="text" autocomplete="off" enterkeyhint="search" spellcheck="false" placeholder="اسنپ" class="min-w-0 flex-1 border-4 border-ink bg-white px-3 py-3 font-mono text-sm font-bold uppercase tracking-widest placeholder:text-neutral-400">
+          <button type="submit" class="arc -ml-1 border-4 border-ink bg-ink px-5 font-display uppercase text-paper">بگرد</button>
+        </div>
+        <p id="codeMsg" class="mt-2 min-h-[1.25rem] font-mono text-[11px] font-bold uppercase tracking-wider" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <div id="cats" class="mt-6 flex flex-wrap gap-2 font-mono text-[11px] font-bold uppercase tracking-widest"></div>
+    <div id="grid" class="mt-8 grid gap-6 md:grid-cols-3"></div>
+    <div class="mt-10 text-center"><button type="button" id="more" class="arc more border-4 border-ink bg-sun font-display uppercase shadow-hardsm"></button></div>
+    <p class="mt-8 font-mono text-[11px] uppercase tracking-wider">این کد ها نمونه ان. <a href="#top" class="font-bold underline decoration-2 underline-offset-4">برو بالا و یه توپ بردار.</a> تخفیف اونا بیشتره.</p>
+  </div>
+</section>
 </main>
 
-<footer><div class="wrap"><p>این سایت یه نمونه کاره. تخفیف ها و کد ها واقعی نیستن و اپ هایی که اسمشون اومده ربطی به این سایت ندارن.</p><p>طراحی شده توسط <a href="../../fa/index.html">بهار جوادنیا</a></p></div></footer>
+<!-- ============ FOOTER ============ -->
+<footer class="overflow-hidden bg-sun">
+  <div class="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+    <div class="flex flex-wrap justify-between gap-4 font-mono text-[11px] font-bold uppercase tracking-widest">
+      <p class="max-w-3xl">چنگک یه برند خیالیه. کد ها نمونه ان، تو اپ ها کار نمیکنن و این اپ ها ربطی به این صفحه ندارن.</p>
+      <p>طراحی شده توسط <a class="underline underline-offset-4" href="../../fa/index.html">بهار جوادنیا</a></p>
+    </div>
+    <p class="word mt-6 select-none font-display uppercase leading-[0.8]" style="font-size:clamp(5rem,23vw,20rem)" aria-hidden="true">چنگک</p>
+  </div>
+</footer>
 
-<dialog id="won" aria-labelledby="won-h">
-  <div id="won-card"></div>
-  <svg class="big" viewBox="-110 -110 220 220" aria-hidden="true"><g class="b"><path d="M-92 0a92 92 0 0 0 184 0z" fill="#fff" stroke="#0B0B0C" stroke-width="8" stroke-linejoin="round"/></g><g class="t"><path d="M-92 0a92 92 0 0 1 184 0z" fill="var(--cap)" stroke="#0B0B0C" stroke-width="8" stroke-linejoin="round"/><rect x="-96" y="-9" width="192" height="18" fill="#0B0B0C"/></g></svg>
-  <canvas id="confetti" aria-hidden="true"></canvas>
-</dialog>
+<!-- ============ PRIZE REVEAL ============ -->
+<style>
+#bigcap .cap{transform-box:fill-box;transform-origin:center;transition:transform .55s cubic-bezier(.2,.9,.2,1),opacity .35s .2s}
+#stage.shake #bigcap{animation:wob .75s ease-in-out}
+@keyframes wob{0%{rotate:0deg}14%{rotate:-10deg}28%{rotate:9deg}42%{rotate:-8deg;scale:1.04}56%{rotate:7deg}70%{rotate:-5deg;scale:1.08}84%{rotate:4deg}100%{rotate:0deg;scale:1.12}}
+#stage.cracked .cap-top{transform:translate(-70px,-180px) rotate(-40deg);opacity:0}
+#stage.cracked .cap-bot{transform:translate(60px,170px) rotate(32deg);opacity:0}
+#card{opacity:0;transform:scale(.45) rotate(-12deg);transition:transform .45s cubic-bezier(.2,1.5,.4,1) .1s,opacity .15s .1s}
+#stage.cracked #card{opacity:1;transform:scale(1) rotate(-1.5deg)}
+</style>
+<div id="reveal" hidden class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="cardTitle">
+  <div id="revealBg" class="fixed inset-0 bg-ink opacity-90"></div>
+  <div class="relative grid min-h-full place-items-center p-5">
+    <div id="stage" class="relative w-full max-w-sm" style="--cap:var(--red)">
+      <svg id="bigcap" viewBox="-110 -110 220 220" class="pointer-events-none absolute left-1/2 top-1/2 w-60 -translate-x-1/2 -translate-y-1/2" aria-hidden="true">
+        <g class="cap cap-bot"><path d="M-92 0a92 92 0 0 0 184 0z" fill="#fff" stroke="#0B0B0C" stroke-width="8" stroke-linejoin="round"/></g>
+        <g class="cap cap-top"><path d="M-92 0a92 92 0 0 1 184 0z" fill="var(--cap)" stroke="#0B0B0C" stroke-width="8" stroke-linejoin="round"/><rect x="-96" y="-9" width="192" height="18" fill="#0B0B0C"/><path d="M-56 -50a76 76 0 0 1 34 -26" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/></g>
+      </svg>
+      <article id="card" inert class="relative border-4 border-ink bg-white p-6 shadow-hard">
+        <p id="cardTag" class="inline-block bg-ink px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-widest text-paper"></p>
+        <p class="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span id="cardBig" class="font-display leading-none" style="font-size:clamp(3.2rem,15vw,4.6rem)"></span>
+          <span id="cardUnit" class="font-mono text-xs font-bold uppercase tracking-widest"></span>
+        </p>
+        <h2 id="cardTitle" class="mt-4 font-display text-2xl uppercase leading-tight"></h2>
+        <p id="cardBody" class="mt-2 text-lg font-medium leading-snug"></p>
+        <div id="promoBox" class="mt-5">
+          <div id="cardCode"></div>
+        </div>
+        <p id="cardNote" hidden class="mt-4 font-mono text-[11px] font-bold uppercase tracking-wider">این رو قبلا گرفته بودی.</p>
+        <button id="btnAgain" type="button" class="arc mt-5 w-full border-4 border-ink bg-paper py-3 font-display uppercase shadow-hardsm">یه بار دیگه</button>
+      </article>
+    </div>
+  </div>
+</div>
+<canvas id="confetti" class="pointer-events-none fixed inset-0 z-[60] h-full w-full" aria-hidden="true"></canvas>
 
+<!-- ============ SAVED CODES ============ -->
 <dialog id="mine" aria-labelledby="mine-h">
-  <div class="mine-h"><h2 class="show" id="mine-h">کد های من</h2><button type="button" class="x" id="close-mine" aria-label="بستن"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
-  <div class="mine-b" id="mine-b"></div>
+  <div class="p-6">
+    <div class="flex items-center justify-between gap-4"><h2 id="mine-h" class="font-display text-2xl uppercase">کد های من</h2><button type="button" class="x" id="close-mine" aria-label="بستن"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17"/></svg></button></div>
+    <div id="mine-b" class="mt-3"></div>
+  </div>
 </dialog>
-<script src="../data.js?v=1"></script>
-<script src="../app.js?v=1"></script>
-<script src="../claw.js?v=1"></script>
+<script src="../data.js?v=2"></script>
+<script src="../app.js?v=2"></script>
+<script src="../claw.js?v=2"></script>
 </body>
 </html>

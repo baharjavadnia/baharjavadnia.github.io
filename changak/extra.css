@@ -1,0 +1,33 @@
+/* Additions to the original stylesheet: filters, saved codes and Persian type. */
+.cat { min-height: 44px; padding: 0 14px; border: 2px solid var(--ink); background: var(--paper); }
+.cat[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.tap { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; text-transform: inherit; letter-spacing: inherit; }
+.more { padding: 0 28px; min-height: 60px; }
+.codebox { display: flex; direction: ltr; border: 4px dashed var(--ink); background: #fff; }
+.codebox output { flex: 1; min-width: 0; padding: 12px; font-size: 14px; user-select: all; }
+.codebox button { padding: 0 14px; min-height: 48px; background: var(--ink); color: var(--paper); }
+.codebox button:focus-visible { outline-color: var(--yellow); outline-offset: -4px; }
+#mine { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); margin: auto; border: 4px solid var(--ink); background: var(--paper); color: var(--ink); overscroll-behavior: contain; }
+#mine::backdrop { background: rgba(11,11,12,.9); }
+#mine li { padding: 18px 0; border-top: 2px solid var(--ink); }
+.x { width: 44px; height: 44px; display: grid; place-items: center; margin-inline-end: -12px; } .x svg { width: 18px; }
+[lang=fa] .other, [lang=en] .other { white-space: nowrap; } .other[lang=fa] { font-family: Pinar, Tahoma, sans-serif; letter-spacing: 0; font-size: 14px; }
+
+@font-face { font-family: Pinar; font-weight: 500; font-display: swap; src: url(../assets/fonts/Pinar-Medium.woff2) format("woff2"); }
+@font-face { font-family: Pinar; font-weight: 700; font-display: swap; src: url(../assets/fonts/Pinar-Bold.woff2) format("woff2"); }
+@font-face { font-family: Pinar; font-weight: 800; font-display: swap; src: url(../assets/fonts/Pinar-ExtraBold.woff2) format("woff2"); }
+html[lang=fa] body { font-family: Pinar, Tahoma, sans-serif; font-weight: 500; }
+[lang=fa] :is(.font-display, .font-mono) { font-family: Pinar, Tahoma, sans-serif; }
+[lang=fa] .font-display { font-weight: 800; line-height: 1.4; }
+[lang=fa] :is([class*=tracking]) { letter-spacing: 0; }
+[lang=fa] :is([class*="text-[1"], .text-xs) { font-size: 14px; line-height: 1.6; } [lang=fa] [class*="text-[9"] { font-size: 13px; line-height: 1.5; }
+[lang=fa] .codebox output { font-family: "Martian Mono", monospace; }
+[lang=fa] #deck { direction: ltr; } [lang=fa] #led { direction: rtl; }
+[lang=fa] .word { line-height: 1.25; margin-bottom: -.12em !important; }
+[lang=fa] .tick { animation-name: tickr; } @keyframes tickr { to { transform: translateX(50%); } }
+[lang=fa] #how li:not(:last-child) { border-right-width: 0; } 
+@media (min-width: 768px) { [lang=fa] #how li:not(:last-child) { border-left: 4px solid var(--ink); } }
+.off { margin-top: auto; padding-top: 24px; }
+[lang=fa] .off { font-size: 2rem; }
+@media (max-width: 400px) { header nav { gap: 8px; } }
+@media (min-width: 768px) and (max-width: 1023px) { #grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
