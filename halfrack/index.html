@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halfrack: rent a server by the month</title><meta name="description" content="Choose a size, see the price and rent a server, database or file storage. A design concept by Bahar Javadnia."><meta name="robots" content="noindex">
+<meta property="og:title" content="Halfrack"><meta property="og:description" content="A website and dashboard for renting servers. Design concept."><meta property="og:image" content="https://baharjavadnia.github.io/assets/work/halfrack-cover.jpg">
+<link rel="icon" href="mark.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="base.css?v=1"><link rel="stylesheet" href="site.css?v=1"></head>
+<body><a class="skip" href="#build">Skip to the server builder</a>
+<header class="top wrap"><a class="logo" href="index.html"><img src="mark.svg" alt="">Halfrack</a><nav aria-label="Main"><a href="#uses">What to rent</a><a href="#prices">Prices</a><a href="#questions">Questions</a><a class="btn" href="app.html">Open dashboard</a></nav></header>
+<main>
+<section class="hero wrap" id="build"><div class="hd"><h1>Build your server, then rent it by the month</h1><p>Move the controls and watch it change. A more powerful server is a taller one.</p></div>
+<div class="bay"><div id="unit" aria-hidden="true"></div></div>
+<form id="f" class="desk" novalidate>
+  <div class="col"><fieldset><legend>What do you need?</legend><div class="seg" id="kinds"></div></fieldset><p id="kd"></p>
+    <label class="fld">Name<input id="nm" maxlength="24" autocomplete="off" value="My server"></label><p class="err" id="er" role="alert"></p></div>
+  <div class="col" id="sl"></div>
+  <div class="col"><fieldset><legend>Colour</legend><div class="sws" id="sws"></div></fieldset><label class="fld">Where it runs<select id="ct"></select></label></div>
+  <div class="pay"><p><strong id="pr"></strong> a month</p><p id="sm" aria-live="polite"></p><button class="btn">Rent this server</button></div>
+</form></section>
+<section class="uses" id="uses"><div class="wrap"><h2>Not sure about the size? Start from what you’re making</h2><ul id="ul"></ul></div></section>
+<section class="wrap prices" id="prices"><div><h2>You pay for the parts you choose</h2><p>Change the size any day, and the price changes from that day. If you turn a server off, you only pay for its disk.</p></div>
+<table><caption class="sr">Price of each part per month</caption><tbody><tr><th scope="row">One processor core</th><td>$4</td></tr><tr><th scope="row">1 GB of memory</th><td>$1.50</td></tr><tr><th scope="row">10 GB of fast disk</th><td>$0.80</td></tr><tr><th scope="row">100 GB of file storage</th><td>$1.20</td></tr><tr><th scope="row">Database setup and updates</th><td>$5</td></tr><tr><th scope="row">Daily backups, kept for a week</th><td>Included</td></tr></tbody></table></section>
+<section class="wrap faq" id="questions"><h2>Questions</h2><div>
+<details><summary>What is a VPS?</summary><p>A private part of a big computer in a data centre. It’s always on and connected to the internet, and only you decide what runs on it.</p></details>
+<details><summary>Can I make it bigger later?</summary><p>Yes. Open the server in the dashboard, go to Size and move the controls. It restarts once, which takes about a minute. A disk can grow, but it can’t shrink.</p></details>
+<details><summary>What happens if I break something?</summary><p>Go back to any backup from the last seven days. You can also make one yourself before a big change.</p></details>
+<details><summary>How do I stop paying?</summary><p>Delete the server in the dashboard. You pay for the days you used it, and nothing after that.</p></details></div></section>
+</main>
+<footer><div class="wrap"><a class="logo" href="index.html"><img src="mark.svg" alt="">Halfrack</a><p>Halfrack is a design concept. Nothing here is really rented or charged.</p><p>Designed by <a href="../index.html">Bahar Javadnia</a></p></div></footer>
+<script src="core.js?v=1"></script><script src="site.js?v=1"></script></body></html>
